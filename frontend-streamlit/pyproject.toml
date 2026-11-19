@@ -1,9 +1,0 @@
-[project]
-name = "dental-receptionist-frontend"
-version = "0.2.0"
-description = "Staff dashboard (Streamlit) for the dental AI receptionist"
-requires-python = ">=3.11"
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]

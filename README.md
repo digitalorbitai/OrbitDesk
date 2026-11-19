@@ -6,8 +6,7 @@
 │   ├── app/                 main.py, webhook.py, logic.py (pure rules), settings.py
 │   ├── scripts/             vapi_outputs.py
 │   └── tests/
-├── frontend/            Existing Next.js staff dashboard (reads Supabase with the signed-in user)
-└── frontend-streamlit/  Optional Streamlit dashboard prototype (not required; can be removed)
+└── frontend/            Existing Next.js staff dashboard (reads Supabase with the signed-in user)
 ```
 
 ## Backend (Python / FastAPI)
