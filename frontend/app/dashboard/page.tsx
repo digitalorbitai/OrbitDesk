@@ -8,62 +8,23 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { supabase } from "@/lib/supabase-client";
-
-type Period = "24h" | "week" | "month" | "custom";
-
-type Call = {
-  id: number;
-  vapi_call_id: string | null;
-  caller_phone: string | null;
-  caller_name: string | null;
-  call_started_at: string | null;
-  created_at: string;
-  call_duration_seconds: number | null;
-  call_status: string | null;
-  call_type: string | null;
-  summary: string | null;
-  transcript: string | null;
-  follow_up_status: string;
-  call_purpose: string | null;
-  service_requested: string | null;
-  preferred_appointment_datetime: string | null;
-  preferred_callback_time: string | null;
-  requires_follow_up: boolean | null;
-  follow_up_reason: string | null;
-  priority: string | null;
-  suggested_action: string | null;
-  structured_analysis: Record<string, unknown> | null;
-  consent_status: string | null;
-  patient_name: string | null;
-  patient_phone: string | null;
-  patient_type: string | null;
-  caller_relationship: string | null;
-  reason_for_visit: string | null;
-  existing_appointment_datetime: string | null;
-  appointment_change_type: string | null;
-};
-
-type FollowUpTask = {
-  id: number;
-  call_id: number | null;
-  title: string;
-  description: string | null;
-  caller_name: string | null;
-  caller_phone: string | null;
-  priority: string;
-  status: string;
-  assigned_to: string | null;
-  due_at: string | null;
-  completed_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-type Profile = {
-  full_name: string;
-  role: string;
-};
+import {
+  ApiError,
+  getCalls,
+  getFollowUpTasks,
+  getMe,
+  getOfficeSettings,
+  hasStoredSession,
+  updateFollowUpTaskStatus,
+} from "@/lib/api-client";
+import { ERROR_MESSAGES } from "@/lib/api-constants";
+import type {
+  Call,
+  FollowUpTask,
+  PeriodQuery,
+  Profile,
+} from "@/lib/api-types";
+import type { Period } from "@/lib/api-types";
 
 type FollowUpRow = {
   task: FollowUpTask | null;
@@ -84,47 +45,6 @@ const PRIORITY_RANK: Record<string, number> = {
 // --------------------------------------------------
 // Date helpers
 // --------------------------------------------------
-
-function getDateRange(
-  period: Period,
-  customStart: string,
-  customEnd: string
-) {
-  const now = new Date();
-
-  if (period === "24h") {
-    return {
-      start: new Date(now.getTime() - 24 * 60 * 60 * 1000),
-      end: now,
-    };
-  }
-
-  if (period === "week") {
-    const start = new Date(now);
-    start.setDate(start.getDate() - 7);
-
-    return { start, end: now };
-  }
-
-  if (period === "month") {
-    return {
-      start: new Date(now.getFullYear(), now.getMonth(), 1),
-      end: now,
-    };
-  }
-
-  if (period === "custom" && customStart && customEnd) {
-    return {
-      start: new Date(`${customStart}T00:00:00`),
-      end: new Date(`${customEnd}T23:59:59.999`),
-    };
-  }
-
-  return {
-    start: new Date(now.getTime() - 24 * 60 * 60 * 1000),
-    end: now,
-  };
-}
 
 function formatDateTime(value: string | null | undefined) {
   if (!value) return "Not available";
@@ -382,44 +302,23 @@ export default function DashboardPage() {
     setError("");
 
     try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
-
-      if (sessionError) throw sessionError;
-
-      if (!session?.user) {
+      if (!hasStoredSession()) {
         setCalls([]);
         setTasks([]);
         setProfile(null);
-        setError("Your session has expired. Please log in again.");
+        setError(ERROR_MESSAGES.sessionExpired);
         return;
       }
 
-      const user = session.user;
-
       const [profileResult, settingsResult] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("full_name, role")
-          .eq("id", user.id)
-          .maybeSingle(),
-
-        supabase
-          .from("office_settings")
-          .select("practice_name")
-          .limit(1)
-          .maybeSingle(),
+        getMe(),
+        getOfficeSettings(),
       ]);
 
-      if (profileResult.error) throw profileResult.error;
-      if (settingsResult.error) throw settingsResult.error;
-
-      setProfile(profileResult.data);
+      setProfile(profileResult);
 
       setPracticeName(
-        settingsResult.data?.practice_name || "Dental Office"
+        settingsResult.practice_name || "Dental Office"
       );
 
       if (period === "custom" && (!customStart || !customEnd)) {
@@ -428,62 +327,25 @@ export default function DashboardPage() {
         return;
       }
 
-      const range = getDateRange(
-        period,
-        customStart,
-        customEnd
-      );
-
-      if (
-        Number.isNaN(range.start.getTime()) ||
-        Number.isNaN(range.end.getTime())
-      ) {
-        throw new Error("Invalid reporting dates.");
-      }
-
-      if (range.start > range.end) {
+      // YYYY-MM-DD strings compare correctly as text.
+      if (period === "custom" && customStart > customEnd) {
         setCalls([]);
         setTasks([]);
         setError("The start date cannot be after the end date.");
         return;
       }
 
-      // Use created_at because existing records may have
-      // call_started_at set to NULL.
-      const { data: callsData, error: callsError } = await supabase
-        .from("calls")
-        .select("*")
-        .gte("created_at", range.start.toISOString())
-        .lte("created_at", range.end.toISOString())
-        .order("created_at", { ascending: false })
-        .limit(2000);
+      // The backend resolves the period into a time range.
+      const query: PeriodQuery =
+        period === "custom"
+          ? { period, start_date: customStart, end_date: customEnd }
+          : { period };
 
-      if (callsError) throw callsError;
-
-      const loadedCalls = (callsData || []) as Call[];
-
-      // Only granted-consent calls are eligible for detailed
-      // AI information and follow-up task display.
-      const grantedCalls = loadedCalls.filter(isConsentGranted);
-
-      const grantedCallIds = grantedCalls.map(
-        (call) => call.id
-      );
-
-      let loadedTasks: FollowUpTask[] = [];
-
-      if (grantedCallIds.length > 0) {
-        const { data: tasksData, error: tasksError } =
-          await supabase
-            .from("follow_up_tasks")
-            .select("*")
-            .in("call_id", grantedCallIds)
-            .order("created_at", { ascending: false });
-
-        if (tasksError) throw tasksError;
-
-        loadedTasks = (tasksData || []) as FollowUpTask[];
-      }
+      // Tasks come back only for calls where AI consent was granted.
+      const [loadedCalls, loadedTasks] = await Promise.all([
+        getCalls(query),
+        getFollowUpTasks(query),
+      ]);
 
       setCalls(loadedCalls);
       setTasks(loadedTasks);
@@ -492,7 +354,7 @@ export default function DashboardPage() {
       console.error("Dashboard loading error:", err);
 
       setError(
-        err instanceof Error
+        err instanceof ApiError || err instanceof Error
           ? err.message
           : "Unable to load dashboard data."
       );
@@ -846,50 +708,9 @@ export default function DashboardPage() {
     setError("");
 
     try {
-      const normalizedStatus = normalize(newStatus);
-
-      const validStatuses = [
-        "To-Do",
-        "In Progress",
-        "Complete",
-      ];
-
-      if (!validStatuses.includes(newStatus)) {
-        throw new Error("Invalid task status.");
-      }
-
-      const completedAt =
-        normalizedStatus === "complete"
-          ? new Date().toISOString()
-          : null;
-
-      const { error: taskError } = await supabase
-        .from("follow_up_tasks")
-        .update({
-          status: newStatus,
-          completed_at: completedAt,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", task.id);
-
-      if (taskError) throw taskError;
-
-      if (task.call_id !== null) {
-        const callFollowUpStatus =
-          normalizedStatus === "complete"
-            ? "Resolved"
-            : newStatus;
-
-        const { error: callError } = await supabase
-          .from("calls")
-          .update({
-            follow_up_status: callFollowUpStatus,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", task.call_id);
-
-        if (callError) throw callError;
-      }
+      // The backend validates the status, stamps completion time and
+      // mirrors the status onto the call (Complete -> Resolved).
+      await updateFollowUpTaskStatus(task.id, newStatus);
 
       await loadDashboard();
 

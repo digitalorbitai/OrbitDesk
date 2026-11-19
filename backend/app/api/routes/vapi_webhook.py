@@ -13,25 +13,25 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from app.api.openapi import error_responses
 from app.core.config import get_settings
 from app.core.constants import (
     AUTHORIZATION_HEADER,
     BEARER_SCHEME,
     PAYLOAD_MESSAGE_KEY,
     PAYLOAD_TYPE_KEY,
-    VAPI_ROUTE_TAG,
     VAPI_WEBHOOK_PATH,
 )
 from app.core.database import ConfigurationError, get_service_client
 from app.core.error_messages import ErrorMessage
-from app.domain.enums import VapiMessageType
+from app.domain.enums import ApiTag, VapiMessageType
 from app.repositories.call_repository import CallRepository
 from app.schemas.responses import ErrorResponse, IgnoredResponse, ResponseModel
 from app.schemas.vapi import VapiEndOfCallMessage
 from app.services.call_report_service import process_end_of_call_report
 
 logger = logging.getLogger(__name__)
-router = APIRouter(tags=[VAPI_ROUTE_TAG])
+router = APIRouter(tags=[ApiTag.VAPI])
 
 ClientFactory = Callable[[], Any]
 
@@ -52,7 +52,21 @@ def _is_authorized(authorization: str, secret: str | None) -> bool:
     return hmac.compare_digest(authorization, f"{BEARER_SCHEME} {secret}")
 
 
-@router.post(VAPI_WEBHOOK_PATH)
+@router.post(
+    VAPI_WEBHOOK_PATH,
+    summary="Receive a Vapi end-of-call report",
+    description=(
+        "Called by Vapi when a call ends. Authenticated with `Authorization: Bearer "
+        "<VAPI_WEBHOOK_SECRET>`. Other message types are acknowledged and ignored. "
+        "If AI consent was granted the call is stored in full and a follow-up task is "
+        "created or refreshed when the call needs one; otherwise only the caller's phone "
+        "number, start time and anything they volunteered are stored and any existing "
+        "task is deleted. Re-delivery is safe and keeps staff-managed status."
+    ),
+    responses=error_responses(
+        HTTPStatus.BAD_REQUEST, HTTPStatus.UNAUTHORIZED, HTTPStatus.INTERNAL_SERVER_ERROR
+    ),
+)
 async def receive_vapi_webhook(
     request: Request, client_factory: ClientFactory = Depends(get_client_factory)
 ) -> JSONResponse:

@@ -15,83 +15,12 @@ from app.domain.enums import (
     VapiMessageType,
 )
 from app.main import app
-from app.repositories.call_repository import Table
+from app.repositories.common import Table
+from tests.fakes import FakeDB
 
 SECRET = "test-secret"
 OUTPUT_ID = VAPI_STRUCTURED_OUTPUT_ID
 URL = VAPI_WEBHOOK_PATH
-
-
-class Resp:
-    def __init__(self, data):
-        self.data = data
-
-
-class FakeQuery:
-    def __init__(self, db, table):
-        self.db, self.table = db, table
-        self.op = None
-        self.payload = None
-        self.filters = {}
-        self.opts = {}
-
-    def select(self, *_a):
-        self.op = "select"
-        return self
-
-    def upsert(self, payload, **opts):
-        self.op, self.payload, self.opts = "upsert", payload, opts
-        return self
-
-    def update(self, payload):
-        self.op, self.payload = "update", payload
-        return self
-
-    def delete(self):
-        self.op = "delete"
-        return self
-
-    def eq(self, col, val):
-        self.filters[col] = val
-        return self
-
-    def limit(self, _n):
-        return self
-
-    def execute(self):
-        db, t = self.db, self.table
-        db.log.append((t, self.op, self.payload, dict(self.filters), self.opts))
-        rows = db.tables.setdefault(t, [])
-        if self.op == "select":
-            return Resp([r for r in rows if all(r.get(k) == v for k, v in self.filters.items())])
-        if self.op == "upsert":
-            key = self.opts["on_conflict"]
-            existing = next((r for r in rows if r.get(key) == self.payload.get(key)), None)
-            if existing:
-                if self.opts.get("ignore_duplicates"):
-                    return Resp([])
-                existing.update(self.payload)
-                return Resp([existing])
-            row = {"id": len(rows) + 1, **self.payload}
-            rows.append(row)
-            return Resp([row])
-        if self.op == "update":
-            hit = [r for r in rows if all(r.get(k) == v for k, v in self.filters.items())]
-            for r in hit:
-                r.update(self.payload)
-            return Resp(hit)
-        if self.op == "delete":
-            db.tables[t] = [r for r in rows if not all(r.get(k) == v for k, v in self.filters.items())]
-            return Resp([])
-
-
-class FakeDB:
-    def __init__(self):
-        self.tables = {}
-        self.log = []
-
-    def table(self, name):
-        return FakeQuery(self, name)
 
 
 @pytest.fixture

@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase-client";
+import { hasStoredSession, login } from "@/lib/api-client";
+import { APP_ROUTES, ERROR_MESSAGES } from "@/lib/api-constants";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,36 +13,27 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Already signed in: go straight to the dashboard.
+  useEffect(() => {
+    if (hasStoredSession()) router.replace(APP_ROUTES.dashboard);
+  }, [router]);
+
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      setMessage("Login failed. Check your email and password.");
+    try {
+      await login(email, password);
+    } catch (err: unknown) {
+      setMessage(
+        err instanceof Error ? err.message : ERROR_MESSAGES.requestFailed
+      );
       setLoading(false);
       return;
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("full_name, role")
-      .eq("id", data.user.id)
-      .single();
-
-    if (profileError || !profile) {
-      await supabase.auth.signOut();
-      setMessage("No authorized staff profile found for this account.");
-      setLoading(false);
-      return;
-    }
-
-    router.push("/dashboard");
+    router.push(APP_ROUTES.dashboard);
   }
 
   return (

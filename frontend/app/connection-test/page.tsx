@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase-client";
+import { checkApiHealth } from "@/lib/api-client";
+import { API_BASE_URL } from "@/lib/api-constants";
 
 export default function ConnectionTestPage() {
   const [message, setMessage] = useState("Not tested yet");
@@ -10,25 +10,22 @@ export default function ConnectionTestPage() {
 
   async function testConnection() {
     setLoading(true);
-    setMessage("Connecting to Supabase...");
+    setMessage("Connecting to the backend API...");
 
-    const { data, error } = await supabase.auth.getSession();
+    try {
+      await checkApiHealth();
+      setMessage(`Backend API reachable at ${API_BASE_URL}.`);
+    } catch {
+      setMessage(`Could not reach the backend API at ${API_BASE_URL}.`);
+    }
 
-if (error) {
-  setMessage(`Supabase responded with an error: ${error.message}`);
-} else {
-  setMessage(
-    "Supabase connection successful. Authentication is not configured yet."
-  );
-}
-
-setLoading(false);
+    setLoading(false);
   }
 
   return (
     <main className="min-h-screen p-8">
       <h1 className="mb-4 text-2xl font-bold">
-        Supabase Connection Test
+        Backend API Connection Test
       </h1>
 
       <button

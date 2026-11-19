@@ -1,0 +1,166 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.dependencies import get_user_client_factory
+from app.core.error_messages import ErrorMessage
+from app.domain.enums import ConsentStatus, FollowUpStatus, TaskStatus
+from app.main import app
+from app.repositories.common import Table
+from tests.fakes import FakeSupabase
+
+TOKEN = "token_staff_001"
+HEADERS = {"Authorization": f"Bearer {TOKEN}"}
+NOW = datetime.now(timezone.utc)
+
+
+def iso(hours_ago: float) -> str:
+    return (NOW - timedelta(hours=hours_ago)).isoformat()
+
+
+@pytest.fixture
+def db():
+    fake = FakeSupabase({
+        TOKEN: {"id": "user_001", "email": "staff_001@example.com", "password": "pw_001", "refresh": "refresh_001"},
+        "token_nostaff": {"id": "user_002", "email": "nostaff@example.com", "password": "pw_002", "refresh": "refresh_002"},
+    })
+    fake.tables[Table.PROFILES] = [{"id": "user_001", "full_name": "Staff One", "role": "receptionist"}]
+    fake.tables[Table.OFFICE_SETTINGS] = [{"practice_name": "Test Dental"}]
+    fake.tables[Table.CALLS] = [
+        {"id": 1, "created_at": iso(1), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New", "call_purpose": "billing"},
+        {"id": 2, "created_at": iso(2), "consent_status": ConsentStatus.DECLINED, "follow_up_status": "Not applicable"},
+        {"id": 3, "created_at": iso(30), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New"},
+        {"id": 4, "created_at": iso(100), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New"},
+    ]
+    task = {"priority": "Normal", "status": "To-Do", "created_at": iso(1), "updated_at": iso(1), "title": "t"}
+    fake.tables[Table.FOLLOW_UP_TASKS] = [
+        {"id": 10, "call_id": 1, **task},
+        {"id": 11, "call_id": 2, **task},  # declined call: must never be listed
+        {"id": 12, "call_id": 3, **task},
+    ]
+    return fake
+
+
+@pytest.fixture
+def client(db):
+    app.dependency_overrides[get_user_client_factory] = lambda: (lambda token=None: db)
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+# -------------------------------------------------------------------- auth --
+
+def test_login_success_returns_tokens_and_profile(client):
+    r = client.post("/api/v1/auth/login", json={"email": "staff_001@example.com", "password": "pw_001"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["access_token"] == TOKEN and body["refresh_token"] == "refresh_001"
+    assert body["profile"] == {"full_name": "Staff One", "role": "receptionist"}
+
+
+def test_login_wrong_password_is_generic_401(client):
+    r = client.post("/api/v1/auth/login", json={"email": "staff_001@example.com", "password": "nope"})
+    assert r.status_code == 401 and r.json() == {"error": ErrorMessage.LOGIN_FAILED}
+
+
+def test_login_without_staff_profile_is_403_and_signs_out(client, db):
+    r = client.post("/api/v1/auth/login", json={"email": "nostaff@example.com", "password": "pw_002"})
+    assert r.status_code == 403 and r.json() == {"error": ErrorMessage.NO_STAFF_PROFILE}
+    assert db.auth.signed_out
+
+
+def test_refresh(client):
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": "refresh_001"}).status_code == 200
+    r = client.post("/api/v1/auth/refresh", json={"refresh_token": "bad"})
+    assert r.status_code == 401 and r.json() == {"error": ErrorMessage.SESSION_INVALID}
+
+
+def test_me_and_logout(client, db):
+    assert client.get("/api/v1/auth/me", headers=HEADERS).json()["full_name"] == "Staff One"
+    assert client.post("/api/v1/auth/logout", headers=HEADERS).status_code == 204
+    assert db.auth.signed_out
+
+
+@pytest.mark.parametrize("path", ["/api/v1/auth/me", "/api/v1/calls", "/api/v1/follow-up-tasks", "/api/v1/office-settings"])
+def test_protected_endpoints_need_a_token(client, path):
+    r = client.get(path)
+    assert r.status_code == 401 and r.json() == {"error": ErrorMessage.NOT_AUTHENTICATED}
+    bad = client.get(path, headers={"Authorization": "Bearer garbage"})
+    assert bad.status_code == 401 and bad.json() == {"error": ErrorMessage.SESSION_INVALID}
+
+
+def test_valid_user_without_staff_profile_is_403(client):
+    r = client.get("/api/v1/calls", headers={"Authorization": "Bearer token_nostaff"})
+    assert r.status_code == 403
+
+
+# ---------------------------------------------------------------- settings --
+
+def test_office_settings_and_default(client, db):
+    assert client.get("/api/v1/office-settings", headers=HEADERS).json() == {"practice_name": "Test Dental"}
+    db.tables[Table.OFFICE_SETTINGS] = []
+    assert client.get("/api/v1/office-settings", headers=HEADERS).json() == {"practice_name": "Dental Office"}
+
+
+# ------------------------------------------------------------------- calls --
+
+def test_calls_default_period_is_last_24_hours_newest_first(client):
+    ids = [c["id"] for c in client.get("/api/v1/calls", headers=HEADERS).json()]
+    assert ids == [1, 2]
+
+
+def test_calls_week_and_custom_periods(client):
+    assert [c["id"] for c in client.get("/api/v1/calls?period=week", headers=HEADERS).json()] == [1, 2, 3, 4]
+    start = (NOW - timedelta(days=2)).date().isoformat()
+    end = NOW.date().isoformat()
+    ids = [c["id"] for c in client.get(f"/api/v1/calls?period=custom&start_date={start}&end_date={end}", headers=HEADERS).json()]
+    assert 4 not in ids and 1 in ids
+
+
+def test_custom_period_validation(client):
+    r = client.get("/api/v1/calls?period=custom", headers=HEADERS)
+    assert r.status_code == 400 and r.json() == {"error": ErrorMessage.CUSTOM_PERIOD_REQUIRED}
+    r = client.get("/api/v1/calls?period=custom&start_date=2026-03-05&end_date=2026-03-01", headers=HEADERS)
+    assert r.status_code == 400 and r.json() == {"error": ErrorMessage.INVALID_DATE_RANGE}
+    assert client.get("/api/v1/calls?period=bogus", headers=HEADERS).status_code == 422
+
+
+# ------------------------------------------------------------------- tasks --
+
+def test_tasks_only_for_granted_calls_in_period(client):
+    ids = [t["id"] for t in client.get("/api/v1/follow-up-tasks", headers=HEADERS).json()]
+    assert ids == [10]  # call 2 declined; call 3 is outside the 24h period
+    ids = [t["id"] for t in client.get("/api/v1/follow-up-tasks?period=week", headers=HEADERS).json()]
+    assert sorted(ids) == [10, 12]
+
+
+def test_complete_task_resolves_call(client, db):
+    r = client.patch("/api/v1/follow-up-tasks/10/status", json={"status": TaskStatus.COMPLETE}, headers=HEADERS)
+    assert r.status_code == 200 and r.json()["status"] == TaskStatus.COMPLETE
+    assert r.json()["completed_at"]
+    call = next(c for c in db.tables[Table.CALLS] if c["id"] == 1)
+    assert call["follow_up_status"] == FollowUpStatus.RESOLVED
+
+
+def test_reopening_clears_completion_and_mirrors_status(client, db):
+    client.patch("/api/v1/follow-up-tasks/10/status", json={"status": TaskStatus.COMPLETE}, headers=HEADERS)
+    r = client.patch("/api/v1/follow-up-tasks/10/status", json={"status": TaskStatus.IN_PROGRESS}, headers=HEADERS)
+    assert r.json()["completed_at"] is None
+    call = next(c for c in db.tables[Table.CALLS] if c["id"] == 1)
+    assert call["follow_up_status"] == FollowUpStatus.IN_PROGRESS
+
+
+def test_status_update_errors(client):
+    assert client.patch("/api/v1/follow-up-tasks/999/status", json={"status": TaskStatus.COMPLETE}, headers=HEADERS).status_code == 404
+    assert client.patch("/api/v1/follow-up-tasks/10/status", json={"status": "Bogus"}, headers=HEADERS).status_code == 422
+    assert client.patch("/api/v1/follow-up-tasks/10/status", json={"status": TaskStatus.COMPLETE}).status_code == 401
+
+
+# -------------------------------------------------------------------- docs --
+
+def test_openapi_documents_every_operation():
+    spec = app.openapi()
+    for path, operations in spec["paths"].items():
+        for method, op in operations.items():
+            assert op.get("summary") and op.get("description"), f"{method} {path} lacks docs"

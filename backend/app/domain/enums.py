@@ -73,6 +73,7 @@ class FollowUpStatus(StrEnum):
     """Follow-up state tracked on the call record."""
 
     NEW = "New"
+    TO_DO = "To-Do"
     IN_PROGRESS = "In Progress"
     RESOLVED = "Resolved"
     NOT_APPLICABLE = "Not applicable"
@@ -82,6 +83,24 @@ class TaskStatus(StrEnum):
     TO_DO = "To-Do"
     IN_PROGRESS = "In Progress"
     COMPLETE = "Complete"
+
+
+class DashboardPeriod(StrEnum):
+    """Reporting periods offered by the dashboard."""
+
+    LAST_24_HOURS = "24h"
+    LAST_7_DAYS = "week"
+    THIS_MONTH = "month"
+    CUSTOM = "custom"
+
+
+class ApiTag(StrEnum):
+    AUTH = "Authentication"
+    OFFICE = "Office"
+    CALLS = "Calls"
+    FOLLOW_UP_TASKS = "Follow-up tasks"
+    VAPI = "Vapi webhook"
+    SYSTEM = "System"
 
 
 class CallDirection(StrEnum):

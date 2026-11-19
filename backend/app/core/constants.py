@@ -35,9 +35,33 @@ HEALTH_PATH: Final = "/health"
 HEALTH_STATUS_OK: Final = "ok"
 BEARER_SCHEME: Final = "Bearer"
 AUTHORIZATION_HEADER: Final = "authorization"
-VAPI_ROUTE_TAG: Final = "vapi"
 API_TITLE: Final = "Dental Receptionist API"
 API_VERSION: Final = "0.2.0"
+
+# --- Dashboard APIs -----------------------------------------------------------
+API_V1_PREFIX: Final = "/api/v1"
+AUTH_PATH: Final = "/auth"
+CALLS_PATH: Final = "/calls"
+FOLLOW_UP_TASKS_PATH: Final = "/follow-up-tasks"
+OFFICE_SETTINGS_PATH: Final = "/office-settings"
+DASHBOARD_CALL_LIMIT: Final = 2000
+DEFAULT_PRACTICE_NAME: Final = "Dental Office"
+# Reporting periods and displayed times use the clinic's time zone.
+REPORTING_TIME_ZONE: Final = "America/Toronto"
+WEEK_PERIOD_DAYS: Final = 7
+DAY_PERIOD_HOURS: Final = 24
+DEFAULT_CORS_ORIGIN: Final = "http://localhost:3000"
+SELECT_ALL_COLUMNS: Final = "*"
+
+API_DESCRIPTION: Final = (
+    "Backend for the dental AI receptionist.\n\n"
+    "* **Vapi webhook** - receives end-of-call reports from Vapi and stores calls and follow-up tasks.\n"
+    "* **Dashboard APIs** (`/api/v1`) - used by the staff dashboard. Sign in with "
+    "`POST /api/v1/auth/login`, then send the returned `access_token` as "
+    "`Authorization: Bearer <token>` on every other request.\n\n"
+    "Dashboard data is read with the signed-in staff member's own credentials, so "
+    "Supabase row-level security applies to every request."
+)
 
 # --- Vapi payload keys read outside the typed models ---------------------------
 PAYLOAD_MESSAGE_KEY: Final = "message"

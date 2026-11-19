@@ -1,0 +1,79 @@
+"""Shared persistence vocabulary: tables, columns and typed failures."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Any
+
+from app.core.error_messages import ErrorMessage
+
+
+class Table(StrEnum):
+    CALLS = "calls"
+    FOLLOW_UP_TASKS = "follow_up_tasks"
+    PROFILES = "profiles"
+    OFFICE_SETTINGS = "office_settings"
+
+
+class Column(StrEnum):
+    ID = "id"
+    VAPI_CALL_ID = "vapi_call_id"
+    CALL_ID = "call_id"
+    FOLLOW_UP_STATUS = "follow_up_status"
+    CREATED_AT = "created_at"
+    FULL_NAME = "full_name"
+    ROLE = "role"
+    PRACTICE_NAME = "practice_name"
+
+
+class PersistenceOperation(StrEnum):
+    CALL_LOOKUP = "call_lookup"
+    CALL_SAVE = "call_save"
+    TASK_CLEANUP = "task_cleanup"
+    TASK_INSERT = "task_insert"
+    TASK_UPDATE = "task_update"
+    PROFILE_LOOKUP = "profile_lookup"
+    SETTINGS_LOOKUP = "settings_lookup"
+    CALLS_QUERY = "calls_query"
+    TASKS_QUERY = "tasks_query"
+    TASK_STATUS_UPDATE = "task_status_update"
+
+
+_CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
+    PersistenceOperation.CALL_LOOKUP: ErrorMessage.CALL_LOOKUP_FAILED,
+    PersistenceOperation.CALL_SAVE: ErrorMessage.CALL_SAVE_FAILED,
+    PersistenceOperation.TASK_CLEANUP: ErrorMessage.TASK_CLEANUP_FAILED,
+    PersistenceOperation.TASK_INSERT: ErrorMessage.TASK_INSERT_FAILED,
+    PersistenceOperation.TASK_UPDATE: ErrorMessage.TASK_UPDATE_FAILED,
+    PersistenceOperation.PROFILE_LOOKUP: ErrorMessage.PROFILE_LOOKUP_FAILED,
+    PersistenceOperation.SETTINGS_LOOKUP: ErrorMessage.SETTINGS_LOOKUP_FAILED,
+    PersistenceOperation.CALLS_QUERY: ErrorMessage.CALLS_QUERY_FAILED,
+    PersistenceOperation.TASKS_QUERY: ErrorMessage.TASKS_QUERY_FAILED,
+    PersistenceOperation.TASK_STATUS_UPDATE: ErrorMessage.TASK_STATUS_UPDATE_FAILED,
+}
+
+
+class PersistenceError(Exception):
+    """A database operation failed. `call_id` is set when the call row was
+    already saved, so the caller can report it."""
+
+    def __init__(self, operation: PersistenceOperation, call_id: int | None = None) -> None:
+        super().__init__(operation.value)
+        self.operation = operation
+        self.call_id = call_id
+
+    @property
+    def client_message(self) -> ErrorMessage:
+        return _CLIENT_MESSAGES[self.operation]
+
+
+def first_row(response: Any) -> dict | None:
+    data = getattr(response, "data", None)
+    if isinstance(data, list):
+        return data[0] if data else None
+    return data or None
+
+
+def all_rows(response: Any) -> list[dict]:
+    data = getattr(response, "data", None)
+    return list(data) if isinstance(data, list) else []

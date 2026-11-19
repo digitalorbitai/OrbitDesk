@@ -30,11 +30,8 @@ from app.domain.call_rules import (
     normalize_consent,
 )
 from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus
-from app.repositories.call_repository import (
-    CallRepository,
-    PersistenceError,
-    PersistenceOperation,
-)
+from app.repositories.call_repository import CallRepository
+from app.repositories.common import PersistenceError
 from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
 from app.schemas.responses import (
     ErrorResponse,
@@ -110,20 +107,10 @@ def process_end_of_call_report(
     except PersistenceError as exc:
         logger.error("Persistence failure (%s) for call %s", exc.operation, call.id)
         return _error(
-            _PERSISTENCE_ERROR_MESSAGES[exc.operation],
+            exc.client_message,
             HTTPStatus.INTERNAL_SERVER_ERROR,
             exc.call_id,
         )
-
-
-# Client-facing text for each repository failure.
-_PERSISTENCE_ERROR_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
-    PersistenceOperation.CALL_LOOKUP: ErrorMessage.CALL_LOOKUP_FAILED,
-    PersistenceOperation.CALL_SAVE: ErrorMessage.CALL_SAVE_FAILED,
-    PersistenceOperation.TASK_CLEANUP: ErrorMessage.TASK_CLEANUP_FAILED,
-    PersistenceOperation.TASK_INSERT: ErrorMessage.TASK_INSERT_FAILED,
-    PersistenceOperation.TASK_UPDATE: ErrorMessage.TASK_UPDATE_FAILED,
-}
 
 
 def _store_minimal(

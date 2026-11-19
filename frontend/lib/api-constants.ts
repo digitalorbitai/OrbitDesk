@@ -1,0 +1,36 @@
+// Backend API configuration. Every call from the UI goes through these.
+
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+
+export const API_PATHS = {
+  health: "/health",
+  login: "/api/v1/auth/login",
+  refresh: "/api/v1/auth/refresh",
+  logout: "/api/v1/auth/logout",
+  me: "/api/v1/auth/me",
+  officeSettings: "/api/v1/office-settings",
+  calls: "/api/v1/calls",
+  followUpTasks: "/api/v1/follow-up-tasks",
+} as const;
+
+// Pages of this app.
+export const APP_ROUTES = {
+  login: "/login",
+  dashboard: "/dashboard",
+} as const;
+
+export const SESSION_STORAGE_KEYS = {
+  accessToken: "dental.accessToken",
+  refreshToken: "dental.refreshToken",
+} as const;
+
+export const HTTP_STATUS = {
+  noContent: 204,
+  unauthorized: 401,
+} as const;
+
+export const ERROR_MESSAGES = {
+  requestFailed: "The request could not be completed.",
+  sessionExpired: "Your session has expired. Please log in again.",
+} as const;

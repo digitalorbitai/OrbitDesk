@@ -79,3 +79,18 @@ class FollowUpTaskDetails(BaseModel):
     caller_phone: str | None
     priority: TaskPriority
     updated_at: datetime
+
+
+class TaskStatusUpdate(BaseModel):
+    """Staff-driven status change on a follow-up task."""
+
+    status: TaskStatus
+    completed_at: datetime | None
+    updated_at: datetime
+
+
+class CallFollowUpStatusUpdate(BaseModel):
+    """Mirror of the task status on the parent call."""
+
+    follow_up_status: FollowUpStatus
+    updated_at: datetime
