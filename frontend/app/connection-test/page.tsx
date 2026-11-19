@@ -23,17 +23,6 @@ if (error) {
 }
 
 setLoading(false);
-return;
-
-    if (error) {
-      setMessage(`Request returned an error: ${error.message}`);
-    } else {
-      setMessage(
-        "Supabase API responded successfully. The result may be empty because staff login is not configured yet."
-      );
-    }
-
-    setLoading(false);
   }
 
   return (

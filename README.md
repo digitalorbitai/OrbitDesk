@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dental AI Receptionist
 
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+.
+├── backend/             Python (FastAPI): Vapi end-of-call webhook, Vapi management script
+│   ├── app/                 main.py, webhook.py, logic.py (pure rules), settings.py
+│   ├── scripts/             vapi_outputs.py
+│   └── tests/
+├── frontend/            Existing Next.js staff dashboard (reads Supabase with the signed-in user)
+└── frontend-streamlit/  Optional Streamlit dashboard prototype (not required; can be removed)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Backend (Python / FastAPI)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env     # fill in values; never commit .env
+pytest
+uvicorn app.main:app --reload --port 8000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Webhook: `POST /api/vapi/webhook` with `Authorization: Bearer <VAPI_WEBHOOK_SECRET>` (same path as before; point the Vapi server URL at the backend host). Health: `GET /health`.
+- Vapi structured output management: `python -m scripts.vapi_outputs list | update | delete-duplicate`.
+- The service-role key is used only here, server-side.
 
-## Learn More
+## Frontend (Next.js)
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd frontend
+npm install
+cp /dev/null .env.local   # then set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The dashboard, login and connection-test pages are unchanged. The webhook route that used to live in the frontend now lives in the backend.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Behaviour notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Business rules (consent handling, summary text, 48-hour priority, task upsert that keeps staff-managed status) are ported one-to-one and covered by tests.
+- AI-supplied appointment date/time strings are parsed leniently; a value with no timezone is treated as UTC (JavaScript used the server's local time).
+- The webhook compares the secret in constant time and returns 400 for a non-JSON body (previously 500).
+- Call data is personal data; tests use synthetic placeholders only. The priority and follow-up rules should be confirmed by the clinic's compliance owners before go-live, and contacting patients remains a staff decision.
+- Not yet tested against a live Supabase project or real Vapi payloads.
