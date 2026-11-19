@@ -4,14 +4,15 @@ import logging
 
 from fastapi import FastAPI
 
-from .webhook import router as webhook_router
+from app.api.routes.vapi_webhook import router as vapi_webhook_router
+from app.core.constants import API_TITLE, API_VERSION, HEALTH_PATH, HEALTH_STATUS_OK
 
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(title="Dental Receptionist API", version="0.2.0")
-app.include_router(webhook_router)
+app = FastAPI(title=API_TITLE, version=API_VERSION)
+app.include_router(vapi_webhook_router)
 
 
-@app.get("/health")
+@app.get(HEALTH_PATH)
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": HEALTH_STATUS_OK}

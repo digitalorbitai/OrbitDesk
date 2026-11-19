@@ -1,0 +1,296 @@
+"""Use case: persist a Vapi end-of-call report (calls + follow-up tasks).
+
+Framework-agnostic: returns a `ServiceResult` and knows nothing about HTTP
+beyond the status code it wants reported.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from http import HTTPStatus
+
+from app.core.constants import (
+    STRUCTURED_OUTPUT_RESULT_KEY,
+    DEFAULT_TASK_SUBJECT,
+    NOT_PROVIDED,
+    UNKNOWN_CALLER,
+    VAPI_STRUCTURED_OUTPUT_ID,
+)
+from app.core.error_messages import ErrorMessage
+from app.domain import messages
+from app.domain.call_rules import (
+    BusinessDecision,
+    build_call_summary,
+    build_follow_up_action,
+    compute_duration_seconds,
+    first_not_none,
+    get_business_decision,
+    normalize_consent,
+)
+from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus
+from app.repositories.call_repository import (
+    CallRepository,
+    PersistenceError,
+    PersistenceOperation,
+)
+from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
+from app.schemas.responses import (
+    ErrorResponse,
+    FullStorageResponse,
+    MinimalStorageResponse,
+    ResponseModel,
+)
+from app.schemas.vapi import CallAnalysis, VapiEndOfCallMessage
+
+logger = logging.getLogger(__name__)
+
+# Fields kept when AI consent was not granted (reported back to the caller).
+MINIMAL_STORED_FIELDS = ["caller_phone", "call_started_at"]
+# Follow-up statuses set by staff that a redelivered report must not overwrite.
+STAFF_MANAGED_STATUSES = (FollowUpStatus.IN_PROGRESS, FollowUpStatus.RESOLVED)
+
+
+@dataclass(frozen=True)
+class ServiceResult:
+    status: HTTPStatus
+    body: ResponseModel
+
+
+def _error(message: ErrorMessage, status: HTTPStatus, call_id: int | None = None) -> ServiceResult:
+    return ServiceResult(status, ErrorResponse(error=message, call_id=call_id))
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _extract_analysis(message: VapiEndOfCallMessage) -> tuple[CallAnalysis | None, dict]:
+    """Return (parsed analysis, raw result dict) from the structured output."""
+    outputs = first_not_none(
+        message.call.artifact.structured_outputs, message.artifact.structured_outputs
+    ) or {}
+    output = outputs.get(VAPI_STRUCTURED_OUTPUT_ID)
+    result = output.get(STRUCTURED_OUTPUT_RESULT_KEY) if isinstance(output, dict) else None
+    if not isinstance(result, dict):
+        return None, {}
+    return CallAnalysis.model_validate(result), result
+
+
+def process_end_of_call_report(
+    message: VapiEndOfCallMessage, repository: CallRepository
+) -> ServiceResult:
+    call = message.call
+    if not call.id:
+        return _error(ErrorMessage.MISSING_CALL_ID, HTTPStatus.BAD_REQUEST)
+
+    analysis, raw_analysis = _extract_analysis(message)
+    if analysis is None:
+        logger.warning("Structured Output missing: %s", call.id)
+
+    # Consent first: no affirmative consent means minimal processing only.
+    consent = normalize_consent(analysis.consent_status if analysis else None)
+    started_at = first_not_none(message.started_at, call.started_at, call.created_at)
+    ended_at = first_not_none(message.ended_at, call.ended_at)
+    # Caller ID only; AI-extracted patientPhone is not used without consent.
+    caller_phone = call.customer.number or call.from_number
+    duration = compute_duration_seconds(started_at, ended_at)
+
+    try:
+        if consent != ConsentStatus.GRANTED:
+            return _store_minimal(
+                repository, call.id, consent, analysis or CallAnalysis(),
+                caller_phone, started_at, duration,
+            )
+        return _store_full(
+            repository, message, analysis, raw_analysis, consent,
+            caller_phone, started_at, duration,
+        )
+    except PersistenceError as exc:
+        logger.error("Persistence failure (%s) for call %s", exc.operation, call.id)
+        return _error(
+            _PERSISTENCE_ERROR_MESSAGES[exc.operation],
+            HTTPStatus.INTERNAL_SERVER_ERROR,
+            exc.call_id,
+        )
+
+
+# Client-facing text for each repository failure.
+_PERSISTENCE_ERROR_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
+    PersistenceOperation.CALL_LOOKUP: ErrorMessage.CALL_LOOKUP_FAILED,
+    PersistenceOperation.CALL_SAVE: ErrorMessage.CALL_SAVE_FAILED,
+    PersistenceOperation.TASK_CLEANUP: ErrorMessage.TASK_CLEANUP_FAILED,
+    PersistenceOperation.TASK_INSERT: ErrorMessage.TASK_INSERT_FAILED,
+    PersistenceOperation.TASK_UPDATE: ErrorMessage.TASK_UPDATE_FAILED,
+}
+
+
+def _store_minimal(
+    repository: CallRepository,
+    vapi_call_id: str,
+    consent: ConsentStatus,
+    analysis: CallAnalysis,
+    caller_phone: str | None,
+    started_at: str | None,
+    duration: int | None,
+) -> ServiceResult:
+    logger.info("Minimal storage applied. Consent: %s %s", consent, vapi_call_id)
+
+    # Only what the caller volunteered is kept, never AI-derived call details.
+    record = CallRecord(
+        vapi_call_id=vapi_call_id,
+        consent_status=consent,
+        follow_up_status=FollowUpStatus.NOT_APPLICABLE,
+        updated_at=_now(),
+        caller_phone=caller_phone,
+        caller_name=analysis.patient_name or NOT_PROVIDED,
+        patient_name=analysis.patient_name or NOT_PROVIDED,
+        patient_phone=analysis.patient_phone,
+        call_started_at=started_at,
+        call_duration_seconds=duration,
+    )
+    saved = repository.upsert_call(record)
+
+    # Remove any task tied to this call so earlier patient details do not linger.
+    repository.delete_follow_up_tasks(saved.id)
+
+    logger.info("Minimal call record saved. No follow-up task created: %s", saved.id)
+    return ServiceResult(
+        HTTPStatus.OK,
+        MinimalStorageResponse(
+            call_id=saved.id,
+            consent_status=consent,
+            stored_fields=MINIMAL_STORED_FIELDS,
+        ),
+    )
+
+
+def _store_full(
+    repository: CallRepository,
+    message: VapiEndOfCallMessage,
+    analysis: CallAnalysis | None,
+    raw_analysis: dict,
+    consent: ConsentStatus,
+    caller_phone: str | None,
+    started_at: str | None,
+    duration: int | None,
+) -> ServiceResult:
+    assert analysis is not None  # consent granted implies a structured output
+    call = message.call
+    vapi_call_id = call.id
+    assert vapi_call_id is not None
+
+    caller_name = analysis.patient_name or call.customer.name or UNKNOWN_CALLER
+    transcript = message.artifact.transcript or call.artifact.transcript
+    decision = get_business_decision(
+        analysis.call_purpose,
+        analysis.preferred_appointment_datetime,
+        analysis.existing_appointment_datetime,
+        started_at,
+    )
+
+    # Keep staff-managed status if the call was already being worked on.
+    previous = repository.get_follow_up_status(vapi_call_id)
+    if previous in STAFF_MANAGED_STATUSES:
+        follow_up_status = FollowUpStatus(previous)
+    elif decision.requires_follow_up:
+        follow_up_status = FollowUpStatus.NEW
+    else:
+        follow_up_status = FollowUpStatus.NOT_APPLICABLE
+
+    record = CallRecord(
+        vapi_call_id=vapi_call_id,
+        consent_status=consent,
+        follow_up_status=follow_up_status,
+        updated_at=_now(),
+        caller_name=caller_name,
+        caller_phone=caller_phone,
+        patient_name=analysis.patient_name,
+        patient_phone=analysis.patient_phone,
+        patient_type=analysis.patient_type,
+        caller_relationship=analysis.caller_relationship,
+        call_started_at=started_at,
+        call_duration_seconds=duration,
+        # endedReason is not a call status.
+        call_status=first_not_none(call.status, CallStatus.COMPLETED),
+        call_type=call.direction or (CallDirection.INBOUND if call.phone_number.number else None),
+        summary=build_call_summary(analysis.call_purpose, analysis.patient_type),
+        transcript=transcript,
+        call_purpose=analysis.call_purpose,
+        service_requested=analysis.service_requested,
+        reason_for_visit=analysis.reason_for_visit,
+        preferred_appointment_datetime=analysis.preferred_appointment_datetime,
+        preferred_callback_time=analysis.preferred_callback_time,
+        existing_appointment_datetime=analysis.existing_appointment_datetime,
+        appointment_change_type=analysis.appointment_change_type,
+        requires_follow_up=decision.requires_follow_up,
+        follow_up_reason=decision.follow_up_reason,
+        priority=decision.priority,
+        suggested_action=decision.suggested_action,
+        structured_analysis=raw_analysis,
+    )
+    saved = repository.upsert_call(record)
+    logger.info("Call saved: %s", saved.id)
+
+    if decision.requires_follow_up:
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision)
+        logger.info("Follow-up task saved: %s", saved.id)
+    else:
+        logger.info("No follow-up required: %s", saved.id)
+
+    return ServiceResult(
+        HTTPStatus.OK,
+        FullStorageResponse(
+            call_id=saved.id,
+            vapi_call_id=saved.vapi_call_id,
+            consent_status=consent,
+            requires_follow_up=decision.requires_follow_up,
+            task_created_or_updated=decision.requires_follow_up,
+            structured_output_received=True,
+        ),
+    )
+
+
+def _upsert_follow_up_task(
+    repository: CallRepository,
+    call_id: int,
+    analysis: CallAnalysis,
+    caller_name: str,
+    caller_phone: str | None,
+    decision: BusinessDecision,
+) -> None:
+    subject = analysis.call_purpose or analysis.service_requested or DEFAULT_TASK_SUBJECT
+    title = messages.TASK_TITLE_TEMPLATE.format(subject=subject)
+    description = build_follow_up_action(
+        analysis.call_purpose,
+        analysis.service_requested,
+        analysis.preferred_appointment_datetime,
+        analysis.preferred_callback_time,
+        analysis.existing_appointment_datetime,
+        decision.suggested_action,
+    )
+    task_phone = analysis.patient_phone or caller_phone
+
+    repository.insert_follow_up_task_if_absent(
+        FollowUpTaskRecord(
+            call_id=call_id,
+            title=title,
+            description=description,
+            caller_name=caller_name,
+            caller_phone=task_phone,
+            priority=decision.task_priority,
+        )
+    )
+    # Refresh details without resetting staff-managed status/assignee/completion.
+    repository.update_follow_up_task_details(
+        call_id,
+        FollowUpTaskDetails(
+            title=title,
+            description=description,
+            caller_name=caller_name,
+            caller_phone=task_phone,
+            priority=decision.task_priority,
+            updated_at=_now(),
+        ),
+    )

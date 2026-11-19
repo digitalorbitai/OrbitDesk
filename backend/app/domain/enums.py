@@ -1,0 +1,97 @@
+"""Domain enumerations. Single source of truth for every coded value.
+
+All are `StrEnum`, so members compare equal to (and serialise as) their string
+value, which is what Supabase and Vapi exchange.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class ConsentStatus(StrEnum):
+    GRANTED = "granted"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
+    UNCLEAR = "unclear"
+    NOT_OBTAINED = "not_obtained"
+
+
+class CallPurpose(StrEnum):
+    APPOINTMENT_REQUEST = "appointment_request"
+    CANCELLATION = "cancellation"
+    RESCHEDULING = "rescheduling"
+    EMERGENCY = "emergency"
+    BILLING = "billing"
+    GENERAL_INQUIRY = "general_inquiry"
+    STAFF_MESSAGE = "staff_message"
+    CALLBACK_REQUEST = "callback_request"
+    SPAM = "spam"
+    WRONG_NUMBER = "wrong_number"
+    OTHER = "other"
+
+
+class PatientType(StrEnum):
+    NEW_PATIENT = "new_patient"
+    EXISTING_PATIENT = "existing_patient"
+    UNKNOWN = "unknown"
+
+
+class CallerRelationship(StrEnum):
+    SELF = "self"
+    PARENT = "parent"
+    SPOUSE = "spouse"
+    CAREGIVER = "caregiver"
+    OTHER = "other"
+    UNKNOWN = "unknown"
+
+
+class AppointmentChangeType(StrEnum):
+    CANCELLATION = "cancellation"
+    RESCHEDULING = "rescheduling"
+    NOT_APPLICABLE = "not_applicable"
+    UNKNOWN = "unknown"
+
+
+class CallPriority(StrEnum):
+    """Priority stored on the call record."""
+
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class TaskPriority(StrEnum):
+    """Priority stored on the follow-up task (display casing)."""
+
+    HIGH = "High"
+    NORMAL = "Normal"
+    LOW = "Low"
+
+
+class FollowUpStatus(StrEnum):
+    """Follow-up state tracked on the call record."""
+
+    NEW = "New"
+    IN_PROGRESS = "In Progress"
+    RESOLVED = "Resolved"
+    NOT_APPLICABLE = "Not applicable"
+
+
+class TaskStatus(StrEnum):
+    TO_DO = "To-Do"
+    IN_PROGRESS = "In Progress"
+    COMPLETE = "Complete"
+
+
+class CallDirection(StrEnum):
+    INBOUND = "inbound"
+    OUTBOUND = "outbound"
+
+
+class CallStatus(StrEnum):
+    COMPLETED = "completed"
+
+
+class VapiMessageType(StrEnum):
+    END_OF_CALL_REPORT = "end-of-call-report"

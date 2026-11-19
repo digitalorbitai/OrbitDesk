@@ -3,9 +3,16 @@
 ```
 .
 ├── backend/             Python (FastAPI): Vapi end-of-call webhook, Vapi management script
-│   ├── app/                 main.py, webhook.py, logic.py (pure rules), settings.py
-│   ├── scripts/             vapi_outputs.py
-│   └── tests/
+│   ├── app/
+│   │   ├── main.py              application entry point
+│   │   ├── api/routes/          HTTP layer (vapi_webhook.py)
+│   │   ├── services/            use cases (call_report_service.py)
+│   │   ├── repositories/        database access (call_repository.py)
+│   │   ├── schemas/             typed models: vapi payload, db records, responses
+│   │   ├── domain/              enums.py, call_rules.py (pure rules), messages.py (wording)
+│   │   └── core/                config.py, constants.py, error_messages.py, database.py
+│   ├── scripts/             manage_vapi_structured_output.py
+│   └── tests/               unit/ and integration/
 └── frontend/            Existing Next.js staff dashboard (reads Supabase with the signed-in user)
 ```
 
@@ -21,7 +28,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 - Webhook: `POST /api/vapi/webhook` with `Authorization: Bearer <VAPI_WEBHOOK_SECRET>` (same path as before; point the Vapi server URL at the backend host). Health: `GET /health`.
-- Vapi structured output management: `python -m scripts.vapi_outputs list | update | delete-duplicate`.
+- Vapi structured output management: `python -m scripts.manage_vapi_structured_output list | update | delete-duplicate`.
 - The service-role key is used only here, server-side.
 
 ## Frontend (Next.js)
