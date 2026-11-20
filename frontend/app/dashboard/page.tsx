@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import {
   ApiError,
   getCalls,
@@ -15,9 +16,14 @@ import {
   getMe,
   getOfficeSettings,
   hasStoredSession,
+  logout,
   updateFollowUpTaskStatus,
 } from "@/lib/api-client";
-import { ERROR_MESSAGES } from "@/lib/api-constants";
+import {
+  APP_ROUTES,
+  HTTP_STATUS,
+  LOGIN_URL_SESSION_EXPIRED,
+} from "@/lib/api-constants";
 import type {
   Call,
   FollowUpTask,
@@ -263,6 +269,8 @@ function Pagination({
 // --------------------------------------------------
 
 export default function DashboardPage() {
+  const router = useRouter();
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -306,7 +314,7 @@ export default function DashboardPage() {
         setCalls([]);
         setTasks([]);
         setProfile(null);
-        setError(ERROR_MESSAGES.sessionExpired);
+        router.replace(LOGIN_URL_SESSION_EXPIRED);
         return;
       }
 
@@ -353,6 +361,12 @@ export default function DashboardPage() {
     } catch (err: unknown) {
       console.error("Dashboard loading error:", err);
 
+      // The session could not be refreshed: send the user to sign in again.
+      if (err instanceof ApiError && err.status === HTTP_STATUS.unauthorized) {
+        router.replace(LOGIN_URL_SESSION_EXPIRED);
+        return;
+      }
+
       setError(
         err instanceof ApiError || err instanceof Error
           ? err.message
@@ -361,7 +375,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [period, customStart, customEnd]);
+  }, [period, customStart, customEnd, router]);
 
   useEffect(() => {
     loadDashboard();
@@ -697,6 +711,20 @@ export default function DashboardPage() {
   );
 
   // --------------------------------------------------
+  // Sign out
+  // --------------------------------------------------
+
+  async function handleSignOut() {
+    try {
+      await logout();
+    } catch {
+      // The local session is cleared either way (see logout()).
+    }
+
+    router.replace(APP_ROUTES.login);
+  }
+
+  // --------------------------------------------------
   // Update task status
   // --------------------------------------------------
 
@@ -785,6 +813,13 @@ export default function DashboardPage() {
                   .charAt(0)
                   .toUpperCase()}
               </div>
+
+              <button
+                onClick={handleSignOut}
+                className="rounded-lg border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+              >
+                Sign out
+              </button>
             </div>
           </div>
         </header>

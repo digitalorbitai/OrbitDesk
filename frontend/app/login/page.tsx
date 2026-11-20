@@ -1,13 +1,33 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { hasStoredSession, login } from "@/lib/api-client";
-import { APP_ROUTES, ERROR_MESSAGES } from "@/lib/api-constants";
+import {
+  APP_ROUTES,
+  ERROR_MESSAGES,
+  LOGIN_REDIRECT,
+} from "@/lib/api-constants";
 
+// useSearchParams needs a Suspense boundary during static rendering.
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Shown when the dashboard sent the user back because the session ended.
+  const sessionExpired =
+    searchParams.get(LOGIN_REDIRECT.reasonParam) ===
+    LOGIN_REDIRECT.sessionExpired;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -80,6 +100,15 @@ export default function LoginPage() {
             className="w-full rounded-lg border p-3"
           />
         </div>
+
+        {sessionExpired && !message && (
+          <p
+            role="status"
+            className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800"
+          >
+            {ERROR_MESSAGES.sessionExpired}
+          </p>
+        )}
 
         {message && (
           <p role="alert" className="text-sm text-red-600">

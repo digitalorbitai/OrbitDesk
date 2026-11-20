@@ -20,6 +20,14 @@ export const APP_ROUTES = {
   dashboard: "/dashboard",
 } as const;
 
+// Query string used to tell the sign-in page why the user was sent back.
+export const LOGIN_REDIRECT = {
+  reasonParam: "reason",
+  sessionExpired: "expired",
+} as const;
+
+export const LOGIN_URL_SESSION_EXPIRED = `${APP_ROUTES.login}?${LOGIN_REDIRECT.reasonParam}=${LOGIN_REDIRECT.sessionExpired}`;
+
 export const SESSION_STORAGE_KEYS = {
   accessToken: "dental.accessToken",
   refreshToken: "dental.refreshToken",
