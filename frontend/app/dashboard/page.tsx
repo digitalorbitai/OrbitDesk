@@ -41,6 +41,39 @@ type FollowUpRow = {
 const TIME_ZONE = "America/Toronto";
 const PAGE_SIZE = 10;
 
+const TASK_TYPE_FILTER_OPTIONS: [string, string][] = [
+  ["all", "All types"],
+  ["appointment_request", "Appointment"],
+  ["rescheduling", "Reschedule"],
+  ["cancellation", "Cancel"],
+  ["emergency", "Emergency"],
+  ["billing", "Billing"],
+  ["staff_message", "Staff message"],
+  ["callback_request", "Callback"],
+  ["general_inquiry", "General inquiry"],
+  ["other", "Other"],
+];
+
+const PRIORITY_FILTER_OPTIONS: [string, string][] = [
+  ["all", "All priorities"],
+  ["urgent", "Urgent"],
+  ["high", "High"],
+  ["normal", "Normal"],
+  ["low", "Low"],
+];
+
+const STATUS_FILTER_OPTIONS: [string, string][] = [
+  ["active", "Active only"],
+  ["all", "All statuses"],
+  ["to-do", "To-Do"],
+  ["in progress", "In Progress"],
+  ["complete", "Complete"],
+  ["task missing", "Task missing"],
+];
+
+const TASK_STATUS_CHOICES = ["To-Do", "In Progress", "Complete"] as const;
+
+
 const PRIORITY_RANK: Record<string, number> = {
   urgent: 0,
   high: 1,
@@ -797,8 +830,8 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="text-right">
+            <div className="flex w-full items-center gap-3 sm:w-auto">
+              <div className="mr-auto text-left sm:mr-0 sm:text-right">
                 <p className="text-sm font-semibold text-white">
                   {profile?.full_name || "Office user"}
                 </p>
@@ -837,7 +870,7 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               {(
                 [
                   ["24h", "Last 24 hours"],
@@ -862,8 +895,8 @@ export default function DashboardPage() {
           </div>
 
           {period === "custom" && (
-            <div className="mt-4 flex flex-wrap items-end gap-4 border-t border-slate-100 pt-4">
-              <label className="block">
+            <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+              <label className="block w-full sm:w-auto">
                 <span className="mb-1 block text-xs font-medium text-slate-600">
                   Start date
                 </span>
@@ -872,11 +905,11 @@ export default function DashboardPage() {
                   type="date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-auto"
                 />
               </label>
 
-              <label className="block">
+              <label className="block w-full sm:w-auto">
                 <span className="mb-1 block text-xs font-medium text-slate-600">
                   End date
                 </span>
@@ -886,14 +919,14 @@ export default function DashboardPage() {
                   value={customEnd}
                   min={customStart || undefined}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-auto"
                 />
               </label>
 
               <button
                 onClick={loadDashboard}
                 disabled={!customStart || !customEnd || loading}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 Apply dates
               </button>
@@ -963,7 +996,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
               </div>
-              <div className="w-full overflow-hidden">
+              <div className="hidden w-full overflow-hidden lg:block">
                   <table className="w-full table-fixed divide-y divide-slate-200">
                     <colgroup>
                       <col style={{ width: "13%" }} />
@@ -997,18 +1030,7 @@ export default function DashboardPage() {
                         type="select"
                         value={purposeFilter}
                         onChange={setPurposeFilter}
-                        options={[
-                          ["all", "All types"],
-                          ["appointment_request", "Appointment"],
-                          ["rescheduling", "Reschedule"],
-                          ["cancellation", "Cancel"],
-                          ["emergency", "Emergency"],
-                          ["billing", "Billing"],
-                          ["staff_message", "Staff message"],
-                          ["callback_request", "Callback"],
-                          ["general_inquiry", "General inquiry"],
-                          ["other", "Other"],
-                        ]}
+                        options={TASK_TYPE_FILTER_OPTIONS}
                       />
 
                       <FilterHeader
@@ -1032,13 +1054,7 @@ export default function DashboardPage() {
                         type="select"
                         value={priorityFilter}
                         onChange={setPriorityFilter}
-                        options={[
-                          ["all", "All priorities"],
-                          ["urgent", "Urgent"],
-                          ["high", "High"],
-                          ["normal", "Normal"],
-                          ["low", "Low"],
-                        ]}
+                        options={PRIORITY_FILTER_OPTIONS}
                       />
 
                       <FilterHeader
@@ -1046,14 +1062,7 @@ export default function DashboardPage() {
                         type="select"
                         value={statusFilter}
                         onChange={setStatusFilter}
-                        options={[
-                          ["active", "Active only"],
-                          ["all", "All statuses"],
-                          ["to-do", "To-Do"],
-                          ["in progress", "In Progress"],
-                          ["complete", "Complete"],
-                          ["task missing", "Task missing"],
-                        ]}
+                        options={STATUS_FILTER_OPTIONS}
                       />
                     </tr>
                   </thead>
@@ -1130,35 +1139,12 @@ export default function DashboardPage() {
 
                           {/* Task status */}
                           <td className="whitespace-nowrap px-5 py-4">
-                            {task ? (
-                              <select
-                                value={task.status}
-                                disabled={updatingTaskId === task.id}
-                                onChange={(e) =>
-                                  updateTaskStatus(
-                                    task,
-                                    e.target.value
-                                  )
-                                }
-                                className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-medium text-slate-700 disabled:opacity-50"
-                              >
-                                <option value="To-Do">
-                                  To-Do
-                                </option>
-
-                                <option value="In Progress">
-                                  In Progress
-                                </option>
-
-                                <option value="Complete">
-                                  Complete
-                                </option>
-                              </select>
-                            ) : (
-                              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                                {status}
-                              </span>
-                            )}
+                            <TaskStatusControl
+                              task={task}
+                              status={status}
+                              updating={updatingTaskId === task?.id}
+                              onChange={updateTaskStatus}
+                            />
                           </td>
                         </tr>
                       );
@@ -1190,6 +1176,44 @@ export default function DashboardPage() {
                 </table>
               </div>
 
+              {/* Phones and tablets: filters + one card per follow-up */}
+              <div className="lg:hidden">
+                <details className="border-b border-slate-200 bg-slate-50 px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-700">
+                    Filters
+                  </summary>
+
+                  <div className="mt-3 grid grid-cols-1 gap-3">
+                    <FilterField label="Caller name" type="text" value={nameFilter} onChange={setNameFilter} placeholder="Search name..." />
+                    <FilterField label="Phone number" type="text" value={phoneFilter} onChange={setPhoneFilter} placeholder="Search phone..." />
+                    <FilterField label="Task type" type="select" value={purposeFilter} onChange={setPurposeFilter} options={TASK_TYPE_FILTER_OPTIONS} />
+                    <FilterField label="Call summary" type="text" value={summaryFilter} onChange={setSummaryFilter} placeholder="Search summary..." />
+                    <FilterField label="Follow-up action" type="text" value={actionFilter} onChange={setActionFilter} placeholder="Search action..." />
+                    <FilterField label="Priority" type="select" value={priorityFilter} onChange={setPriorityFilter} options={PRIORITY_FILTER_OPTIONS} />
+                    <FilterField label="Task status" type="select" value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTER_OPTIONS} />
+                  </div>
+                </details>
+
+                <ul className="divide-y divide-slate-100">
+                  {paginatedFollowUpRows.map(({ task, call }) => (
+                    <FollowUpCard
+                      key={task ? `task-${task.id}` : `missing-${call?.id}`}
+                      task={task}
+                      call={call}
+                      updating={updatingTaskId === task?.id}
+                      onStatusChange={updateTaskStatus}
+                      onView={setSelectedCall}
+                    />
+                  ))}
+                </ul>
+
+                {followUpRows.length === 0 && (
+                  <p className="px-5 py-10 text-center text-sm text-slate-500">
+                    No follow-up items match your filters.
+                  </p>
+                )}
+              </div>
+
               <Pagination
                 page={followUpPage}
                 totalItems={followUpRows.length}
@@ -1215,7 +1239,24 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
+              <ul className="divide-y divide-slate-100 md:hidden">
+                {paginatedConsentCalls.map((call) => (
+                  <li key={call.id} className="px-4 py-4">
+                    <p className="break-words text-sm font-semibold text-slate-900">
+                      {getCallDisplayName(call)}
+                    </p>
+                    <PhoneText value={getCallDisplayPhone(call)} />
+                  </li>
+                ))}
+
+                {limitedConsentCalls.length === 0 && (
+                  <li className="px-5 py-10 text-center text-sm text-slate-500">
+                    No calls without granted consent in this period.
+                  </li>
+                )}
+              </ul>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1284,7 +1325,35 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
+              <ul className="divide-y divide-slate-100 md:hidden">
+                {paginatedAllCalls.map((call) => (
+                  <li key={call.id} className="px-4 py-4">
+                    <p className="break-words text-sm font-semibold text-slate-900">
+                      {getCallDisplayName(call)}
+                    </p>
+                    <PhoneText value={getCallDisplayPhone(call)} />
+
+                    <p className="mt-2 line-clamp-3 break-words text-sm text-slate-700">
+                      {call.summary || "No summary available"}
+                    </p>
+
+                    <button
+                      onClick={() => setSelectedCall(call)}
+                      className="mt-2 text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                      View details
+                    </button>
+                  </li>
+                ))}
+
+                {allCalls.length === 0 && (
+                  <li className="px-5 py-10 text-center text-sm text-slate-500">
+                    No calls with granted consent in this period.
+                  </li>
+                )}
+              </ul>
+
+              <div className="hidden overflow-x-auto md:block">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1358,14 +1427,14 @@ export default function DashboardPage() {
       {/* Call details popup */}
       {selectedCall && isConsentGranted(selectedCall) && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
           onClick={() => setSelectedCall(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-xl"
+            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+            <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
               <div>
                 <h2 className="text-lg font-bold">
                   Call details
@@ -1384,7 +1453,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <div className="space-y-6 p-6">
+            <div className="space-y-6 p-4 sm:p-6">
               <DetailSection title="Call information">
                 <Detail label="Caller name">
                   {getCallDisplayName(selectedCall)}
@@ -1620,23 +1689,29 @@ function ActiveTaskCard({
   );
 }
 
-function FilterHeader({
-  label,
-  type,
-  value,
-  onChange,
-  placeholder,
-  options,
-}: {
+type FilterFieldProps = {
   label: string;
   type: "text" | "select";
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   options?: [string, string][];
-}) {
+};
+
+// 16px text on phones stops iOS from zooming the page when a field is focused.
+const FILTER_INPUT_CLASS =
+  "mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-base font-normal normal-case text-slate-700 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 sm:text-xs";
+
+function FilterField({
+  label,
+  type,
+  value,
+  onChange,
+  placeholder,
+  options,
+}: FilterFieldProps) {
   return (
-    <th className="min-w-44 px-4 py-3 text-left align-top text-xs font-semibold uppercase text-slate-500">
+    <label className="block text-xs font-semibold uppercase text-slate-500">
       <span>{label}</span>
 
       {type === "text" ? (
@@ -1645,13 +1720,13 @@ function FilterHeader({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-xs font-normal normal-case text-slate-700 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+          className={FILTER_INPUT_CLASS}
         />
       ) : (
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-xs font-normal normal-case text-slate-700 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+          className={FILTER_INPUT_CLASS}
         >
           {(options || []).map(([optionValue, optionLabel]) => (
             <option key={optionValue} value={optionValue}>
@@ -1660,7 +1735,146 @@ function FilterHeader({
           ))}
         </select>
       )}
+    </label>
+  );
+}
+
+function FilterHeader(props: FilterFieldProps) {
+  return (
+    <th className="min-w-44 px-4 py-3 text-left align-top">
+      <FilterField {...props} />
     </th>
+  );
+}
+
+function TaskStatusControl({
+  task,
+  status,
+  updating,
+  onChange,
+}: {
+  task: FollowUpTask | null;
+  status: string;
+  updating: boolean;
+  onChange: (task: FollowUpTask, newStatus: string) => void;
+}) {
+  if (!task) {
+    return (
+      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+        {status}
+      </span>
+    );
+  }
+
+  return (
+    <select
+      value={task.status}
+      disabled={updating}
+      onChange={(e) => onChange(task, e.target.value)}
+      className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-base font-medium text-slate-700 disabled:opacity-50 sm:text-xs"
+    >
+      {TASK_STATUS_CHOICES.map((choice) => (
+        <option key={choice} value={choice}>
+          {choice}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+// Shows a phone number; a real number becomes a tap-to-call link.
+function PhoneText({ value }: { value: string }) {
+  const dialable = value.replace(/[^\d+]/g, "");
+  const isNumber = dialable.replace(/\D/g, "").length >= 5;
+
+  return isNumber ? (
+    <a
+      href={`tel:${dialable}`}
+      className="mt-1 block text-sm font-medium text-emerald-700 underline-offset-2 hover:underline"
+    >
+      {value}
+    </a>
+  ) : (
+    <p className="mt-1 text-sm text-slate-600">{value}</p>
+  );
+}
+
+function FollowUpCard({
+  task,
+  call,
+  updating,
+  onStatusChange,
+  onView,
+}: {
+  task: FollowUpTask | null;
+  call: Call | null;
+  updating: boolean;
+  onStatusChange: (task: FollowUpTask, newStatus: string) => void;
+  onView: (call: Call) => void;
+}) {
+  const priority = task?.priority || call?.priority || "Normal";
+  const status = task?.status || "Task missing";
+
+  return (
+    <li className="space-y-3 px-4 py-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="break-words text-sm font-semibold text-slate-900">
+            {call ? getCallDisplayName(call, task) : "Not provided"}
+          </p>
+
+          <p className="mt-0.5 text-xs text-slate-500">
+            {getTaskType(call)}
+          </p>
+        </div>
+
+        <PriorityBadge priority={priority} />
+      </div>
+
+      <PhoneText
+        value={
+          call
+            ? getCallDisplayPhone(call, task)
+            : task?.caller_phone || "Not available"
+        }
+      />
+
+      <div>
+        <p className="text-xs font-medium text-slate-500">Summary</p>
+        <p className="mt-0.5 break-words text-sm text-slate-700">
+          {getCallSummary(call, task)}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs font-medium text-slate-500">
+          Follow-up action
+        </p>
+        <p className="mt-0.5 break-words text-sm text-slate-700">
+          {getFollowUpAction(call, task)}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        {call ? (
+          <button
+            onClick={() => onView(call)}
+            className="text-sm font-semibold text-emerald-700 hover:underline"
+          >
+            View details
+          </button>
+        ) : (
+          <span />
+        )}
+
+        <TaskStatusControl
+          task={task}
+          status={status}
+          updating={updating}
+          onChange={onStatusChange}
+        />
+      </div>
+    </li>
   );
 }
 
