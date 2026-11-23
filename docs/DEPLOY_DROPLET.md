@@ -170,7 +170,7 @@ Building for another architecture is slower on your Mac (several minutes).
    docker compose -f docker-compose.prod.yml ps
    ```
 
-**To update later:** rebuild on your laptop (step 1), run the `docker save ... | ssh ...` command again (step 2), then on the Droplet run `docker compose -f docker-compose.prod.yml up -d` (it recreates the containers with the new images).
+**To update later:** follow "Upgrade to a new version" in [DEPLOY_QUICKSTART.md](DEPLOY_QUICKSTART.md). It uses version tags, so you can roll back.
 
 A container registry (DigitalOcean Container Registry or Docker Hub, private) is the tidier option once you update often: `docker push` from your laptop, `docker pull` on the Droplet. It adds a login step and possibly a small cost.
 

@@ -183,13 +183,109 @@ sign in. API docs: `https://<hostname>/docs`.
 | Page works on http but not https | `ufw status` must allow 443; check `SITE_ADDRESS` has no `http://` or trailing slash |
 | Sign-in works but API calls fail | `CORS_ALLOWED_ORIGINS` must be the exact `https://` address |
 
-## Update later
+## Upgrade to a new version
 
-On your laptop, rebuild (step 3) and resend the images (first command of step 4). Then on the Droplet:
+Use this every time you release a change. Each release gets a version tag, so the previous version stays on
+the Droplet and you can roll back in seconds. All commands run from the **project root** on your laptop unless
+they say "on the Droplet".
+
+**1. Get the code you want to release and pick a version**
 
 ```bash
-cd /opt/dental && docker compose -f docker-compose.prod.yml up -d
+git pull
+export VERSION=1.1.0        # use a new number each release, e.g. 1.2.0, or a date like 2026-11-30
 ```
+
+**2. If the release changes the database, apply it first**
+
+Only when the release adds a new file under `supabase/migrations/`. Review it, then:
+
+```bash
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+Back up (or check Supabase backups) before changing a live database. Never run `supabase/seed.sql`.
+
+**3. Build both images for the Droplet's CPU type** (Docker Desktop must be running)
+
+```bash
+docker buildx build --platform linux/amd64 -t dental-backend:$VERSION -t dental-backend:latest --load backend
+```
+
+```bash
+docker buildx build --platform linux/amd64 -t dental-frontend:$VERSION -t dental-frontend:latest --build-arg NEXT_PUBLIC_API_BASE_URL="" --load frontend
+```
+
+Both must print `amd64`:
+
+```bash
+docker image inspect dental-backend:$VERSION dental-frontend:$VERSION --format '{{.RepoTags}} {{.Architecture}}'
+```
+
+If the frontend build stops with a Next.js security notice, run the same command again.
+
+**4. Send the new images** (the old ones stay on the Droplet)
+
+```bash
+docker save dental-backend:$VERSION dental-frontend:$VERSION | gzip | ssh root@$DROPLET_IP "gunzip | docker load"
+```
+
+**The first time you use versions, copy the updated compose file**, because an older copy on the Droplet always runs `latest` and ignores `APP_VERSION`. Do the same whenever a release changes `deploy/docker-compose.prod.yml` or `deploy/Caddyfile`:
+
+```bash
+scp deploy/docker-compose.prod.yml deploy/Caddyfile root@$DROPLET_IP:/opt/dental/
+```
+
+**5. Switch the Droplet to the new version (on the Droplet)**
+
+```bash
+ssh root@$DROPLET_IP
+cd /opt/dental
+grep -q '^APP_VERSION=' .env && sed -i 's/^APP_VERSION=.*/APP_VERSION=1.1.0/' .env || echo 'APP_VERSION=1.1.0' >> .env
+docker compose -f docker-compose.prod.yml up -d
+```
+
+(Replace `1.1.0` with your version. The first upgrade adds the `APP_VERSION` line to `.env`; the version running before
+that was `latest`.) Compose recreates only the containers whose image changed; the proxy and its certificate stay.
+
+**6. Check**
+
+```bash
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml images
+curl https://<your-hostname>/health
+```
+
+`images` lists the version each container runs. Then open the site, hard-refresh the browser (Cmd+Shift+R) and sign in.
+If something looks wrong: `docker compose -f docker-compose.prod.yml logs --tail 50 backend` (also `frontend`, `proxy`).
+
+**7. Roll back if needed (on the Droplet)**
+
+Point `APP_VERSION` at the previous version and restart. This takes seconds, because the old images are still there:
+
+```bash
+cd /opt/dental
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<previous-version>/' .env
+docker compose -f docker-compose.prod.yml up -d
+```
+
+If the previous version was the first deployment, use `latest`. A database migration is **not** undone by a rollback; write a
+reverse migration, or restore from a backup, if you need to undo schema changes.
+
+**8. Clean up old versions now and then (on the Droplet)**
+
+Keep the last two or three versions for rollback. List what is there, then remove one you no longer need:
+
+```bash
+docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | grep dental
+docker image rm dental-backend:1.0.0 dental-frontend:1.0.0
+```
+
+(`docker image rm` refuses to remove an image that is in use.)
+
+**Only changed the config?** For an `.env` change run `docker compose -f docker-compose.prod.yml up -d` on the Droplet. For a
+Caddyfile change, `scp` it and run `docker compose -f docker-compose.prod.yml restart proxy`. No rebuild is needed.
 
 ## If something fails
 

@@ -2,9 +2,11 @@
 # docs/DEPLOY_DROPLET.md, "Build on your laptop"). Nothing is built here.
 # Needs, in this folder: this file, Caddyfile and .env.
 #   docker compose -f docker-compose.prod.yml up -d
+# The running version is APP_VERSION from .env (default "latest"); change it to
+# upgrade or roll back (see docs/DEPLOY_QUICKSTART.md, "Upgrade to a new version").
 services:
   backend:
-    image: dental-backend:latest
+    image: dental-backend:${APP_VERSION:-latest}
     env_file: .env
     restart: unless-stopped
     healthcheck:
@@ -14,7 +16,7 @@ services:
       retries: 3
 
   frontend:
-    image: dental-frontend:latest
+    image: dental-frontend:${APP_VERSION:-latest}
     restart: unless-stopped
 
   proxy:

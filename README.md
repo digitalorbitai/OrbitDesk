@@ -112,7 +112,43 @@ Before using real data: confirm row-level security is enabled in production, kee
 
 ## Deploy
 
-Short runbook (build on your laptop, run on a bare Droplet): [docs/DEPLOY_QUICKSTART.md](docs/DEPLOY_QUICKSTART.md). Details: [docs/DEPLOY_DROPLET.md](docs/DEPLOY_DROPLET.md) for running the app on a DigitalOcean Droplet by IP address (Docker Compose + Caddy + hosted Supabase). The Docker files are in `deploy/`, `backend/Dockerfile` and `frontend/Dockerfile`.
+The app runs on a DigitalOcean Droplet with Docker Compose + Caddy (HTTPS) and a hosted Supabase project. Images are built on your laptop and sent to the Droplet, so the Droplet only needs Docker.
+
+- **First deployment (step by step):** [docs/DEPLOY_QUICKSTART.md](docs/DEPLOY_QUICKSTART.md)
+- **Background and options:** [docs/DEPLOY_DROPLET.md](docs/DEPLOY_DROPLET.md)
+- **Files:** `deploy/` (compose, Caddyfile, env template), `backend/Dockerfile`, `frontend/Dockerfile`
+
+### Upgrading a deployed version
+
+Each release gets a version tag. The previous version stays on the Droplet, so you can roll back in seconds.
+Full steps, including database migrations and cleanup: [Upgrade to a new version](docs/DEPLOY_QUICKSTART.md#upgrade-to-a-new-version).
+
+From the project root on your laptop:
+
+```bash
+git pull
+export VERSION=1.1.0     # new number each release
+export DROPLET_IP=<droplet-ip>
+```
+
+```bash
+docker buildx build --platform linux/amd64 -t dental-backend:$VERSION --load backend
+docker buildx build --platform linux/amd64 -t dental-frontend:$VERSION --build-arg NEXT_PUBLIC_API_BASE_URL="" --load frontend
+docker save dental-backend:$VERSION dental-frontend:$VERSION | gzip | ssh root@$DROPLET_IP "gunzip | docker load"
+```
+
+The first time you use versions, also copy the updated compose file (`scp deploy/docker-compose.prod.yml root@$DROPLET_IP:/opt/dental/`); an older copy ignores `APP_VERSION`.
+
+On the Droplet, set `APP_VERSION` in `/opt/dental/.env` to the new version and restart:
+
+```bash
+cd /opt/dental
+sed -i 's/^APP_VERSION=.*/APP_VERSION=1.1.0/' .env    # or add the line if it is missing
+docker compose -f docker-compose.prod.yml up -d
+```
+
+To roll back, set `APP_VERSION` to the previous version and run the same `up -d`.
+A release that adds a file under `supabase/migrations/` needs `npx supabase db push` first (never the seed).
 
 ## Backend (Python / FastAPI)
 
