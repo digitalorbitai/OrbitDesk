@@ -1,0 +1,35 @@
+Subject: Your hands are full. Who's answering the phone?
+Preheader: Ashley takes booking requests while you're mid-colour. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "Do you have anything Saturday?"   11:20 AM
+  v Missed   "How much is a balayage?"   1:05 PM
+  v Missed   "Running 10 min late, sorry!"   3:48 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for salons and studios. She answers while you've got foils in one hand and clippers in the other, and notes every request.
+
+* Picks up every call, even when you're mid-appointment
+* Collects booking requests, service, stylist and preferred time, passed to your team to confirm
+* Answers your usual questions, hours, location and services you've told her about
+* Takes messages, late notices, cancellations and callbacks
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

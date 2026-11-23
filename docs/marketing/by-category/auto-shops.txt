@@ -1,0 +1,35 @@
+Subject: Your shop is loud. Your phone shouldn't go unanswered.
+Preheader: Ashley answers while you're under the hood. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "My check engine light is on."   9:05 AM
+  v Missed   "Do you do winter tire swaps?"   11:50 AM
+  v Missed   "Is my car ready yet?"   5:10 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for auto shops. She answers over the noise of the bay, takes the details and leaves you a clear list of calls to return.
+
+* Picks up every call, even when everyone's under a car
+* Collects service requests, vehicle, issue and preferred drop-off, passed to your team to confirm
+* Answers your usual questions, hours, location and services you've told her about
+* Takes messages, pickup questions and callbacks
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

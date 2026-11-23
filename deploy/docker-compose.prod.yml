@@ -1,0 +1,40 @@
+# For the Droplet when the images were built on another machine (see
+# docs/DEPLOY_DROPLET.md, "Build on your laptop"). Nothing is built here.
+# Needs, in this folder: this file, Caddyfile and .env.
+#   docker compose -f docker-compose.prod.yml up -d
+services:
+  backend:
+    image: dental-backend:latest
+    env_file: .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    image: dental-frontend:latest
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Keep issued certificates across restarts (avoids Let's Encrypt rate limits).
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -110,6 +110,10 @@ Only configuration changes:
 
 Before using real data: confirm row-level security is enabled in production, keep `.env` files out of git, and never put the service-role key in the frontend. Real calls contain patient details and possibly health information, so check lawful basis, retention and storage location with your DPO or Legal.
 
+## Deploy
+
+Short runbook (build on your laptop, run on a bare Droplet): [docs/DEPLOY_QUICKSTART.md](docs/DEPLOY_QUICKSTART.md). Details: [docs/DEPLOY_DROPLET.md](docs/DEPLOY_DROPLET.md) for running the app on a DigitalOcean Droplet by IP address (Docker Compose + Caddy + hosted Supabase). The Docker files are in `deploy/`, `backend/Dockerfile` and `frontend/Dockerfile`.
+
 ## Backend (Python / FastAPI)
 
 ```bash

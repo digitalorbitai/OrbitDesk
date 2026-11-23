@@ -1,0 +1,35 @@
+Subject: A new client just called. You were in a meeting.
+Preheader: Ashley answers, qualifies and takes the message. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "I need help with a lease dispute."   12:30 PM
+  v Missed   "Are you taking new clients?"   5:45 PM
+  v Missed   "Can I book a consultation?"   8:20 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for professional practices. She answers while you're with clients or in court, and records who called and why.
+
+* Picks up every call, in meetings, at lunch or after hours
+* Collects consultation requests, name, number, reason and preferred time, passed to your team to confirm
+* Takes detailed messages, with a summary instead of a missed call
+* Careful with details, never gives advice, and says up front that she's an AI
+* Speaks the caller's language, and handles names with care
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

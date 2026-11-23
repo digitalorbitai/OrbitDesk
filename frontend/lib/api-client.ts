@@ -69,7 +69,7 @@ type RequestOptions = {
 };
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
-  const url = new URL(path, API_BASE_URL);
+  const url = new URL(path, API_BASE_URL || window.location.origin);
 
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== "") url.searchParams.set(key, value);

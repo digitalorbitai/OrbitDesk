@@ -1,0 +1,35 @@
+Subject: Is it open? What time? Don't let customers wonder.
+Preheader: Ashley answers the same ten questions so you don't have to. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "Do you have a table for four tonight?"   5:25 PM
+  v Missed   "What time do you close?"   6:40 PM
+  v Missed   "Do you have this in stock?"   7:30 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for restaurants and shops. She handles the calls that interrupt your rush and passes on anything your team needs to act on.
+
+* Picks up every call, during the lunch rush and after close
+* Takes reservation requests, party size, time and name, passed to your team to confirm
+* Answers your usual questions, hours, location and details you've told her about
+* Takes messages, orders, enquiries and callbacks
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

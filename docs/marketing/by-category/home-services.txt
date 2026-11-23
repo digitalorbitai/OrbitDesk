@@ -1,0 +1,35 @@
+Subject: The customer you missed called the next plumber
+Preheader: Ashley answers when you're on a job and noted the details. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "My basement is leaking…"   10:12 AM
+  v Missed   "Can you quote a furnace install?"   12:40 PM
+  v Missed   "Are you free tomorrow?"   4:55 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for trades. She answers while you're under a sink or up a ladder, and captures the job details so you can call back the right people first.
+
+* Picks up every call, job-site, after hours and weekends
+* Captures job details, name, number, address, problem and how urgent, ready when you call back
+* Flags urgent callouts, so the leak goes to the top of your list
+* Takes messages, and follows up on missed calls
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

@@ -1,0 +1,35 @@
+Subject: Someone wants to join your gym. Nobody picked up.
+Preheader: Ashley takes trial and membership enquiries 24/7. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "Can I try a class this week?"   6:10 AM
+  v Missed   "What are your membership prices?"   12:15 PM
+  v Missed   "Do you have a class tonight?"   6:55 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for gyms and studios. She answers while your coaches are on the floor, and turns enquiries into names and numbers.
+
+* Picks up every call, early mornings, evenings and weekends
+* Collects trial and class requests, name, number and preferred time, passed to your team to confirm
+* Answers your usual questions, hours, classes and details you've told her about
+* Takes messages, membership and cancellation callbacks
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

@@ -1,5 +1,7 @@
 // Backend API configuration. Every call from the UI goes through these.
 
+// Empty string = same origin as the page (used when a reverse proxy serves the
+// frontend and the API together). Unset = local development backend.
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 

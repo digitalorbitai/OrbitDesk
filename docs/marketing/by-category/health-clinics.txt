@@ -1,0 +1,35 @@
+Subject: You have 3 missed calls
+Preheader: Ashley picks up when your front desk can't. Try her for 7 days.
+
+MISSED CALLS - TODAY
+
+  v Missed   "Hi, I've got a toothache…"   6:42 PM
+  v Missed   "Do you take new patients?"   7:15 PM
+  v Missed   "Can I move my cleaning?"   8:03 PM
+
+(Imagined, but you know it's real.)
+
+NOW PICTURE SOMEONE PICKING UP.
+
+Hi {{first_name}}, meet Ashley, a voice receptionist for clinics. She answers while your team is with patients, after closing and on weekends, and leaves a tidy summary by morning.
+
+* Picks up every call, no hold music, no voicemail
+* Collects appointment requests, new bookings and reschedules, passed to your team to confirm
+* Takes messages, and follows up on missed calls
+* Spots urgent concerns, flags them for staff and directs emergencies to 911
+* Speaks the caller's language, and says up front that she's an AI
+
+THE DEAL: GIVE HER 7 DAYS.
+
+We set her up with your hours, services and tone. For one week she covers your calls, and you watch every one land in your dashboard. If she doesn't earn her keep, you walk away.
+
+>> Pick up my first call: {{pilot_link}}
+
+Or just reply "demo" and we'll ring you to show you.
+
+- {{sender_name}}
+  {{product_name}} | {{sender_phone}}
+
+--
+Sent to {{business_name}}. Unsubscribe: {{unsubscribe_link}}
+{{company_name}} | {{company_address}}

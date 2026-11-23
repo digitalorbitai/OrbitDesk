@@ -1,0 +1,16 @@
+# SITE_ADDRESS decides the mode:
+#   unset or ":80"        -> plain HTTP (testing by IP)
+#   "your.domain.com"     -> HTTPS: Caddy gets and renews a free certificate automatically
+# (ports 80 and 443 must be reachable from the internet for that)
+{$SITE_ADDRESS::80} {
+	encode gzip
+
+	@backend path /api/* /health /docs /redoc /openapi.json
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
