@@ -15,6 +15,7 @@ import type {
   PeriodQuery,
   Profile,
   SessionResponse,
+  TaskStatusHistoryEntry,
 } from "@/lib/api-types";
 
 export class ApiError extends Error {
@@ -185,6 +186,9 @@ export const updateFollowUpTaskStatus = (taskId: number, status: string) =>
     method: "PATCH",
     body: { status },
   });
+
+export const getTaskHistory = (taskId: number) =>
+  request<TaskStatusHistoryEntry[]>(`${API_PATHS.followUpTasks}/${taskId}/history`);
 
 export const checkApiHealth = () =>
   request<{ status: string }>(API_PATHS.health, { authenticated: false });

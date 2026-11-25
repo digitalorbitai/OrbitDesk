@@ -13,7 +13,11 @@ from app.api.routes.calls import EndDateQuery, PeriodQuery, StartDateQuery
 from app.core.constants import API_V1_PREFIX, FOLLOW_UP_TASKS_PATH
 from app.domain.enums import ApiTag, DashboardPeriod
 from app.repositories.dashboard_repository import DashboardRepository
-from app.schemas.dashboard import FollowUpTaskResponse, TaskStatusUpdateRequest
+from app.schemas.dashboard import (
+    FollowUpTaskResponse,
+    TaskStatusHistoryResponse,
+    TaskStatusUpdateRequest,
+)
 from app.services import dashboard_service
 
 router = APIRouter(prefix=f"{API_V1_PREFIX}{FOLLOW_UP_TASKS_PATH}", tags=[ApiTag.FOLLOW_UP_TASKS])
@@ -43,6 +47,29 @@ def list_follow_up_tasks(
     return dashboard_service.list_follow_up_tasks(repository, period, start_date, end_date)
 
 
+@router.get(
+    "/{task_id}/history",
+    response_model=list[TaskStatusHistoryResponse],
+    summary="List a task's status history",
+    description=(
+        "Returns every status change of the task, newest first, with who made it and when. "
+        "The list is empty when the status has never been changed. Entries are recorded "
+        "by the database and cannot be edited or deleted through the API."
+    ),
+    responses=error_responses(
+        HTTPStatus.UNAUTHORIZED,
+        HTTPStatus.FORBIDDEN,
+        HTTPStatus.NOT_FOUND,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+    ),
+)
+def get_follow_up_task_history(
+    task_id: Annotated[int, Path(description="ID of the follow-up task.", ge=1)],
+    repository: Annotated[DashboardRepository, Depends(get_dashboard_repository)],
+) -> list[dict]:
+    return dashboard_service.get_task_history(repository, task_id)
+
+
 @router.patch(
     "/{task_id}/status",
     response_model=FollowUpTaskResponse,
@@ -50,7 +77,8 @@ def list_follow_up_tasks(
     description=(
         "Sets the task to `To-Do`, `In Progress` or `Complete`. `Complete` records the "
         "completion time and marks the call's follow-up as `Resolved`; any other status "
-        "clears the completion time and is copied onto the call. Returns the updated task."
+        "clears the completion time and is copied onto the call. The database records who "
+        "made the change (`updated_by`) and adds an entry to the task's history. Returns the updated task."
     ),
     responses=error_responses(
         HTTPStatus.UNAUTHORIZED,

@@ -11,7 +11,8 @@ Privacy and retention items need decisions from the DPO / Legal first.
 - [ ] Backups (Droplet and database) plus uptime and error monitoring
 - [ ] Live refresh of the dashboard (new calls appear without a reload)
 - [ ] Confirm row-level security policies in the real Supabase project
-- [ ] Audit log (who viewed transcripts or changed tasks) and data retention / erasure rules (DPO / Legal decide the rules)
+- [x] Audit trail for task changes: who last changed a task ("Modified by") and a status history (migration `20260102000000_task_audit_trail.sql`)
+- [ ] Audit log of who viewed call details and transcripts, and data retention / erasure rules for it and the status history (DPO / Legal decide the rules)
 
 ## Medium
 

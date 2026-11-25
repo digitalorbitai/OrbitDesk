@@ -37,7 +37,15 @@ def db():
     fake.tables[Table.FOLLOW_UP_TASKS] = [
         {"id": 10, "call_id": 1, **task},
         {"id": 11, "call_id": 2, **task},  # declined call: must never be listed
-        {"id": 12, "call_id": 3, **task},
+        {"id": 12, "call_id": 3, **task, "status": "In Progress", "updated_by": "user_001", "updated_by_name": "Staff One"},
+    ]
+    fake.tables[Table.TASK_STATUS_HISTORY] = [
+        {"id": 1, "task_id": 12, "from_status": "To-Do", "to_status": "In Progress",
+         "changed_by": "user_001", "changed_by_name": "Staff One", "changed_at": iso(5)},
+        {"id": 2, "task_id": 12, "from_status": "In Progress", "to_status": "Complete",
+         "changed_by": "user_001", "changed_by_name": "Staff One", "changed_at": iso(4)},
+        {"id": 3, "task_id": 12, "from_status": "Complete", "to_status": "In Progress",
+         "changed_by": None, "changed_by_name": None, "changed_at": iso(3)},
     ]
     return fake
 
@@ -82,7 +90,16 @@ def test_me_and_logout(client, db):
     assert db.auth.signed_out
 
 
-@pytest.mark.parametrize("path", ["/api/v1/auth/me", "/api/v1/calls", "/api/v1/follow-up-tasks", "/api/v1/office-settings"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/auth/me",
+        "/api/v1/calls",
+        "/api/v1/follow-up-tasks",
+        "/api/v1/follow-up-tasks/10/history",
+        "/api/v1/office-settings",
+    ],
+)
 def test_protected_endpoints_need_a_token(client, path):
     r = client.get(path)
     assert r.status_code == 401 and r.json() == {"error": ErrorMessage.NOT_AUTHENTICATED}
@@ -133,6 +150,36 @@ def test_tasks_only_for_granted_calls_in_period(client):
     assert ids == [10]  # call 2 declined; call 3 is outside the 24h period
     ids = [t["id"] for t in client.get("/api/v1/follow-up-tasks?period=week", headers=HEADERS).json()]
     assert sorted(ids) == [10, 12]
+
+
+def test_tasks_expose_who_last_modified_them(client):
+    tasks = {t["id"]: t for t in client.get("/api/v1/follow-up-tasks?period=week", headers=HEADERS).json()}
+    # Never changed by staff: the fields are present but empty.
+    assert tasks[10]["updated_by"] is None and tasks[10]["updated_by_name"] is None
+    assert tasks[12]["updated_by"] == "user_001" and tasks[12]["updated_by_name"] == "Staff One"
+
+
+def test_task_history_lists_changes_newest_first_with_actor(client):
+    r = client.get("/api/v1/follow-up-tasks/12/history", headers=HEADERS)
+    assert r.status_code == 200
+    entries = r.json()
+    assert [e["id"] for e in entries] == [3, 2, 1]
+    assert entries[1] == {
+        "id": 2, "task_id": 12, "from_status": "In Progress", "to_status": "Complete",
+        "changed_by": "user_001", "changed_by_name": "Staff One", "changed_at": entries[1]["changed_at"],
+    }
+    # A change that was not made by a signed-in staff member has no actor.
+    assert entries[0]["changed_by"] is None and entries[0]["changed_by_name"] is None
+
+
+def test_task_history_is_empty_when_status_never_changed(client):
+    r = client.get("/api/v1/follow-up-tasks/10/history", headers=HEADERS)
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_task_history_unknown_task_is_404(client):
+    r = client.get("/api/v1/follow-up-tasks/999/history", headers=HEADERS)
+    assert r.status_code == 404 and r.json() == {"error": ErrorMessage.TASK_NOT_FOUND}
 
 
 def test_complete_task_resolves_call(client, db):

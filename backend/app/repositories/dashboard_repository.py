@@ -86,6 +86,18 @@ class DashboardRepository:
         except Exception as exc:  # noqa: BLE001
             raise PersistenceError(PersistenceOperation.TASKS_QUERY) from exc
 
+    def list_task_history(self, task_id: int) -> list[dict]:
+        try:
+            return all_rows(
+                self._client.table(Table.TASK_STATUS_HISTORY)
+                .select(SELECT_ALL_COLUMNS)
+                .eq(Column.TASK_ID, task_id)
+                .order(Column.CHANGED_AT, desc=True)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.TASK_HISTORY_QUERY) from exc
+
     def update_task_status(self, task_id: int, update: TaskStatusUpdate) -> dict | None:
         try:
             return first_row(

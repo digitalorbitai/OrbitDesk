@@ -70,14 +70,14 @@ alter table public.office_settings enable row level security;
 alter table public.calls enable row level security;
 alter table public.follow_up_tasks enable row level security;
 
-create function public.is_staff() returns boolean
+create function public.is_practice_staff() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid());
 $$;
 
 create policy "own profile" on public.profiles for select to authenticated using (id = auth.uid());
-create policy "staff read settings" on public.office_settings for select to authenticated using (public.is_staff());
-create policy "staff read calls" on public.calls for select to authenticated using (public.is_staff());
-create policy "staff update calls" on public.calls for update to authenticated using (public.is_staff()) with check (public.is_staff());
-create policy "staff read tasks" on public.follow_up_tasks for select to authenticated using (public.is_staff());
-create policy "staff update tasks" on public.follow_up_tasks for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy "staff read settings" on public.office_settings for select to authenticated using (public.is_practice_staff());
+create policy "staff read calls" on public.calls for select to authenticated using (public.is_practice_staff());
+create policy "staff update calls" on public.calls for update to authenticated using (public.is_practice_staff()) with check (public.is_practice_staff());
+create policy "staff read tasks" on public.follow_up_tasks for select to authenticated using (public.is_practice_staff());
+create policy "staff update tasks" on public.follow_up_tasks for update to authenticated using (public.is_practice_staff()) with check (public.is_practice_staff());

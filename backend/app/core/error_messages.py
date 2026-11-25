@@ -29,3 +29,4 @@ class ErrorMessage(StrEnum):
     CALLS_QUERY_FAILED = "Could not load calls"
     TASKS_QUERY_FAILED = "Could not load follow-up tasks"
     TASK_STATUS_UPDATE_FAILED = "Unable to update task"
+    TASK_HISTORY_QUERY_FAILED = "Could not load the task history"

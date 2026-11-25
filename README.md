@@ -74,6 +74,8 @@ Useful commands:
 
 ```bash
 cd backend && pytest          # backend tests
+npx supabase migration up     # apply new migrations to a running local database, keeping its data
+npx supabase test db          # database tests (task audit trail triggers)
 npx supabase db reset         # wipe the local database and re-seed (loses dashboard changes)
 npx supabase stop             # stop local Supabase
 ```
@@ -93,6 +95,7 @@ npx supabase stop             # stop local Supabase
 | Test calls, tasks, practice name, staff user and profile (local only) | `supabase/seed.sql`, applied by the CLI on a fresh local database |
 | Real `calls` and `follow_up_tasks` rows | The backend, when Vapi posts an end-of-call report to `POST /api/vapi/webhook` |
 | Task status changes (and the matching call status) | Staff in the dashboard, via `PATCH /api/v1/follow-up-tasks/{id}/status` |
+| `updated_by` / `updated_by_name` on a task and the `task_status_history` rows | The database itself (triggers in `20260102000000_task_audit_trail.sql`), from the signed-in user's token. The app never sets them, and they stay empty for changes with no staff user (for example the call webhook). |
 | Staff login accounts | Supabase Authentication (created in Supabase, or by the local seed) |
 | Staff `profiles` rows and the `office_settings` practice name | Created by hand in Supabase; no API creates them |
 
@@ -179,10 +182,13 @@ Interactive documentation (every endpoint, field and error response) is served b
 | GET | `/api/v1/calls?period=24h\|week\|month\|custom` | Calls in a reporting period (`start_date`/`end_date` for `custom`) |
 | GET | `/api/v1/follow-up-tasks?period=...` | Follow-up tasks for consented calls in the period |
 | PATCH | `/api/v1/follow-up-tasks/{id}/status` | Set `To-Do` / `In Progress` / `Complete` |
+| GET | `/api/v1/follow-up-tasks/{id}/history` | Status changes of a task, newest first, with who made each (empty list if never changed) |
 | POST | `/api/vapi/webhook` | Vapi end-of-call report (Bearer `VAPI_WEBHOOK_SECRET`) |
 | GET | `/health` | Health check |
 
 Dashboard endpoints need `Authorization: Bearer <access_token>`. They query Supabase **as the signed-in staff member** (publishable key + their token), so row-level security still applies; the service-role key is used only by the webhook. Errors are always `{"error": "<message>"}`.
+
+Each task also carries `updated_by` and `updated_by_name`: the staff member who last changed it, shown as "Modified by" in the dashboard. Both are `null` until a staff member changes the task, and the dashboard then shows the field empty.
 
 ## Frontend (Next.js)
 

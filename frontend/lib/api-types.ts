@@ -48,6 +48,19 @@ export type FollowUpTask = {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+  // Staff member who last changed the task; null until staff change it.
+  updated_by: string | null;
+  updated_by_name: string | null;
+};
+
+export type TaskStatusHistoryEntry = {
+  id: number;
+  task_id: number;
+  from_status: string | null;
+  to_status: string;
+  changed_by: string | null;
+  changed_by_name: string | null;
+  changed_at: string;
 };
 
 export type Profile = {

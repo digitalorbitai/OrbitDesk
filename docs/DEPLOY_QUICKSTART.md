@@ -207,6 +207,8 @@ npx supabase db push
 
 Back up (or check Supabase backups) before changing a live database. Never run `supabase/seed.sql`.
 
+The "Modified by" release adds `supabase/migrations/20260102000000_task_audit_trail.sql` (new columns, a history table and triggers). Compare your live schema first (`npx supabase db pull`), because the local migrations were reconstructed from the code. The change is additive, so the previous app version keeps working if you roll back.
+
 **3. Build both images for the Droplet's CPU type** (Docker Desktop must be running)
 
 ```bash

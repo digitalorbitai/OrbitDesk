@@ -11,6 +11,7 @@ from app.core.error_messages import ErrorMessage
 class Table(StrEnum):
     CALLS = "calls"
     FOLLOW_UP_TASKS = "follow_up_tasks"
+    TASK_STATUS_HISTORY = "task_status_history"
     PROFILES = "profiles"
     OFFICE_SETTINGS = "office_settings"
 
@@ -19,6 +20,8 @@ class Column(StrEnum):
     ID = "id"
     VAPI_CALL_ID = "vapi_call_id"
     CALL_ID = "call_id"
+    TASK_ID = "task_id"
+    CHANGED_AT = "changed_at"
     FOLLOW_UP_STATUS = "follow_up_status"
     CREATED_AT = "created_at"
     FULL_NAME = "full_name"
@@ -37,6 +40,7 @@ class PersistenceOperation(StrEnum):
     CALLS_QUERY = "calls_query"
     TASKS_QUERY = "tasks_query"
     TASK_STATUS_UPDATE = "task_status_update"
+    TASK_HISTORY_QUERY = "task_history_query"
 
 
 _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
@@ -50,6 +54,7 @@ _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
     PersistenceOperation.CALLS_QUERY: ErrorMessage.CALLS_QUERY_FAILED,
     PersistenceOperation.TASKS_QUERY: ErrorMessage.TASKS_QUERY_FAILED,
     PersistenceOperation.TASK_STATUS_UPDATE: ErrorMessage.TASK_STATUS_UPDATE_FAILED,
+    PersistenceOperation.TASK_HISTORY_QUERY: ErrorMessage.TASK_HISTORY_QUERY_FAILED,
 }
 
 

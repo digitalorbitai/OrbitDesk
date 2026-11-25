@@ -15,6 +15,7 @@ import {
   getFollowUpTasks,
   getMe,
   getOfficeSettings,
+  getTaskHistory,
   hasStoredSession,
   logout,
   updateFollowUpTaskStatus,
@@ -29,6 +30,7 @@ import type {
   FollowUpTask,
   PeriodQuery,
   Profile,
+  TaskStatusHistoryEntry,
 } from "@/lib/api-types";
 import type { Period } from "@/lib/api-types";
 
@@ -236,6 +238,28 @@ function getFollowUpAction(
   task: FollowUpTask | null
 ) {
   return task?.description || "No follow-up action specified";
+}
+
+// Name of the staff member behind a change. A change always has an actor when
+// an id is present, even if their profile has no name.
+const UNNAMED_STAFF = "Staff member";
+
+function getModifierName(
+  id: string | null | undefined,
+  name: string | null | undefined
+) {
+  if (!id) return "";
+  return name?.trim() || UNNAMED_STAFF;
+}
+
+// "Name, date" for the last staff change. Empty until staff change the task.
+function formatModifiedBy(task: FollowUpTask | null | undefined) {
+  if (!task) return "";
+
+  const name = getModifierName(task.updated_by, task.updated_by_name);
+  if (!name) return "";
+
+  return `${name}, ${formatDateTime(task.updated_at)}`;
 }
 
 // --------------------------------------------------
@@ -464,6 +488,10 @@ export default function DashboardPage() {
 
     return result;
   }, [tasks]);
+
+  const selectedTask = selectedCall
+    ? taskByCallId.get(selectedCall.id) ?? null
+    : null;
 
   // --------------------------------------------------
   // Consent-based call groups
@@ -996,15 +1024,16 @@ export default function DashboardPage() {
                   </span>
                 </div>
               </div>
-              <div className="hidden w-full overflow-hidden lg:block">
+              <div className="hidden w-full overflow-hidden xl:block">
                   <table className="w-full table-fixed divide-y divide-slate-200">
                     <colgroup>
-                      <col style={{ width: "13%" }} />
-                      <col style={{ width: "14%" }} />
+                      <col style={{ width: "12%" }} />
                       <col style={{ width: "11%" }} />
-                      <col style={{ width: "18%" }} />
-                      <col style={{ width: "18%" }} />
                       <col style={{ width: "10%" }} />
+                      <col style={{ width: "15%" }} />
+                      <col style={{ width: "16%" }} />
+                      <col style={{ width: "8%" }} />
+                      <col style={{ width: "12%" }} />
                       <col style={{ width: "16%" }} />
                     </colgroup>
               <thead className="bg-slate-50">
@@ -1064,6 +1093,10 @@ export default function DashboardPage() {
                         onChange={setStatusFilter}
                         options={STATUS_FILTER_OPTIONS}
                       />
+
+                      <th className="px-4 py-3 text-left align-top text-xs font-semibold uppercase text-slate-500">
+                        Modified by
+                      </th>
                     </tr>
                   </thead>
 
@@ -1090,7 +1123,7 @@ export default function DashboardPage() {
                         >
                           {/* Caller name */}
                           <td className="px-5 py-4">
-                            <p className="text-sm font-medium text-slate-800">
+                            <p className="break-words text-sm font-medium text-slate-800">
                               {call
                                 ? getCallDisplayName(call, task)
                                 : "Not provided"}
@@ -1105,7 +1138,7 @@ export default function DashboardPage() {
                           </td>
 
                           {/* Task type */}
-                          <td className="px-5 py-4 text-sm text-slate-700">
+                          <td className="px-3 py-4 text-sm text-slate-700">
                             {getTaskType(call)}
                           </td>
 
@@ -1133,7 +1166,7 @@ export default function DashboardPage() {
                           </td>
 
                           {/* Priority */}
-                          <td className="px-5 py-4">
+                          <td className="px-3 py-4">
                             <PriorityBadge priority={priority} />
                           </td>
 
@@ -1146,6 +1179,11 @@ export default function DashboardPage() {
                               onChange={updateTaskStatus}
                             />
                           </td>
+
+                          {/* Modified by: empty until staff change the task */}
+                          <td className="px-4 py-4">
+                            <ModifiedBy task={task} />
+                          </td>
                         </tr>
                       );
                     })}
@@ -1153,7 +1191,7 @@ export default function DashboardPage() {
                     {followUpRows.length === 0 && (
                       <tr>
                         <td
-                          colSpan={7}
+                          colSpan={8}
                           className="px-5 py-10 text-center text-sm text-slate-500"
                         >
                           No follow-up items match your filters.
@@ -1165,7 +1203,7 @@ export default function DashboardPage() {
                       paginatedFollowUpRows.length === 0 && (
                         <tr>
                           <td
-                            colSpan={7}
+                            colSpan={8}
                             className="px-5 py-10 text-center text-sm text-slate-500"
                           >
                             No items on this page.
@@ -1176,8 +1214,8 @@ export default function DashboardPage() {
                 </table>
               </div>
 
-              {/* Phones and tablets: filters + one card per follow-up */}
-              <div className="lg:hidden">
+              {/* Phones, tablets and small laptops: filters + one card per follow-up */}
+              <div className="xl:hidden">
                 <details className="border-b border-slate-200 bg-slate-50 px-4 py-3">
                   <summary className="cursor-pointer text-sm font-semibold text-slate-700">
                     Filters
@@ -1560,7 +1598,18 @@ export default function DashboardPage() {
                     selectedCall.suggested_action
                   )}
                 </Detail>
+
+                <Detail label="Modified by">
+                  {formatModifiedBy(selectedTask)}
+                </Detail>
               </DetailSection>
+
+              {selectedTask && (
+                <TaskHistorySection
+                  key={selectedTask.id}
+                  taskId={selectedTask.id}
+                />
+              )}
 
               {selectedCall.summary && (
                 <div>
@@ -1855,6 +1904,13 @@ function FollowUpCard({
         </p>
       </div>
 
+      <div>
+        <p className="text-xs font-medium text-slate-500">Modified by</p>
+        <div className="mt-0.5">
+          <ModifiedBy task={task} />
+        </div>
+      </div>
+
       <div className="flex items-center justify-between gap-3">
         {call ? (
           <button
@@ -1875,6 +1931,102 @@ function FollowUpCard({
         />
       </div>
     </li>
+  );
+}
+
+// Who last changed the task and when. Renders nothing until staff change it.
+function ModifiedBy({ task }: { task: FollowUpTask | null }) {
+  const name = task
+    ? getModifierName(task.updated_by, task.updated_by_name)
+    : "";
+
+  if (!task || !name) return null;
+
+  return (
+    <>
+      <p className="break-words text-sm font-medium text-slate-800">
+        {name}
+      </p>
+
+      <p className="mt-0.5 text-xs text-slate-500">
+        {formatDateTime(task.updated_at)}
+      </p>
+    </>
+  );
+}
+
+// Audit trail of a task's status changes, loaded when the popup opens.
+// The list stays empty when the status has never been changed.
+function TaskHistorySection({ taskId }: { taskId: number }) {
+  const router = useRouter();
+
+  const [entries, setEntries] = useState<TaskStatusHistoryEntry[]>([]);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getTaskHistory(taskId)
+      .then((loaded) => {
+        if (!cancelled) setEntries(loaded);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+
+        if (
+          err instanceof ApiError &&
+          err.status === HTTP_STATUS.unauthorized
+        ) {
+          router.replace(LOGIN_URL_SESSION_EXPIRED);
+          return;
+        }
+
+        setFailed(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [taskId, router]);
+
+  return (
+    <section>
+      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+        Status history
+      </h3>
+
+      {failed && (
+        <p className="text-sm text-red-700">
+          Could not load the status history.
+        </p>
+      )}
+
+      {entries.length > 0 && (
+        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+          {entries.map((entry) => (
+            <li key={entry.id} className="px-4 py-3">
+              <p className="text-sm font-medium text-slate-800">
+                {entry.from_status
+                  ? `${entry.from_status} → ${entry.to_status}`
+                  : entry.to_status}
+              </p>
+
+              <p className="mt-0.5 text-xs text-slate-500">
+                {[
+                  getModifierName(
+                    entry.changed_by,
+                    entry.changed_by_name
+                  ),
+                  formatDateTime(entry.changed_at),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

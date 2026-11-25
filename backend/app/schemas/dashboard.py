@@ -75,6 +75,37 @@ class FollowUpTaskResponse(BaseModel):
     completed_at: str | None = Field(default=None, description="When the task was completed (ISO 8601).")
     created_at: str = Field(description="When the task was created (ISO 8601).")
     updated_at: str = Field(description="When the task was last changed (ISO 8601).")
+    updated_by: str | None = Field(
+        default=None,
+        description=(
+            "ID of the staff member who last changed the task. Null when no staff member "
+            "has changed it yet (for example, a task created by the call webhook)."
+        ),
+    )
+    updated_by_name: str | None = Field(
+        default=None,
+        description="Name of that staff member, as it was when they made the change. Null when updated_by is null.",
+    )
+
+
+class TaskStatusHistoryResponse(BaseModel):
+    """One change of a task's status, kept as an audit trail."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: int = Field(description="History entry ID.")
+    task_id: int = Field(description="The follow-up task that changed.")
+    from_status: str | None = Field(default=None, description="Status before the change.")
+    to_status: str = Field(description="Status after the change.")
+    changed_by: str | None = Field(
+        default=None,
+        description="ID of the staff member who made the change. Null if it was not made by a signed-in staff member.",
+    )
+    changed_by_name: str | None = Field(
+        default=None,
+        description="Name of that staff member, as it was when they made the change.",
+    )
+    changed_at: str = Field(description="When the status changed (ISO 8601).")
 
 
 class TaskStatusUpdateRequest(BaseModel):

@@ -53,13 +53,21 @@ def list_follow_up_tasks(
     return repository.list_tasks_for_calls(granted_ids)
 
 
+def get_task_history(repository: DashboardRepository, task_id: int) -> list[dict]:
+    """Status changes of a task, newest first."""
+    if repository.get_task(task_id) is None:
+        raise ApiError(HTTPStatus.NOT_FOUND, ErrorMessage.TASK_NOT_FOUND)
+    return repository.list_task_history(task_id)
+
+
 def update_task_status(
     repository: DashboardRepository, task_id: int, new_status: TaskStatus, now: datetime | None = None
 ) -> dict:
     """Change a task's status and mirror it on the parent call.
 
     Complete stamps `completed_at` and marks the call Resolved; other statuses
-    clear `completed_at` and copy the status onto the call.
+    clear `completed_at` and copy the status onto the call. Who made the change
+    is recorded by the database itself (see the task_audit_trail migration).
     """
     task = repository.get_task(task_id)
     if task is None:
