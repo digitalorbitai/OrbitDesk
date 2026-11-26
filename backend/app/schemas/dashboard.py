@@ -31,7 +31,14 @@ class CallResponse(BaseModel):
     call_status: str | None = Field(default=None, description="Call lifecycle status, e.g. completed.")
     call_type: str | None = Field(default=None, description="Call direction, e.g. inbound.")
     caller_phone: str | None = Field(default=None, description="Caller ID number received by Vapi.")
-    caller_name: str | None = Field(default=None, description="Caller name as stored.")
+    caller_name: str | None = Field(default=None, description="Caller name as stored (in Latin letters).")
+    original_name: str | None = Field(
+        default=None,
+        description=(
+            "The caller name exactly as received, kept only when it was converted to Latin "
+            "letters (for example from Devanagari). Null when nothing was converted."
+        ),
+    )
     consent_status: str | None = Field(
         default=None,
         description="AI processing consent: granted, declined, withdrawn, unclear or not_obtained.",
@@ -66,7 +73,14 @@ class FollowUpTaskResponse(BaseModel):
     call_id: int | None = Field(default=None, description="The call this task belongs to.")
     title: str = Field(description="Short task title.")
     description: str | None = Field(default=None, description="What staff should do.")
-    caller_name: str | None = Field(default=None, description="Name to ask for when calling back.")
+    caller_name: str | None = Field(default=None, description="Name to ask for when calling back (in Latin letters).")
+    original_name: str | None = Field(
+        default=None,
+        description=(
+            "The name exactly as received, kept only when it was converted to Latin letters "
+            "(for example from Devanagari). Null when nothing was converted."
+        ),
+    )
     caller_phone: str | None = Field(default=None, description="Number to call back.")
     priority: str = Field(description="Task priority: High, Normal or Low.")
     status: str = Field(description="Task status: To-Do, In Progress or Complete.")

@@ -26,6 +26,7 @@ class CallRecord(BaseModel):
     updated_at: datetime
 
     caller_name: str | None = None
+    original_name: str | None = None  # caller_name as received, when it was converted to Latin
     caller_phone: str | None = None
     patient_name: str | None = None
     patient_phone: str | None = None
@@ -63,6 +64,7 @@ class FollowUpTaskRecord(BaseModel):
     title: str
     description: str
     caller_name: str
+    original_name: str | None = None
     caller_phone: str | None
     priority: TaskPriority
     status: TaskStatus = TaskStatus.TO_DO
@@ -76,6 +78,7 @@ class FollowUpTaskDetails(BaseModel):
     title: str
     description: str
     caller_name: str
+    original_name: str | None = None
     caller_phone: str | None
     priority: TaskPriority
     updated_at: datetime

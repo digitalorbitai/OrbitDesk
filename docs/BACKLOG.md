@@ -12,9 +12,12 @@ Privacy and retention items need decisions from the DPO / Legal first.
 - [ ] Live refresh of the dashboard (new calls appear without a reload)
 - [ ] Confirm row-level security policies in the real Supabase project
 - [x] Audit trail for task changes: who last changed a task ("Modified by") and a status history (migration `20260102000000_task_audit_trail.sql`)
+- [x] Names given in Devanagari are saved in Latin letters, with the original kept in `original_name` (migration `20260103000000_original_name.sql`)
 - [ ] Audit log of who viewed call details and transcripts, and data retention / erasure rules for it and the status history (DPO / Legal decide the rules)
 
 ## Medium
+
+- [ ] Show `original_name` in the dashboard next to the Latin name, and convert Devanagari names already stored (one-off script)
 
 - [ ] CI: run backend tests and build the Docker images on every push
 - [ ] Staff user management: invite users, password reset, "forgot password"

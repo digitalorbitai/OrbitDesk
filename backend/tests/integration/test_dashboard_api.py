@@ -28,14 +28,15 @@ def db():
     fake.tables[Table.PROFILES] = [{"id": "user_001", "full_name": "Staff One", "role": "receptionist"}]
     fake.tables[Table.OFFICE_SETTINGS] = [{"practice_name": "Test Dental"}]
     fake.tables[Table.CALLS] = [
-        {"id": 1, "created_at": iso(1), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New", "call_purpose": "billing"},
+        {"id": 1, "created_at": iso(1), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New", "call_purpose": "billing",
+         "caller_name": "Rahul Sharma", "original_name": "राहुल शर्मा"},
         {"id": 2, "created_at": iso(2), "consent_status": ConsentStatus.DECLINED, "follow_up_status": "Not applicable"},
         {"id": 3, "created_at": iso(30), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New"},
         {"id": 4, "created_at": iso(100), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New"},
     ]
     task = {"priority": "Normal", "status": "To-Do", "created_at": iso(1), "updated_at": iso(1), "title": "t"}
     fake.tables[Table.FOLLOW_UP_TASKS] = [
-        {"id": 10, "call_id": 1, **task},
+        {"id": 10, "call_id": 1, **task, "caller_name": "Rahul Sharma", "original_name": "राहुल शर्मा"},
         {"id": 11, "call_id": 2, **task},  # declined call: must never be listed
         {"id": 12, "call_id": 3, **task, "status": "In Progress", "updated_by": "user_001", "updated_by_name": "Staff One"},
     ]
@@ -135,6 +136,12 @@ def test_calls_week_and_custom_periods(client):
     assert 4 not in ids and 1 in ids
 
 
+def test_calls_expose_the_original_name_only_when_it_was_converted(client):
+    calls = {c["id"]: c for c in client.get("/api/v1/calls", headers=HEADERS).json()}
+    assert calls[1]["caller_name"] == "Rahul Sharma" and calls[1]["original_name"] == "राहुल शर्मा"
+    assert calls[2]["original_name"] is None
+
+
 def test_custom_period_validation(client):
     r = client.get("/api/v1/calls?period=custom", headers=HEADERS)
     assert r.status_code == 400 and r.json() == {"error": ErrorMessage.CUSTOM_PERIOD_REQUIRED}
@@ -150,6 +157,12 @@ def test_tasks_only_for_granted_calls_in_period(client):
     assert ids == [10]  # call 2 declined; call 3 is outside the 24h period
     ids = [t["id"] for t in client.get("/api/v1/follow-up-tasks?period=week", headers=HEADERS).json()]
     assert sorted(ids) == [10, 12]
+
+
+def test_tasks_expose_the_original_name_only_when_it_was_converted(client):
+    tasks = {t["id"]: t for t in client.get("/api/v1/follow-up-tasks?period=week", headers=HEADERS).json()}
+    assert tasks[10]["caller_name"] == "Rahul Sharma" and tasks[10]["original_name"] == "राहुल शर्मा"
+    assert tasks[12]["original_name"] is None
 
 
 def test_tasks_expose_who_last_modified_them(client):

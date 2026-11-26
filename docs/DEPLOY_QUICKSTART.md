@@ -209,6 +209,8 @@ Back up (or check Supabase backups) before changing a live database. Never run `
 
 The "Modified by" release adds `supabase/migrations/20260102000000_task_audit_trail.sql` (new columns, a history table and triggers). Compare your live schema first (`npx supabase db pull`), because the local migrations were reconstructed from the code. The change is additive, so the previous app version keeps working if you roll back.
 
+The "Latin names" release adds `supabase/migrations/20260103000000_original_name.sql` (an `original_name` column on `calls` and `follow_up_tasks`; safe to run twice). **Apply it before starting the new backend**: the new backend writes that column, so saving a call fails until it exists. You can also paste the file into the Supabase SQL Editor instead of using `db push`; if you use `db push` later, run `npx supabase migration repair --status applied 20260103000000` first.
+
 **3. Build both images for the Droplet's CPU type** (Docker Desktop must be running)
 
 ```bash

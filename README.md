@@ -96,6 +96,7 @@ npx supabase stop             # stop local Supabase
 | Real `calls` and `follow_up_tasks` rows | The backend, when Vapi posts an end-of-call report to `POST /api/vapi/webhook` |
 | Task status changes (and the matching call status) | Staff in the dashboard, via `PATCH /api/v1/follow-up-tasks/{id}/status` |
 | `updated_by` / `updated_by_name` on a task and the `task_status_history` rows | The database itself (triggers in `20260102000000_task_audit_trail.sql`), from the signed-in user's token. The app never sets them, and they stay empty for changes with no staff user (for example the call webhook). |
+| Names in Latin letters, and `original_name` | The backend, when it saves a call: a name in Devanagari is stored as Latin letters in `caller_name` / `patient_name` and the text as received goes in `original_name` (`20260103000000_original_name.sql` adds the column). |
 | Staff login accounts | Supabase Authentication (created in Supabase, or by the local seed) |
 | Staff `profiles` rows and the `office_settings` practice name | Created by hand in Supabase; no API creates them |
 
@@ -189,6 +190,8 @@ Interactive documentation (every endpoint, field and error response) is served b
 Dashboard endpoints need `Authorization: Bearer <access_token>`. They query Supabase **as the signed-in staff member** (publishable key + their token), so row-level security still applies; the service-role key is used only by the webhook. Errors are always `{"error": "<message>"}`.
 
 Each task also carries `updated_by` and `updated_by_name`: the staff member who last changed it, shown as "Modified by" in the dashboard. Both are `null` until a staff member changes the task, and the dashboard then shows the field empty.
+
+**Names in Devanagari.** When a caller's name arrives in Devanagari (Hindi, Marathi, Nepali), the backend saves a Latin spelling in `caller_name` and `patient_name` (राहुल शर्मा becomes Rahul Sharma) and keeps the text as received in `original_name` on both calls and tasks. `original_name` is `null` when the name was already in Latin letters, and the raw AI output in `structured_analysis` is never changed. The conversion (`backend/app/domain/names.py`) uses the `indic-transliteration` library plus rules for the "a" Hindi leaves silent, nukta letters and common endings (Singh, -preet, -wal). It runs inside the backend, so names are not sent to any outside service. It is a best guess: a name can have several valid Latin spellings (Ram/Rama, Deepak/Dipak), so staff should confirm the spelling on the call, and `original_name` shows what the caller gave. If a name cannot be converted it is saved as received. Rows saved before this feature keep their Devanagari name until the same call report is received again.
 
 ## Frontend (Next.js)
 
