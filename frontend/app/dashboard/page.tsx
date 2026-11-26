@@ -1584,7 +1584,9 @@ export default function DashboardPage() {
                 </Detail>
 
                 <Detail label="Priority">
-                  {displayValue(selectedCall.priority)}
+                  {displayValue(
+                    selectedTask?.priority || selectedCall.priority
+                  )}
                 </Detail>
 
                 <Detail label="Follow-up reason">

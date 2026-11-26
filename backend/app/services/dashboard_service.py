@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from http import HTTPStatus
 
 from app.core.constants import DEFAULT_PRACTICE_NAME
 from app.core.error_messages import ErrorMessage
 from app.core.errors import ApiError
-from app.domain.call_rules import normalize_consent
+from app.domain.call_rules import compute_task_priority, normalize_consent, parse_datetime
 from app.domain.enums import ConsentStatus, DashboardPeriod, FollowUpStatus, TaskStatus
 from app.domain.reporting_period import InvalidReportingPeriodError, TIME_ZONE, resolve_period
 from app.repositories.dashboard_repository import DashboardRepository
@@ -36,6 +36,22 @@ def list_calls(
     return repository.list_calls(start, end)
 
 
+def _parse_due_at(value: object) -> datetime | None:
+    """A task's due date as an aware datetime, whatever shape the row has."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and value.strip():
+        return parse_datetime(value)
+    return None
+
+
+def _with_live_priority(task: dict, now: datetime) -> dict:
+    """Overwrite the stored priority with the live one derived from due_at,
+    so the dashboard always shows the priority as of this pull."""
+    task["priority"] = compute_task_priority(_parse_due_at(task.get("due_at")), now).value
+    return task
+
+
 def list_follow_up_tasks(
     repository: DashboardRepository,
     period: DashboardPeriod,
@@ -43,14 +59,19 @@ def list_follow_up_tasks(
     end_date: date | None,
 ) -> list[dict]:
     """Tasks for calls in the period. Only calls with granted AI consent are
-    eligible for detailed information and follow-up display."""
+    eligible for detailed information and follow-up display. Priority is
+    derived live from each task's due date on every pull."""
     calls = list_calls(repository, period, start_date, end_date)
     granted_ids = [
         call["id"]
         for call in calls
         if normalize_consent(call.get("consent_status")) == ConsentStatus.GRANTED
     ]
-    return repository.list_tasks_for_calls(granted_ids)
+    now = datetime.now(timezone.utc)
+    return [
+        _with_live_priority(task, now)
+        for task in repository.list_tasks_for_calls(granted_ids)
+    ]
 
 
 def get_task_history(repository: DashboardRepository, task_id: int) -> list[dict]:
@@ -90,4 +111,5 @@ def update_task_status(
                 updated_at=stamp,
             ),
         )
-    return updated or {**task, "status": new_status.value}
+    result = updated or {**task, "status": new_status.value}
+    return _with_live_priority(result, datetime.now(timezone.utc))

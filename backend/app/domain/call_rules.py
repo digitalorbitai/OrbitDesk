@@ -6,8 +6,9 @@ what the clinic/compliance owners have approved.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from datetime import datetime, timezone, tzinfo
+from datetime import datetime, time, timedelta, timezone, tzinfo
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -20,7 +21,6 @@ from app.core.constants import (
 )
 from app.domain import messages
 from app.domain.enums import (
-    CallPriority,
     CallPurpose,
     ConsentStatus,
     TaskPriority,
@@ -32,6 +32,42 @@ APPOINTMENT_PURPOSES = (
     CallPurpose.APPOINTMENT_REQUEST,
     CallPurpose.RESCHEDULING,
     CallPurpose.CANCELLATION,
+)
+
+
+# Part of day -> start of that window, clinic-local. Used when the patient
+# gives a day but no clock time ("Friday, November 27, 2026, morning").
+# Matches the "first timestamp" rule used for time ranges.
+PART_OF_DAY_STARTS: dict[str, time] = {
+    "morning": time(9, 0),
+    "afternoon": time(13, 0),
+    "evening": time(17, 0),
+    "noon": time(12, 0),
+    "midday": time(12, 0),
+}
+
+_WEEKDAYS = {
+    "monday": 0,
+    "tuesday": 1,
+    "wednesday": 2,
+    "thursday": 3,
+    "friday": 4,
+    "saturday": 5,
+    "sunday": 6,
+}
+
+_PART_OF_DAY_RE = re.compile(
+    r"^(.*?)(?:,?\s*(?:in\s+the\s+)?(morning|afternoon|evening|noon|midday))\s*$",
+    re.IGNORECASE,
+)
+_EXPLICIT_DATE_RE = re.compile(
+    r"(january|february|march|april|may|june|july|august|september|october|november|december"
+    r"|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|\b\d{4}\b|\b\d{1,2}/\d{1,2}\b",
+    re.IGNORECASE,
+)
+_RELATIVE_DAY_RE = re.compile(
+    r"^(?:(next)\s+)?(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*$",
+    re.IGNORECASE,
 )
 
 
@@ -66,9 +102,73 @@ def normalize_consent(value: Any) -> ConsentStatus:
         return ConsentStatus.NOT_OBTAINED
 
 
-def parse_datetime(value: str | None, default_tz: tzinfo = timezone.utc) -> datetime | None:
-    """Lenient parse. Time ranges keep their first timestamp. Values without
-    a timezone are read in `default_tz` (UTC unless stated)."""
+def _reference_in_tz(reference: datetime | None, tz: tzinfo) -> datetime | None:
+    """Reference instant (the call time) in `tz`, for weekday resolution."""
+    if reference is None:
+        return None
+    if reference.tzinfo is None:
+        return reference.replace(tzinfo=tz)
+    return reference.astimezone(tz)
+
+
+def _resolve_relative_day(date_text: str, ref: datetime, start: time, tz: tzinfo) -> datetime | None:
+    """Resolve "saturday" / "tomorrow" / "next monday" against the call time.
+
+    A bare weekday is its next occurrence; "next <weekday>" is the one after
+    that. A weekday named for today whose window has already passed rolls to
+    next week. "today"/"tomorrow" are literal, even if the window has passed.
+    """
+    match = _RELATIVE_DAY_RE.match(date_text.strip())
+    if not match:
+        return None
+    next_week, word = bool(match.group(1)), match.group(2).lower()
+    if word == "today":
+        day = ref.date()
+    elif word == "tomorrow":
+        day = ref.date() + timedelta(days=1)
+    else:
+        day = ref.date() + timedelta(days=(_WEEKDAYS[word] - ref.weekday()) % 7)
+        if next_week:
+            day += timedelta(days=7)
+    resolved = datetime.combine(day, start, tzinfo=tz)
+    if word not in ("today", "tomorrow") and not next_week and resolved <= ref:
+        resolved += timedelta(days=7)
+    return resolved
+
+
+def _parse_part_of_day(text: str, default_tz: tzinfo, reference: datetime | None) -> datetime | None:
+    """Parse "<date>, morning/afternoon/evening" and bare "saturday morning".
+
+    The date in the string wins when one is present ("Friday, November 27,
+    2026, morning" -> that Friday at 9:00). Otherwise the weekday is resolved
+    against the call time.
+    """
+    match = _PART_OF_DAY_RE.match(text)
+    if not match:
+        return None
+    date_text, part = match.group(1).strip(), match.group(2).lower()
+    start = PART_OF_DAY_STARTS[part]
+    if date_text and _EXPLICIT_DATE_RE.search(date_text):
+        try:
+            day = date_parser.parse(date_text)
+        except (ValueError, OverflowError, TypeError):
+            return None
+        return datetime.combine(day.date(), start, tzinfo=default_tz)
+    ref = _reference_in_tz(reference, default_tz)
+    if ref is None:
+        return None
+    return _resolve_relative_day(date_text, ref, start, default_tz)
+
+
+def parse_datetime(
+    value: str | None,
+    default_tz: tzinfo = timezone.utc,
+    reference: datetime | None = None,
+) -> datetime | None:
+    """Lenient parse. Time ranges keep their first timestamp; a trailing part
+    of day ("morning") resolves to the start of that window, with a bare
+    weekday resolved against `reference` (the call time). Values without a
+    timezone are read in `default_tz` (UTC unless stated)."""
     if not value:
         return None
     first = value.split(" to ", 1)[0].strip()
@@ -77,15 +177,17 @@ def parse_datetime(value: str | None, default_tz: tzinfo = timezone.utc) -> date
     try:
         parsed = date_parser.parse(first)
     except (ValueError, OverflowError, TypeError):
+        parsed = _parse_part_of_day(first, default_tz, reference)
+    if parsed is None:
         return None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=default_tz)
     return parsed
 
 
-def parse_clinic_datetime(value: str | None) -> datetime | None:
+def parse_clinic_datetime(value: str | None, reference: datetime | None = None) -> datetime | None:
     """Parse a time the patient gave in clinic-local time, returned in UTC."""
-    parsed = parse_datetime(value, default_tz=ZoneInfo(REPORTING_TIME_ZONE))
+    parsed = parse_datetime(value, default_tz=ZoneInfo(REPORTING_TIME_ZONE), reference=reference)
     if parsed is None:
         return None
     return parsed.astimezone(timezone.utc)
@@ -97,6 +199,18 @@ def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> in
     if start is None or end is None or end < start:
         return None
     return round((end - start).total_seconds())
+
+
+def compute_task_priority(due_at: datetime | None, now: datetime) -> TaskPriority:
+    """The follow-up task's priority, from its due date at the moment of the
+    read: due within the urgent window (including overdue) is High, further
+    out is Normal, no due date is Low. Recomputed on every dashboard pull so
+    the queue re-sorts itself as deadlines approach."""
+    if due_at is None:
+        return TaskPriority.LOW
+    if (due_at - now).total_seconds() <= URGENT_APPOINTMENT_WINDOW_SECONDS:
+        return TaskPriority.HIGH
+    return TaskPriority.NORMAL
 
 
 # ------------------------------------------------------------ text builders --
@@ -159,40 +273,35 @@ def build_follow_up_action(
 # --------------------------------------------------------------- decisions --
 @dataclass(frozen=True)
 class BusinessDecision:
+    """What the webhook does with a call. Priority is deliberately absent:
+    there is one priority, the follow-up task's, derived from its due date
+    (see compute_task_priority) at write time and live at dashboard reads."""
+
     requires_follow_up: bool
-    priority: CallPriority
-    task_priority: TaskPriority
     follow_up_reason: str | None
     suggested_action: str
 
 
 _EMERGENCY_DECISION = BusinessDecision(
     requires_follow_up=True,
-    priority=CallPriority.HIGH,
-    task_priority=TaskPriority.HIGH,
     follow_up_reason=messages.EMERGENCY_REASON,
     suggested_action=messages.EMERGENCY_SUGGESTED,
 )
 
 _STATIC_DECISIONS: dict[CallPurpose, BusinessDecision] = {
     CallPurpose.CALLBACK_REQUEST: BusinessDecision(
-        True, CallPriority.MEDIUM, TaskPriority.NORMAL,
-        messages.CALLBACK_REASON, messages.CALLBACK_SUGGESTED,
+        True, messages.CALLBACK_REASON, messages.CALLBACK_SUGGESTED,
     ),
     CallPurpose.STAFF_MESSAGE: BusinessDecision(
-        True, CallPriority.MEDIUM, TaskPriority.NORMAL,
-        messages.STAFF_MESSAGE_REASON, messages.STAFF_MESSAGE_SUGGESTED,
+        True, messages.STAFF_MESSAGE_REASON, messages.STAFF_MESSAGE_SUGGESTED,
     ),
     CallPurpose.BILLING: BusinessDecision(
-        True, CallPriority.LOW, TaskPriority.LOW,
-        messages.BILLING_REASON, messages.BILLING_SUGGESTED,
+        True, messages.BILLING_REASON, messages.BILLING_SUGGESTED,
     ),
 }
 
 _NO_FOLLOW_UP = BusinessDecision(
     requires_follow_up=False,
-    priority=CallPriority.LOW,
-    task_priority=TaskPriority.LOW,
     follow_up_reason=None,
     suggested_action=messages.NO_FOLLOW_UP_SUGGESTED,
 )
@@ -207,7 +316,8 @@ def get_business_decision(
     call_time = parse_datetime(started_at)
 
     def within_urgent_window(value: str | None) -> bool:
-        appointment_time = parse_datetime(value)
+        # Patient times are clinic-local; the call time is UTC.
+        appointment_time = parse_clinic_datetime(value, reference=call_time)
         if appointment_time is None or call_time is None:
             return False
         delta = (appointment_time - call_time).total_seconds()
@@ -238,8 +348,6 @@ def get_business_decision(
 
         return BusinessDecision(
             requires_follow_up=True,
-            priority=CallPriority.HIGH if urgent else CallPriority.MEDIUM,
-            task_priority=TaskPriority.HIGH if urgent else TaskPriority.NORMAL,
             follow_up_reason=messages.APPOINTMENT_REASON[CallPurpose(call_purpose)],
             suggested_action=action,
         )
@@ -261,12 +369,13 @@ def compute_due_at(
     callback requests use the callback time; emergencies are due at the time
     of the call. Anything else has no due date.
     """
+    call_start = parse_datetime(started_at)
     if call_purpose == CallPurpose.APPOINTMENT_REQUEST:
-        return parse_clinic_datetime(preferred_appointment)
+        return parse_clinic_datetime(preferred_appointment, reference=call_start)
     if call_purpose in (CallPurpose.RESCHEDULING, CallPurpose.CANCELLATION):
-        return parse_clinic_datetime(existing_appointment)
+        return parse_clinic_datetime(existing_appointment, reference=call_start)
     if call_purpose == CallPurpose.CALLBACK_REQUEST:
-        return parse_clinic_datetime(preferred_callback_time)
+        return parse_clinic_datetime(preferred_callback_time, reference=call_start)
     if call_purpose == CallPurpose.EMERGENCY:
         return parse_datetime(started_at)
     return None

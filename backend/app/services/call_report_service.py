@@ -26,11 +26,13 @@ from app.domain.call_rules import (
     build_follow_up_action,
     compute_due_at,
     compute_duration_seconds,
+    compute_task_priority,
     first_not_none,
     get_business_decision,
     normalize_consent,
+    parse_datetime,
 )
-from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus
+from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
 from app.repositories.call_repository import CallRepository
 from app.repositories.common import PersistenceError
 from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
@@ -184,6 +186,9 @@ def _store_full(
         analysis.preferred_callback_time,
         started_at,
     )
+    # One priority, derived from the due date (same rule the dashboard
+    # re-applies live on every read). The call itself carries no priority.
+    task_priority = compute_task_priority(due_at, parse_datetime(started_at) or _now())
 
     # Keep staff-managed status if the call was already being worked on.
     previous = repository.get_follow_up_status(vapi_call_id)
@@ -221,7 +226,6 @@ def _store_full(
         appointment_change_type=analysis.appointment_change_type,
         requires_follow_up=decision.requires_follow_up,
         follow_up_reason=decision.follow_up_reason,
-        priority=decision.priority,
         suggested_action=decision.suggested_action,
         structured_analysis=raw_analysis,
     )
@@ -229,7 +233,7 @@ def _store_full(
     logger.info("Call saved: %s", saved.id)
 
     if decision.requires_follow_up:
-        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at)
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at, task_priority)
         logger.info("Follow-up task saved: %s", saved.id)
     else:
         logger.info("No follow-up required: %s", saved.id)
@@ -255,6 +259,7 @@ def _upsert_follow_up_task(
     caller_phone: str | None,
     decision: BusinessDecision,
     due_at: datetime | None,
+    task_priority: TaskPriority,
 ) -> None:
     subject = analysis.call_purpose or analysis.service_requested or DEFAULT_TASK_SUBJECT
     title = messages.TASK_TITLE_TEMPLATE.format(subject=subject)
@@ -275,7 +280,7 @@ def _upsert_follow_up_task(
             description=description,
             caller_name=caller_name,
             caller_phone=task_phone,
-            priority=decision.task_priority,
+            priority=task_priority,
             due_at=due_at,
         )
     )
@@ -287,7 +292,7 @@ def _upsert_follow_up_task(
             description=description,
             caller_name=caller_name,
             caller_phone=task_phone,
-            priority=decision.task_priority,
+            priority=task_priority,
             due_at=due_at,
             updated_at=_now(),
         ),

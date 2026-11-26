@@ -6,7 +6,6 @@ from app.core.config import EnvVar
 from app.core.error_messages import ErrorMessage
 from app.core.constants import VAPI_STRUCTURED_OUTPUT_ID, VAPI_WEBHOOK_PATH
 from app.domain.enums import (
-    CallPriority,
     CallPurpose,
     ConsentStatus,
     FollowUpStatus,
@@ -83,7 +82,8 @@ def test_granted_creates_call_and_task(client, db):
     out = r.json()
     assert out["success"] and out["requiresFollowUp"] and not out["minimalStorage"]
     call = db.tables[Table.CALLS][0]
-    assert call["priority"] == CallPriority.HIGH and call["follow_up_status"] == FollowUpStatus.NEW
+    # No separate call priority anymore; only the task carries one.
+    assert call["priority"] is None and call["follow_up_status"] == FollowUpStatus.NEW
     assert call["call_duration_seconds"] == 120 and call["transcript"] == "hello"
     task = db.tables[Table.FOLLOW_UP_TASKS][0]
     assert task["priority"] == TaskPriority.HIGH and task["status"] == TaskStatus.TO_DO
