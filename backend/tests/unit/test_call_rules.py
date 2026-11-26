@@ -1,6 +1,9 @@
+from datetime import datetime, timezone
+
 from app.domain.call_rules import (
-    as_text, build_call_summary, build_follow_up_action, compute_duration_seconds,
-    get_business_decision, normalize_consent,
+    as_text, build_call_summary, build_follow_up_action, compute_due_at,
+    compute_duration_seconds, get_business_decision, normalize_consent,
+    parse_datetime,
 )
 from app.domain.enums import CallPriority, CallPurpose, ConsentStatus, PatientType, TaskPriority
 
@@ -87,3 +90,51 @@ def test_follow_up_action_text():
 def test_urgent_suggestion_mentions_window():
     d = get_business_decision(CallPurpose.APPOINTMENT_REQUEST, "2026-03-02T09:00:00Z", None, CALL)
     assert d.suggested_action.endswith("within 48 hours")
+
+
+def test_parse_datetime_keeps_first_timestamp_of_range():
+    assert parse_datetime("Saturday, November 28, 2026, 1:00 PM to 4:00 PM") == datetime(2026, 11, 28, 13, 0, tzinfo=timezone.utc)
+    assert parse_datetime("sometime soon") is None
+    assert parse_datetime("") is None
+    assert parse_datetime(None) is None
+
+
+def test_appointment_range_within_48h_is_high():
+    d = get_business_decision(
+        CallPurpose.APPOINTMENT_REQUEST,
+        "Monday, March 2, 2026, 9:00 AM to 11:00 AM",
+        None,
+        CALL,
+    )
+    assert d.priority == CallPriority.HIGH
+
+
+def test_due_at_appointment_request():
+    # 1:00 PM clinic time (America/Toronto, EST) is 18:00 UTC.
+    assert compute_due_at(
+        CallPurpose.APPOINTMENT_REQUEST,
+        "Saturday, November 28, 2026, 1:00 PM to 4:00 PM",
+        None, None, CALL,
+    ) == datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc)
+
+
+def test_due_at_reschedule_and_cancellation_use_existing():
+    existing = "Friday, March 6, 2026, 10:00 AM to 11:00 AM"
+    expected = datetime(2026, 3, 6, 15, 0, tzinfo=timezone.utc)
+    assert compute_due_at(CallPurpose.RESCHEDULING, "Monday, March 9, 2026, 9:00 AM", existing, None, CALL) == expected
+    assert compute_due_at(CallPurpose.CANCELLATION, None, existing, None, CALL) == expected
+
+
+def test_due_at_callback_and_emergency():
+    assert compute_due_at(
+        CallPurpose.CALLBACK_REQUEST, None, None,
+        "Sunday, November 29, 2026, 10:00 AM", CALL,
+    ) == datetime(2026, 11, 29, 15, 0, tzinfo=timezone.utc)
+    assert compute_due_at(CallPurpose.EMERGENCY, None, None, None, CALL) == datetime(2026, 3, 1, 10, 0, tzinfo=timezone.utc)
+
+
+def test_due_at_none_when_no_time_given():
+    assert compute_due_at(CallPurpose.APPOINTMENT_REQUEST, None, None, None, CALL) is None
+    assert compute_due_at(CallPurpose.APPOINTMENT_REQUEST, "", None, None, CALL) is None
+    assert compute_due_at(CallPurpose.BILLING, None, None, None, CALL) is None
+    assert compute_due_at(None, None, None, None, CALL) is None

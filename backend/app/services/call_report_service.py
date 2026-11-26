@@ -24,6 +24,7 @@ from app.domain.call_rules import (
     BusinessDecision,
     build_call_summary,
     build_follow_up_action,
+    compute_due_at,
     compute_duration_seconds,
     first_not_none,
     get_business_decision,
@@ -176,6 +177,13 @@ def _store_full(
         analysis.existing_appointment_datetime,
         started_at,
     )
+    due_at = compute_due_at(
+        analysis.call_purpose,
+        analysis.preferred_appointment_datetime,
+        analysis.existing_appointment_datetime,
+        analysis.preferred_callback_time,
+        started_at,
+    )
 
     # Keep staff-managed status if the call was already being worked on.
     previous = repository.get_follow_up_status(vapi_call_id)
@@ -221,7 +229,7 @@ def _store_full(
     logger.info("Call saved: %s", saved.id)
 
     if decision.requires_follow_up:
-        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision)
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at)
         logger.info("Follow-up task saved: %s", saved.id)
     else:
         logger.info("No follow-up required: %s", saved.id)
@@ -246,6 +254,7 @@ def _upsert_follow_up_task(
     caller_name: str,
     caller_phone: str | None,
     decision: BusinessDecision,
+    due_at: datetime | None,
 ) -> None:
     subject = analysis.call_purpose or analysis.service_requested or DEFAULT_TASK_SUBJECT
     title = messages.TASK_TITLE_TEMPLATE.format(subject=subject)
@@ -267,6 +276,7 @@ def _upsert_follow_up_task(
             caller_name=caller_name,
             caller_phone=task_phone,
             priority=decision.task_priority,
+            due_at=due_at,
         )
     )
     # Refresh details without resetting staff-managed status/assignee/completion.
@@ -278,6 +288,7 @@ def _upsert_follow_up_task(
             caller_name=caller_name,
             caller_phone=task_phone,
             priority=decision.task_priority,
+            due_at=due_at,
             updated_at=_now(),
         ),
     )

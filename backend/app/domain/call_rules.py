@@ -7,12 +7,14 @@ what the clinic/compliance owners have approved.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from dateutil import parser as date_parser
 
 from app.core.constants import (
+    REPORTING_TIME_ZONE,
     URGENT_APPOINTMENT_WINDOW_HOURS,
     URGENT_APPOINTMENT_WINDOW_SECONDS,
 )
@@ -24,6 +26,7 @@ from app.domain.enums import (
     TaskPriority,
 )
 
+
 # Purposes that concern an appointment and are prioritised by how soon it is.
 APPOINTMENT_PURPOSES = (
     CallPurpose.APPOINTMENT_REQUEST,
@@ -33,7 +36,6 @@ APPOINTMENT_PURPOSES = (
 
 
 # ---------------------------------------------------------------- helpers --
-
 def as_text(value: Any) -> str | None:
     """Return a trimmed non-empty string, stringify numbers, else None."""
     if isinstance(value, bool):
@@ -64,17 +66,29 @@ def normalize_consent(value: Any) -> ConsentStatus:
         return ConsentStatus.NOT_OBTAINED
 
 
-def parse_datetime(value: str | None) -> datetime | None:
-    """Lenient parse. Values without a timezone are treated as UTC."""
+def parse_datetime(value: str | None, default_tz: tzinfo = timezone.utc) -> datetime | None:
+    """Lenient parse. Time ranges keep their first timestamp. Values without
+    a timezone are read in `default_tz` (UTC unless stated)."""
     if not value:
         return None
+    first = value.split(" to ", 1)[0].strip()
+    if not first:
+        return None
     try:
-        parsed = date_parser.parse(value)
+        parsed = date_parser.parse(first)
     except (ValueError, OverflowError, TypeError):
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
+        parsed = parsed.replace(tzinfo=default_tz)
     return parsed
+
+
+def parse_clinic_datetime(value: str | None) -> datetime | None:
+    """Parse a time the patient gave in clinic-local time, returned in UTC."""
+    parsed = parse_datetime(value, default_tz=ZoneInfo(REPORTING_TIME_ZONE))
+    if parsed is None:
+        return None
+    return parsed.astimezone(timezone.utc)
 
 
 def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> int | None:
@@ -86,7 +100,6 @@ def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> in
 
 
 # ------------------------------------------------------------ text builders --
-
 def build_call_summary(call_purpose: str | None, patient_type: str | None) -> str:
     patient = messages.PATIENT_LABEL.get(patient_type, messages.DEFAULT_PATIENT_LABEL)
     template = messages.SUMMARY_TEMPLATE.get(call_purpose, messages.DEFAULT_SUMMARY)
@@ -144,7 +157,6 @@ def build_follow_up_action(
 
 
 # --------------------------------------------------------------- decisions --
-
 @dataclass(frozen=True)
 class BusinessDecision:
     requires_follow_up: bool
@@ -233,3 +245,28 @@ def get_business_decision(
         )
 
     return _STATIC_DECISIONS.get(call_purpose, _NO_FOLLOW_UP)
+
+
+def compute_due_at(
+    call_purpose: str | None,
+    preferred_appointment: str | None,
+    existing_appointment: str | None,
+    preferred_callback_time: str | None,
+    started_at: str | None,
+) -> datetime | None:
+    """Due date of the follow-up task, in UTC.
+
+    Appointment requests use the first timestamp the patient asked for;
+    rescheduling and cancellation use the existing appointment they shared;
+    callback requests use the callback time; emergencies are due at the time
+    of the call. Anything else has no due date.
+    """
+    if call_purpose == CallPurpose.APPOINTMENT_REQUEST:
+        return parse_clinic_datetime(preferred_appointment)
+    if call_purpose in (CallPurpose.RESCHEDULING, CallPurpose.CANCELLATION):
+        return parse_clinic_datetime(existing_appointment)
+    if call_purpose == CallPurpose.CALLBACK_REQUEST:
+        return parse_clinic_datetime(preferred_callback_time)
+    if call_purpose == CallPurpose.EMERGENCY:
+        return parse_datetime(started_at)
+    return None
