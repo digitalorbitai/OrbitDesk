@@ -62,9 +62,16 @@ class CallPriority(StrEnum):
 
 
 class TaskPriority(StrEnum):
-    """Priority stored on the follow-up task (display casing)."""
+    """Priority stored on the follow-up task (display casing).
 
+    Urgent is emergency calls only; High/Medium/Low come from the due date.
+    NORMAL is retained for rows written before the tier change; nothing new
+    writes it.
+    """
+
+    URGENT = "Urgent"
     HIGH = "High"
+    MEDIUM = "Medium"
     NORMAL = "Normal"
     LOW = "Low"
 

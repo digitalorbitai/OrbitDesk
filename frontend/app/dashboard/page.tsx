@@ -60,7 +60,7 @@ const PRIORITY_FILTER_OPTIONS: [string, string][] = [
   ["all", "All priorities"],
   ["urgent", "Urgent"],
   ["high", "High"],
-  ["normal", "Normal"],
+  ["medium", "Medium"],
   ["low", "Low"],
 ];
 
@@ -79,6 +79,7 @@ const TASK_STATUS_CHOICES = ["To-Do", "In Progress", "Complete"] as const;
 const PRIORITY_RANK: Record<string, number> = {
   urgent: 0,
   high: 1,
+  medium: 2,
   normal: 2,
   low: 3,
 };
@@ -190,7 +191,7 @@ function getCallDisplayPhone(
 }
 
 function getPriorityRank(priority: string | null | undefined) {
-  return PRIORITY_RANK[normalize(priority)] ?? 2;
+  return PRIORITY_RANK[normalize(priority)] ?? 3;
 }
 
 function formatPurpose(value: string | null | undefined) {
@@ -644,7 +645,7 @@ export default function DashboardPage() {
             .includes(actionFilter.toLowerCase().trim());
 
         const priority = normalize(
-          task?.priority || call?.priority || "Normal"
+          task?.priority || call?.priority || "Low"
         );
 
         const priorityMatches =
@@ -1105,7 +1106,7 @@ export default function DashboardPage() {
                       const priority =
                         task?.priority ||
                         call?.priority ||
-                        "Normal";
+                        "Low";
 
                       const status =
                         task?.status || "Task missing";
@@ -1584,7 +1585,9 @@ export default function DashboardPage() {
                 </Detail>
 
                 <Detail label="Priority">
-                  {displayValue(selectedCall.priority)}
+                  {displayValue(
+                    selectedTask?.priority || selectedCall.priority
+                  )}
                 </Detail>
 
                 <Detail label="Follow-up reason">
@@ -1861,7 +1864,7 @@ function FollowUpCard({
   onStatusChange: (task: FollowUpTask, newStatus: string) => void;
   onView: (call: Call) => void;
 }) {
-  const priority = task?.priority || call?.priority || "Normal";
+  const priority = task?.priority || call?.priority || "Low";
   const status = task?.status || "Task missing";
 
   return (
@@ -2044,7 +2047,7 @@ function PriorityBadge({ priority }: { priority: string }) {
     <span
       className={`rounded-full px-2.5 py-1 text-xs font-semibold ${styles}`}
     >
-      {priority || "Normal"}
+      {priority || "Low"}
     </span>
   );
 }

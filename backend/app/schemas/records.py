@@ -81,6 +81,7 @@ class FollowUpTaskDetails(BaseModel):
     original_name: str | None = None
     caller_phone: str | None
     priority: TaskPriority
+    due_at: datetime | None = None
     updated_at: datetime
 
 

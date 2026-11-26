@@ -24,13 +24,15 @@ from app.domain.call_rules import (
     BusinessDecision,
     build_call_summary,
     build_follow_up_action,
+    compute_due_at,
     compute_duration_seconds,
+    compute_task_priority,
     first_not_none,
     get_business_decision,
     normalize_consent,
+    parse_datetime,
 )
-from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus
-from app.domain.names import LatinName, to_latin_name
+from app.domain.enums import CallDirection, CallPurpose, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
 from app.repositories.call_repository import CallRepository
 from app.repositories.common import PersistenceError
 from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
@@ -126,16 +128,14 @@ def _store_minimal(
     logger.info("Minimal storage applied. Consent: %s %s", consent, vapi_call_id)
 
     # Only what the caller volunteered is kept, never AI-derived call details.
-    name = to_latin_name(analysis.patient_name or NOT_PROVIDED)
     record = CallRecord(
         vapi_call_id=vapi_call_id,
         consent_status=consent,
         follow_up_status=FollowUpStatus.NOT_APPLICABLE,
         updated_at=_now(),
         caller_phone=caller_phone,
-        caller_name=name.name,
-        original_name=name.original,
-        patient_name=name.name,
+        caller_name=analysis.patient_name or NOT_PROVIDED,
+        patient_name=analysis.patient_name or NOT_PROVIDED,
         patient_phone=analysis.patient_phone,
         call_started_at=started_at,
         call_duration_seconds=duration,
@@ -171,16 +171,28 @@ def _store_full(
     vapi_call_id = call.id
     assert vapi_call_id is not None
 
-    # Names in Devanagari are saved in Latin letters; the original is kept in original_name.
-    # (The raw patientName also stays untouched in structured_analysis.)
-    caller = to_latin_name(analysis.patient_name or call.customer.name or UNKNOWN_CALLER)
-    patient_name = to_latin_name(analysis.patient_name).name
+    caller_name = analysis.patient_name or call.customer.name or UNKNOWN_CALLER
     transcript = message.artifact.transcript or call.artifact.transcript
     decision = get_business_decision(
         analysis.call_purpose,
         analysis.preferred_appointment_datetime,
         analysis.existing_appointment_datetime,
         started_at,
+    )
+    due_at = compute_due_at(
+        analysis.call_purpose,
+        analysis.preferred_appointment_datetime,
+        analysis.existing_appointment_datetime,
+        analysis.preferred_callback_time,
+        started_at,
+    )
+    # One priority, derived from the due date (same rule the dashboard
+    # re-applies live on every read). Emergency calls are Urgent. The call
+    # itself carries no priority.
+    task_priority = compute_task_priority(
+        due_at,
+        parse_datetime(started_at) or _now(),
+        is_emergency=(analysis.call_purpose == CallPurpose.EMERGENCY),
     )
 
     # Keep staff-managed status if the call was already being worked on.
@@ -197,10 +209,9 @@ def _store_full(
         consent_status=consent,
         follow_up_status=follow_up_status,
         updated_at=_now(),
-        caller_name=caller.name,
-        original_name=caller.original,
+        caller_name=caller_name,
         caller_phone=caller_phone,
-        patient_name=patient_name,
+        patient_name=analysis.patient_name,
         patient_phone=analysis.patient_phone,
         patient_type=analysis.patient_type,
         caller_relationship=analysis.caller_relationship,
@@ -220,7 +231,6 @@ def _store_full(
         appointment_change_type=analysis.appointment_change_type,
         requires_follow_up=decision.requires_follow_up,
         follow_up_reason=decision.follow_up_reason,
-        priority=decision.priority,
         suggested_action=decision.suggested_action,
         structured_analysis=raw_analysis,
     )
@@ -228,7 +238,7 @@ def _store_full(
     logger.info("Call saved: %s", saved.id)
 
     if decision.requires_follow_up:
-        _upsert_follow_up_task(repository, saved.id, analysis, caller, caller_phone, decision)
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at, task_priority)
         logger.info("Follow-up task saved: %s", saved.id)
     else:
         logger.info("No follow-up required: %s", saved.id)
@@ -250,9 +260,11 @@ def _upsert_follow_up_task(
     repository: CallRepository,
     call_id: int,
     analysis: CallAnalysis,
-    caller: LatinName,
+    caller_name: str,
     caller_phone: str | None,
     decision: BusinessDecision,
+    due_at: datetime | None,
+    task_priority: TaskPriority,
 ) -> None:
     subject = analysis.call_purpose or analysis.service_requested or DEFAULT_TASK_SUBJECT
     title = messages.TASK_TITLE_TEMPLATE.format(subject=subject)
@@ -271,10 +283,10 @@ def _upsert_follow_up_task(
             call_id=call_id,
             title=title,
             description=description,
-            caller_name=caller.name,
-            original_name=caller.original,
+            caller_name=caller_name,
             caller_phone=task_phone,
-            priority=decision.task_priority,
+            priority=task_priority,
+            due_at=due_at,
         )
     )
     # Refresh details without resetting staff-managed status/assignee/completion.
@@ -283,10 +295,10 @@ def _upsert_follow_up_task(
         FollowUpTaskDetails(
             title=title,
             description=description,
-            caller_name=caller.name,
-            original_name=caller.original,
+            caller_name=caller_name,
             caller_phone=task_phone,
-            priority=decision.task_priority,
+            priority=task_priority,
+            due_at=due_at,
             updated_at=_now(),
         ),
     )
