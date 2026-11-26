@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from dateutil import parser as date_parser
 
 from app.core.constants import (
+    HIGH_PRIORITY_WINDOW_SECONDS,
     REPORTING_TIME_ZONE,
     URGENT_APPOINTMENT_WINDOW_HOURS,
     URGENT_APPOINTMENT_WINDOW_SECONDS,
@@ -201,16 +202,24 @@ def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> in
     return round((end - start).total_seconds())
 
 
-def compute_task_priority(due_at: datetime | None, now: datetime) -> TaskPriority:
+def compute_task_priority(
+    due_at: datetime | None, now: datetime, is_emergency: bool = False
+) -> TaskPriority:
     """The follow-up task's priority, from its due date at the moment of the
-    read: due within the urgent window (including overdue) is High, further
-    out is Normal, no due date is Low. Recomputed on every dashboard pull so
-    the queue re-sorts itself as deadlines approach."""
+    read. Emergency calls are Urgent, whatever the due date. Otherwise due
+    within 24 hours (including overdue) is High, 24-48 hours is Medium,
+    beyond 48 hours is Low, and no due date is Low. Recomputed on every
+    dashboard pull so the queue re-sorts itself as deadlines approach."""
+    if is_emergency:
+        return TaskPriority.URGENT
     if due_at is None:
         return TaskPriority.LOW
-    if (due_at - now).total_seconds() <= URGENT_APPOINTMENT_WINDOW_SECONDS:
+    delta = (due_at - now).total_seconds()
+    if delta <= HIGH_PRIORITY_WINDOW_SECONDS:
         return TaskPriority.HIGH
-    return TaskPriority.NORMAL
+    if delta <= URGENT_APPOINTMENT_WINDOW_SECONDS:
+        return TaskPriority.MEDIUM
+    return TaskPriority.LOW
 
 
 # ------------------------------------------------------------ text builders --

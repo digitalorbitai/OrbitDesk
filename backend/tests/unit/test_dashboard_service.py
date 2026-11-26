@@ -29,19 +29,35 @@ def _task(task_id, call_id, due_hours=None, stored="Normal"):
 
 
 def test_live_priority_from_due_date():
-    calls = [{"id": 1, "consent_status": ConsentStatus.GRANTED}]
+    calls = [{"id": 1, "consent_status": ConsentStatus.GRANTED, "call_purpose": "appointment_request"}]
     tasks = [
-        _task(10, 1, due_hours=20),    # within 48h -> High (stored Normal is ignored)
-        _task(11, 1, due_hours=72),    # beyond -> Normal
-        _task(12, 1, due_hours=None),  # no due date -> Low
-        _task(13, 1, due_hours=-5),    # overdue -> High
+        _task(10, 1, due_hours=20),    # within 24h -> High (stored Normal is ignored)
+        _task(11, 1, due_hours=30),    # 24-48h -> Medium
+        _task(12, 1, due_hours=72),    # beyond 48h -> Low
+        _task(13, 1, due_hours=None),  # no due date -> Low
+        _task(14, 1, due_hours=-5),    # overdue -> High
     ]
     out = dashboard_service.list_follow_up_tasks(
         FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
     )
     assert {t["id"]: t["priority"] for t in out} == {
-        10: "High", 11: "Normal", 12: "Low", 13: "High",
+        10: "High", 11: "Medium", 12: "Low", 13: "Low", 14: "High",
     }
+
+
+def test_emergency_call_is_urgent_whatever_the_due_date():
+    calls = [
+        {"id": 1, "consent_status": ConsentStatus.GRANTED, "call_purpose": "emergency"},
+        {"id": 2, "consent_status": ConsentStatus.GRANTED, "call_purpose": "appointment_request"},
+    ]
+    tasks = [
+        _task(10, 1, due_hours=200),  # far out, still Urgent
+        _task(11, 2, due_hours=200),  # same due date, not an emergency -> Low
+    ]
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+    )
+    assert {t["id"]: t["priority"] for t in out} == {10: "Urgent", 11: "Low"}
 
 
 def test_live_priority_overrides_stored_value():

@@ -9,7 +9,7 @@ from app.core.constants import DEFAULT_PRACTICE_NAME
 from app.core.error_messages import ErrorMessage
 from app.core.errors import ApiError
 from app.domain.call_rules import compute_task_priority, normalize_consent, parse_datetime
-from app.domain.enums import ConsentStatus, DashboardPeriod, FollowUpStatus, TaskStatus
+from app.domain.enums import CallPurpose, ConsentStatus, DashboardPeriod, FollowUpStatus, TaskPriority, TaskStatus
 from app.domain.reporting_period import InvalidReportingPeriodError, TIME_ZONE, resolve_period
 from app.repositories.dashboard_repository import DashboardRepository
 from app.schemas.records import CallFollowUpStatusUpdate, TaskStatusUpdate
@@ -45,10 +45,17 @@ def _parse_due_at(value: object) -> datetime | None:
     return None
 
 
-def _with_live_priority(task: dict, now: datetime) -> dict:
+def _with_live_priority(task: dict, now: datetime, is_emergency: bool | None = None) -> dict:
     """Overwrite the stored priority with the live one derived from due_at,
-    so the dashboard always shows the priority as of this pull."""
-    task["priority"] = compute_task_priority(_parse_due_at(task.get("due_at")), now).value
+    so the dashboard always shows the priority as of this pull. Urgent is
+    purpose-based, not time-based: when the call's purpose is known,
+    emergency wins; otherwise a stored Urgent is kept (the status-change
+    path has no call in hand)."""
+    if is_emergency is None:
+        is_emergency = task.get("priority") == TaskPriority.URGENT
+    task["priority"] = compute_task_priority(
+        _parse_due_at(task.get("due_at")), now, is_emergency
+    ).value
     return task
 
 
@@ -60,16 +67,24 @@ def list_follow_up_tasks(
 ) -> list[dict]:
     """Tasks for calls in the period. Only calls with granted AI consent are
     eligible for detailed information and follow-up display. Priority is
-    derived live from each task's due date on every pull."""
+    derived live from each task's due date on every pull; emergency calls
+    are Urgent whatever their due date."""
     calls = list_calls(repository, period, start_date, end_date)
     granted_ids = [
         call["id"]
         for call in calls
         if normalize_consent(call.get("consent_status")) == ConsentStatus.GRANTED
     ]
+    purpose_by_call_id = {call["id"]: call.get("call_purpose") for call in calls}
     now = datetime.now(timezone.utc)
     return [
-        _with_live_priority(task, now)
+        _with_live_priority(
+            task,
+            now,
+            is_emergency=(
+                purpose_by_call_id.get(task.get("call_id")) == CallPurpose.EMERGENCY
+            ),
+        )
         for task in repository.list_tasks_for_calls(granted_ids)
     ]
 

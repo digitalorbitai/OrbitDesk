@@ -32,7 +32,7 @@ from app.domain.call_rules import (
     normalize_consent,
     parse_datetime,
 )
-from app.domain.enums import CallDirection, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
+from app.domain.enums import CallDirection, CallPurpose, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
 from app.repositories.call_repository import CallRepository
 from app.repositories.common import PersistenceError
 from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
@@ -187,8 +187,13 @@ def _store_full(
         started_at,
     )
     # One priority, derived from the due date (same rule the dashboard
-    # re-applies live on every read). The call itself carries no priority.
-    task_priority = compute_task_priority(due_at, parse_datetime(started_at) or _now())
+    # re-applies live on every read). Emergency calls are Urgent. The call
+    # itself carries no priority.
+    task_priority = compute_task_priority(
+        due_at,
+        parse_datetime(started_at) or _now(),
+        is_emergency=(analysis.call_purpose == CallPurpose.EMERGENCY),
+    )
 
     # Keep staff-managed status if the call was already being worked on.
     previous = repository.get_follow_up_status(vapi_call_id)

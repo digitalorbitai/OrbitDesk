@@ -139,11 +139,17 @@ def test_parse_bare_weekday_against_call_time():
 
 
 def test_compute_task_priority_from_due_date():
-    assert compute_task_priority(datetime(2026, 11, 27, 14, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.HIGH
-    assert compute_task_priority(datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.HIGH  # exactly 48h
-    assert compute_task_priority(datetime(2026, 11, 29, 18, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.NORMAL
+    # THU_NOW is Thu 2026-11-26 18:00 UTC.
+    assert compute_task_priority(datetime(2026, 11, 27, 14, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.HIGH  # 20h
+    assert compute_task_priority(datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.HIGH  # exactly 24h
+    assert compute_task_priority(datetime(2026, 11, 27, 19, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.MEDIUM  # 25h
+    assert compute_task_priority(datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.MEDIUM  # exactly 48h
+    assert compute_task_priority(datetime(2026, 11, 29, 18, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.LOW  # 72h
     assert compute_task_priority(datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc), THU_NOW) == TaskPriority.HIGH  # overdue
     assert compute_task_priority(None, THU_NOW) == TaskPriority.LOW
+    # Emergency is Urgent whatever the due date.
+    assert compute_task_priority(datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc), THU_NOW, is_emergency=True) == TaskPriority.URGENT
+    assert compute_task_priority(None, THU_NOW, is_emergency=True) == TaskPriority.URGENT
 
 
 def test_due_at_appointment_request():

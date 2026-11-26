@@ -90,6 +90,13 @@ def test_granted_creates_call_and_task(client, db):
     assert task["caller_phone"] == "+10000000000"
 
 
+def test_emergency_task_is_urgent(client, db):
+    r = client.post(URL, json=report(purpose=CallPurpose.EMERGENCY), headers=AUTH)
+    assert r.status_code == 200
+    task = db.tables[Table.FOLLOW_UP_TASKS][0]
+    assert task["priority"] == TaskPriority.URGENT
+
+
 def test_redelivery_keeps_staff_status_and_single_task(client, db):
     client.post(URL, json=report(), headers=AUTH)
     db.tables[Table.CALLS][0]["follow_up_status"] = FollowUpStatus.IN_PROGRESS

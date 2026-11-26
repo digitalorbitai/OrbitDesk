@@ -8,6 +8,10 @@ from typing import Final
 URGENT_APPOINTMENT_WINDOW_HOURS: Final = 48
 SECONDS_PER_HOUR: Final = 60 * 60
 URGENT_APPOINTMENT_WINDOW_SECONDS: Final = URGENT_APPOINTMENT_WINDOW_HOURS * SECONDS_PER_HOUR
+# Due within this window of "now" a task is High; between this and the urgent
+# window it is Medium; beyond the urgent window it is Low.
+HIGH_PRIORITY_WINDOW_HOURS: Final = 24
+HIGH_PRIORITY_WINDOW_SECONDS: Final = HIGH_PRIORITY_WINDOW_HOURS * SECONDS_PER_HOUR
 
 # --- Placeholders written to the database -----------------------------------
 NOT_PROVIDED: Final = "Not provided"
