@@ -1028,14 +1028,14 @@ export default function DashboardPage() {
               <div className="hidden w-full overflow-hidden xl:block">
                   <table className="w-full table-fixed divide-y divide-slate-200">
                     <colgroup>
-                      <col style={{ width: "12%" }} />
+                      <col style={{ width: "11%" }} />
                       <col style={{ width: "11%" }} />
                       <col style={{ width: "10%" }} />
-                      <col style={{ width: "15%" }} />
-                      <col style={{ width: "16%" }} />
+                      <col style={{ width: "13%" }} />
+                      <col style={{ width: "25%" }} />
                       <col style={{ width: "8%" }} />
                       <col style={{ width: "12%" }} />
-                      <col style={{ width: "16%" }} />
+                      <col style={{ width: "10%" }} />
                     </colgroup>
               <thead className="bg-slate-50">
                     <tr>
@@ -2091,3 +2091,4 @@ function Detail({
     </div>
   );
 }
+

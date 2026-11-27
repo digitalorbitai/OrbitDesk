@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone, tzinfo
-from typing import Any
+from typing import Any, Final
 from zoneinfo import ZoneInfo
 
 from dateutil import parser as date_parser
@@ -194,6 +194,23 @@ def parse_clinic_datetime(value: str | None, reference: datetime | None = None) 
     return parsed.astimezone(timezone.utc)
 
 
+def format_time_for_display(value: str | None) -> str:
+    """Human-readable clinic-local time for task text. ISO 8601 values
+    (what the agent now returns) render as 'Saturday, November 28, 2026,
+    2:00 PM'; anything else passes through unchanged."""
+    text = (value or "").strip()
+    if not text:
+        return ""
+    try:
+        parsed = date_parser.isoparse(text)
+    except (ValueError, TypeError):
+        return text
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=ZoneInfo(REPORTING_TIME_ZONE))
+    local = parsed.astimezone(ZoneInfo(REPORTING_TIME_ZONE))
+    return local.strftime("%A, %B %-d, %Y, %-I:%M %p")
+
+
 def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> int | None:
     start = parse_datetime(started_at)
     end = parse_datetime(ended_at)
@@ -202,15 +219,50 @@ def compute_duration_seconds(started_at: str | None, ended_at: str | None) -> in
     return round((end - start).total_seconds())
 
 
+# Reasons/services the clinic treats as Urgent whatever the due date.
+# Matched case-insensitively as substrings of the reason for visit or the
+# service requested, in English and Hindi (the agent takes calls in both).
+URGENT_PROCEDURE_KEYWORDS: Final = frozenset(
+    {
+        "extraction",
+        "wisdom tooth",
+        "severe pain",
+        "swelling",
+        "swollen",
+        "abscess",
+        "infection",
+        "bleeding",
+        "broken tooth",
+        "knocked out",
+        "chipped tooth",
+        "trauma",
+        "injury",
+        "accident",
+        "दांत निकालना",
+        "सूजन",
+    }
+)
+
+
+def is_urgent_procedure(reason_for_visit: str | None, service_requested: str | None) -> bool:
+    """Whether the reason/service is an urgent procedure."""
+    text = f"{reason_for_visit or ''} {service_requested or ''}".lower()
+    return any(keyword in text for keyword in URGENT_PROCEDURE_KEYWORDS)
+
+
 def compute_task_priority(
-    due_at: datetime | None, now: datetime, is_emergency: bool = False
+    due_at: datetime | None,
+    now: datetime,
+    is_emergency: bool = False,
+    is_urgent_procedure: bool = False,
 ) -> TaskPriority:
     """The follow-up task's priority, from its due date at the moment of the
-    read. Emergency calls are Urgent, whatever the due date. Otherwise due
-    within 24 hours (including overdue) is High, 24-48 hours is Medium,
-    beyond 48 hours is Low, and no due date is Low. Recomputed on every
-    dashboard pull so the queue re-sorts itself as deadlines approach."""
-    if is_emergency:
+    read. Emergency calls and urgent procedures are Urgent, whatever the due
+    date. Otherwise due within 24 hours (including overdue) is High, 24-48
+    hours is Medium, beyond 48 hours is Low, and no due date is Low.
+    Recomputed on every dashboard pull so the queue re-sorts itself as
+    deadlines approach."""
+    if is_emergency or is_urgent_procedure:
         return TaskPriority.URGENT
     if due_at is None:
         return TaskPriority.LOW
@@ -248,25 +300,25 @@ def build_follow_up_action(
             if service
             else messages.APPOINTMENT_GENERIC
         )
-        when = messages.FOR_TIME.format(time=appointment) if appointment else ""
+        when = messages.FOR_TIME.format(time=format_time_for_display(appointment)) if appointment else ""
         return messages.ARRANGE_APPOINTMENT.format(what=what, when=when)
 
     if call_purpose == CallPurpose.RESCHEDULING:
         text = messages.RESCHEDULE_BASE
         if existing:
-            text += messages.CURRENTLY_SCHEDULED_FOR.format(time=existing)
+            text += messages.CURRENTLY_SCHEDULED_FOR.format(time=format_time_for_display(existing))
         if appointment:
-            text += messages.RESCHEDULE_TO.format(time=appointment)
+            text += messages.RESCHEDULE_TO.format(time=format_time_for_display(appointment))
         return text + "."
 
     if call_purpose == CallPurpose.CANCELLATION:
         text = messages.CANCEL_BASE
         if existing:
-            text += messages.SCHEDULED_FOR.format(time=existing)
+            text += messages.SCHEDULED_FOR.format(time=format_time_for_display(existing))
         return text + "."
 
     if call_purpose == CallPurpose.CALLBACK_REQUEST:
-        at = messages.CALLBACK_AT.format(time=callback) if callback else ""
+        at = messages.CALLBACK_AT.format(time=format_time_for_display(callback)) if callback else ""
         return messages.CALLBACK.format(at=at)
 
     if call_purpose == CallPurpose.EMERGENCY:
@@ -388,3 +440,4 @@ def compute_due_at(
     if call_purpose == CallPurpose.EMERGENCY:
         return parse_datetime(started_at)
     return None
+

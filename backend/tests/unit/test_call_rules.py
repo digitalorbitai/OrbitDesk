@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 from app.domain import messages
 from app.domain.call_rules import (
     as_text, build_call_summary, build_follow_up_action, compute_due_at,
-    compute_duration_seconds, compute_task_priority, get_business_decision,
-    normalize_consent, parse_clinic_datetime, parse_datetime,
+    compute_duration_seconds, compute_task_priority, format_time_for_display,
+    get_business_decision, is_urgent_procedure, normalize_consent,
+    parse_clinic_datetime, parse_datetime,
 )
 from app.domain.enums import CallPurpose, ConsentStatus, PatientType, TaskPriority
 
@@ -194,3 +195,32 @@ def test_due_at_none_when_no_time_given():
     assert compute_due_at(CallPurpose.APPOINTMENT_REQUEST, "", None, None, CALL) is None
     assert compute_due_at(CallPurpose.BILLING, None, None, None, CALL) is None
     assert compute_due_at(None, None, None, None, CALL) is None
+
+
+def test_urgent_procedure_keywords():
+    assert is_urgent_procedure("tooth extraction", "cleaning") is True
+    assert is_urgent_procedure("दांत निकालना (tooth extraction)", None) is True
+    assert is_urgent_procedure("दांत निकालना", None) is True
+    assert is_urgent_procedure("swelling in the cheek", None) is True
+    assert is_urgent_procedure("cleaning", "cleaning") is False
+    assert is_urgent_procedure("mild toothache", None) is False
+    assert is_urgent_procedure(None, None) is False
+
+
+def test_urgent_procedure_priority_whatever_the_due_date():
+    far_out = datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(far_out, THU_NOW, is_urgent_procedure=True) == TaskPriority.URGENT
+    assert compute_task_priority(None, THU_NOW, is_urgent_procedure=True) == TaskPriority.URGENT
+    assert compute_task_priority(far_out, THU_NOW) == TaskPriority.LOW
+
+
+def test_follow_up_action_formats_iso_timestamps():
+    assert build_follow_up_action(
+        CallPurpose.APPOINTMENT_REQUEST, "Cleaning", "2026-11-28T14:00:00-05:00", None, None, "x"
+    ) == "Contact the patient to arrange a cleaning appointment for Saturday, November 28, 2026, 2:00 PM."
+    # Free text passes through unchanged.
+    assert build_follow_up_action(CallPurpose.APPOINTMENT_REQUEST, "Cleaning", "Friday", None, None, "x") == \
+        "Contact the patient to arrange a cleaning appointment for Friday."
+    assert format_time_for_display("5pm") == "5pm"
+    assert format_time_for_display("") == ""
+    assert format_time_for_display(None) == ""
