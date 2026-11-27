@@ -40,6 +40,34 @@ type FollowUpRow = {
   missing: boolean;
 };
 
+// Quiet editorial look, shared with the login page: warm paper, one teal accent,
+// a serif for headings and 4px corners.
+const SERIF_CLASS =
+  "font-[Georgia,'Times_New_Roman',serif] font-normal tracking-[-0.01em]";
+const FOCUS_CLASS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]";
+
+// Small line-art tooth, the same mark as on the login page.
+function ToothMark({ stroke = "#0B5F59" }: { stroke?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className="size-5 flex-none"
+    >
+      <path
+        fill="none"
+        stroke={stroke}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 6.4C10.8 6.4 10.2 4 8 4C5.2 4 3.2 6.2 3.2 9.2C3.2 12 5.2 13.4 5.6 16C5.9 18 6.2 20.6 7.8 20.6C9.6 20.6 9.6 17.2 10.4 15.6C10.8 14.8 13.2 14.8 13.6 15.6C14.4 17.2 14.4 20.6 16.2 20.6C17.8 20.6 18.1 18 18.4 16C18.8 13.4 20.8 12 20.8 9.2C20.8 6.2 18.8 4 16 4C13.8 4 13.2 6.4 12 6.4Z"
+      />
+    </svg>
+  );
+}
+
 const TIME_ZONE = "America/Toronto";
 const PAGE_SIZE = 10;
 
@@ -290,8 +318,8 @@ function Pagination({
   );
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row">
-      <p className="text-xs text-slate-500">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E6DFD3] px-5 py-4 sm:flex-row">
+      <p className="text-xs text-[#56615F]">
         Showing {startItem}–{endItem} of {totalItems}
       </p>
 
@@ -299,12 +327,12 @@ function Pagination({
         <button
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page <= 1}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-[4px] border border-[#CFC7B8] px-3 py-2 text-xs font-medium text-[#1B2625] hover:bg-[#F3EEE6] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
         >
           Previous
         </button>
 
-        <span className="px-2 text-xs font-medium text-slate-600">
+        <span className="px-2 text-xs font-medium text-[#56615F]">
           Page {page} of {totalPages}
         </span>
 
@@ -313,7 +341,7 @@ function Pagination({
             onPageChange(Math.min(totalPages, page + 1))
           }
           disabled={page >= totalPages}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-[4px] border border-[#CFC7B8] px-3 py-2 text-xs font-medium text-[#1B2625] hover:bg-[#F3EEE6] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
         >
           Next
         </button>
@@ -871,22 +899,23 @@ export default function DashboardPage() {
   // --------------------------------------------------
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-[#FAF8F5] font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif] text-[#1B2625] antialiased selection:bg-[#CFE3DF]">
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
 
-        {/* Digital Orbit navy header */}
-        <header className="-mx-4 -mt-8 mb-8 bg-[#080F20] px-4 pt-10 pb-6 text-white shadow-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        {/* Header */}
+        <header className="-mx-4 -mt-8 mb-8 bg-[#080F20] px-4 pt-10 pb-6 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-semibold text-[#8DB8FF]">
-                After-Hours Call Dashboard
+              <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.01em] text-[#8DB8FF]">
+                <ToothMark stroke="#8DB8FF" />
+                After-hours call dashboard
               </p>
 
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+              <h1 className={`mt-2 text-3xl leading-tight text-white ${SERIF_CLASS}`}>
                 {practiceName}
               </h1>
 
-              <p className="mt-1 text-sm text-slate-300">
+              <p className="mt-1 text-sm text-[#CBD5E1]">
                 Call activity and follow-up overview
               </p>
             </div>
@@ -897,7 +926,7 @@ export default function DashboardPage() {
                   {profile?.full_name || "Office user"}
                 </p>
 
-                <p className="text-xs capitalize text-slate-300">
+                <p className="text-xs capitalize text-[#CBD5E1]">
                   {profile?.role || "Team member"}
                 </p>
               </div>
@@ -910,7 +939,7 @@ export default function DashboardPage() {
 
               <button
                 onClick={handleSignOut}
-                className="rounded-lg border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+                className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
               >
                 Sign out
               </button>
@@ -919,14 +948,14 @@ export default function DashboardPage() {
         </header>
 
         {/* Reporting period */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <section className="mb-6 rounded-md border border-[#E6DFD3] bg-white p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-slate-800">
+              <h2 className="text-sm font-semibold text-[#1B2625]">
                 Reporting period
               </h2>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#56615F]">
                 All dashboard figures and tables use this period.
               </p>
             </div>
@@ -943,10 +972,10 @@ export default function DashboardPage() {
                 <button
                   key={value}
                   onClick={() => setPeriod(value)}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  className={`rounded-[4px] px-3 py-2 text-sm font-medium transition ${FOCUS_CLASS} ${
                     period === value
-                      ? "bg-gradient-to-r from-[#367EE9] to-[#7159E8] text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "bg-[#0B5F59] text-white"
+                      : "border border-[#CFC7B8] bg-white text-[#1B2625] hover:bg-[#F3EEE6]"
                   }`}
                 >
                   {label}
@@ -956,9 +985,9 @@ export default function DashboardPage() {
           </div>
 
           {period === "custom" && (
-            <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+            <div className="mt-4 flex flex-col gap-3 border-t border-[#E6DFD3] pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
               <label className="block w-full sm:w-auto">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
+                <span className="mb-1 block text-xs font-medium text-[#56615F]">
                   Start date
                 </span>
 
@@ -966,12 +995,12 @@ export default function DashboardPage() {
                   type="date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-auto"
+                  className={`w-full rounded-[4px] border border-[#6B7471] bg-white px-3 py-2 text-sm text-[#1B2625] sm:w-auto ${FOCUS_CLASS}`}
                 />
               </label>
 
               <label className="block w-full sm:w-auto">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
+                <span className="mb-1 block text-xs font-medium text-[#56615F]">
                   End date
                 </span>
 
@@ -980,14 +1009,14 @@ export default function DashboardPage() {
                   value={customEnd}
                   min={customStart || undefined}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-auto"
+                  className={`w-full rounded-[4px] border border-[#6B7471] bg-white px-3 py-2 text-sm text-[#1B2625] sm:w-auto ${FOCUS_CLASS}`}
                 />
               </label>
 
               <button
                 onClick={loadDashboard}
                 disabled={!customStart || !customEnd || loading}
-                className="w-full rounded-lg bg-gradient-to-r from-[#367EE9] to-[#7159E8] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className={`w-full rounded-[4px] bg-[#0B5F59] px-4 py-2 text-sm font-medium text-white hover:bg-[#084C47] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${FOCUS_CLASS}`}
               >
                 Apply dates
               </button>
@@ -997,13 +1026,13 @@ export default function DashboardPage() {
 
         {/* Error */}
         {error && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div className="mb-6 rounded-[2px_4px_4px_2px] border-l-4 border-l-[#B91C1C] bg-[#FCE8E8] p-4 text-sm text-[#991B1B]">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
+          <div className="rounded-md border border-[#E6DFD3] bg-white p-12 text-center text-sm text-[#56615F]">
             Loading dashboard...
           </div>
         ) : (
@@ -1014,14 +1043,12 @@ export default function DashboardPage() {
                 label="Total calls"
                 value={calls.length}
                 description="Calls in selected period"
-                color="blue"
               />
 
               <SummaryCard
                 label="Appointment requests"
                 value={activeAppointmentRequests}
                 description="With a task to do or in progress"
-                color="purple"
               />
 
               <ActiveTaskCard
@@ -1034,31 +1061,30 @@ export default function DashboardPage() {
                 label="Total call minutes"
                 value={totalCallMinutes}
                 description="Combined duration in selected period"
-                color="amber"
               />
             </section>
 
             {/* Follow-up Tasks */}
-            <section className="mb-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-5 py-4">
+            <section className="mb-8 overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
+              <div className="border-b border-[#E6DFD3] px-5 py-4">
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
-                    <h2 className="font-semibold text-slate-900">
+                    <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
                       Follow-up Tasks
                     </h2>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[#56615F]">
                       Review, filter, and update tasks requiring attention.
                     </p>
                   </div>
 
-                  <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                  <span className="w-fit rounded-[4px] bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]">
                     {followUpRows.length} items
                   </span>
                 </div>
               </div>
               <div className="hidden w-full overflow-hidden xl:block">
-                  <table className="w-full table-fixed divide-y divide-slate-200">
+                  <table className="w-full table-fixed divide-y divide-[#E6DFD3]">
                     <colgroup>
                       <col style={{ width: "11%" }} />
                       <col style={{ width: "11%" }} />
@@ -1069,7 +1095,7 @@ export default function DashboardPage() {
                       <col style={{ width: "12%" }} />
                       <col style={{ width: "10%" }} />
                     </colgroup>
-              <thead className="bg-slate-50">
+              <thead className="bg-[#F3EEE6]">
                     <tr>
                       <FilterHeader
                         label="Caller name"
@@ -1127,13 +1153,13 @@ export default function DashboardPage() {
                         options={STATUS_FILTER_OPTIONS}
                       />
 
-                      <th className="px-4 py-3 text-left align-top text-xs font-semibold uppercase text-slate-500">
+                      <th className="px-4 py-3 text-left align-top text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Modified by
                       </th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E6DFD3]">
                     {paginatedFollowUpRows.map(({ task, call }) => {
                       const priority =
                         task?.priority ||
@@ -1152,11 +1178,11 @@ export default function DashboardPage() {
                               ? `task-${task.id}`
                               : `missing-${call?.id}`
                           }
-                          className="hover:bg-slate-50"
+                          className="hover:bg-[#FAF8F5]"
                         >
                           {/* Caller name */}
                           <td className="px-5 py-4">
-                            <p className="break-words text-sm font-medium text-slate-800">
+                            <p className="break-words text-sm font-medium text-[#1B2625]">
                               {call
                                 ? getCallDisplayName(call, task)
                                 : "Not provided"}
@@ -1164,34 +1190,34 @@ export default function DashboardPage() {
                           </td>
 
                           {/* Caller phone */}
-                          <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
+                          <td className="whitespace-nowrap px-5 py-4 text-sm text-[#1B2625]">
                             {call
                               ? getCallDisplayPhone(call, task)
                               : task?.caller_phone || "Not available"}
                           </td>
 
                           {/* Task type */}
-                          <td className="px-3 py-4 text-sm text-slate-700">
+                          <td className="px-3 py-4 text-sm text-[#1B2625]">
                             {getTaskType(call)}
                           </td>
 
                           {/* Summary */}
                           <td className="px-3 py-4">
-                          <p className="whitespace-normal break-words text-sm text-slate-700">
+                          <p className="whitespace-normal break-words text-sm text-[#1B2625]">
                               {getCallSummary(call, task)}
                           </p>
                         </td>
 
                           {/* Follow-up action */}
                           <td className="max-w-xs px-5 py-4">
-                          <p className="whitespace-normal break-words text-sm text-slate-700">
+                          <p className="whitespace-normal break-words text-sm text-[#1B2625]">
                               {action}
                             </p>
 
                             {call && (
                               <button
                                 onClick={() => setSelectedCall(call)}
-                                className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
+                                className="mt-2 text-xs font-semibold text-[#0B5F59] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
                               >
                                 View details
                               </button>
@@ -1225,7 +1251,7 @@ export default function DashboardPage() {
                       <tr>
                         <td
                           colSpan={8}
-                          className="px-5 py-10 text-center text-sm text-slate-500"
+                          className="px-5 py-10 text-center text-sm text-[#56615F]"
                         >
                           No follow-up items match your filters.
                         </td>
@@ -1237,7 +1263,7 @@ export default function DashboardPage() {
                         <tr>
                           <td
                             colSpan={8}
-                            className="px-5 py-10 text-center text-sm text-slate-500"
+                            className="px-5 py-10 text-center text-sm text-[#56615F]"
                           >
                             No items on this page.
                           </td>
@@ -1249,8 +1275,8 @@ export default function DashboardPage() {
 
               {/* Phones, tablets and small laptops: filters + one card per follow-up */}
               <div className="xl:hidden">
-                <details className="border-b border-slate-200 bg-slate-50 px-4 py-3">
-                  <summary className="cursor-pointer text-sm font-semibold text-slate-700">
+                <details className="border-b border-[#E6DFD3] bg-[#F3EEE6] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#1B2625] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]">
                     Filters
                   </summary>
 
@@ -1265,7 +1291,7 @@ export default function DashboardPage() {
                   </div>
                 </details>
 
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-[#E6DFD3]">
                   {paginatedFollowUpRows.map(({ task, call }) => (
                     <FollowUpCard
                       key={task ? `task-${task.id}` : `missing-${call?.id}`}
@@ -1279,7 +1305,7 @@ export default function DashboardPage() {
                 </ul>
 
                 {followUpRows.length === 0 && (
-                  <p className="px-5 py-10 text-center text-sm text-slate-500">
+                  <p className="px-5 py-10 text-center text-sm text-[#56615F]">
                     No follow-up items match your filters.
                   </p>
                 )}
@@ -1293,27 +1319,27 @@ export default function DashboardPage() {
             </section>
 
             {/* Consent declined / not granted */}
-            <section className="mb-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex flex-col justify-between gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center">
+            <section className="mb-8 overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
+              <div className="flex flex-col justify-between gap-2 border-b border-[#E6DFD3] px-5 py-4 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="font-semibold text-slate-900">
+                  <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
                     Consent Declined
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#56615F]">
                     Limited call records where AI consent was not granted.
                   </p>
                 </div>
 
-                <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span className="w-fit rounded-[4px] bg-[#EFEAE0] px-3 py-1 text-xs font-semibold text-[#1B2625]">
                   {limitedConsentCalls.length} calls
                 </span>
               </div>
 
-              <ul className="divide-y divide-slate-100 md:hidden">
+              <ul className="divide-y divide-[#E6DFD3] md:hidden">
                 {paginatedConsentCalls.map((call) => (
                   <li key={call.id} className="px-4 py-4">
-                    <p className="break-words text-sm font-semibold text-slate-900">
+                    <p className="break-words text-sm font-semibold text-[#1B2625]">
                       {getCallDisplayName(call)}
                     </p>
                     <PhoneText value={getCallDisplayPhone(call)} />
@@ -1321,37 +1347,37 @@ export default function DashboardPage() {
                 ))}
 
                 {limitedConsentCalls.length === 0 && (
-                  <li className="px-5 py-10 text-center text-sm text-slate-500">
+                  <li className="px-5 py-10 text-center text-sm text-[#56615F]">
                     No calls without granted consent in this period.
                   </li>
                 )}
               </ul>
 
               <div className="hidden overflow-x-auto md:block">
-                <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[#E6DFD3]">
+                  <thead className="bg-[#F3EEE6]">
                     <tr>
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-left text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Caller name
                       </th>
 
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-left text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Caller phone number
                       </th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E6DFD3]">
                     {paginatedConsentCalls.map((call) => (
                       <tr
                         key={call.id}
-                        className="hover:bg-slate-50"
+                        className="hover:bg-[#FAF8F5]"
                       >
-                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-slate-800">
+                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-[#1B2625]">
                           {getCallDisplayName(call)}
                         </td>
 
-                        <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
+                        <td className="whitespace-nowrap px-5 py-4 text-sm text-[#1B2625]">
                           {getCallDisplayPhone(call)}
                         </td>
                       </tr>
@@ -1361,7 +1387,7 @@ export default function DashboardPage() {
                       <tr>
                         <td
                           colSpan={2}
-                          className="px-5 py-10 text-center text-sm text-slate-500"
+                          className="px-5 py-10 text-center text-sm text-[#56615F]"
                         >
                           No calls without granted consent in this period.
                         </td>
@@ -1379,26 +1405,26 @@ export default function DashboardPage() {
             </section>
 
             {/* All Calls */}
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex flex-col justify-between gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center">
+            <section className="overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
+              <div className="flex flex-col justify-between gap-2 border-b border-[#E6DFD3] px-5 py-4 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="font-semibold text-slate-900">
+                  <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
                     All Calls
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#56615F]">
                     All calls where AI consent was granted.
                   </p>
                 </div>
 
-                <span className="w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                <span className="w-fit rounded-[4px] bg-[#DCEBE8] px-3 py-1 text-xs font-semibold text-[#0B5F59]">
                   {callSearch.trim() === ""
                     ? `${grantedCalls.length} calls`
                     : `${allCalls.length} of ${grantedCalls.length} calls`}
                 </span>
               </div>
 
-              <div className="border-b border-slate-200 px-5 py-3">
+              <div className="border-b border-[#E6DFD3] px-5 py-3">
                 <label className="block">
                   <span className="sr-only">Search all calls</span>
                   <input
@@ -1406,16 +1432,16 @@ export default function DashboardPage() {
                     value={callSearch}
                     onChange={(e) => setCallSearch(e.target.value)}
                     placeholder="Search by name, phone, summary, or reason…"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-[#367EE9] focus:ring-1 focus:ring-[#367EE9] sm:max-w-md"
+                    className="w-full rounded-none border-b-2 border-b-[#6B7471] bg-transparent px-0 py-2 text-base text-[#1B2625] outline-2 outline-transparent placeholder:text-[#5E6866] hover:border-b-[#4A5553] focus:border-b-[#0B5F59] focus:shadow-[0_2px_0_#0B5F59] sm:max-w-md sm:text-sm"
                   />
                 </label>
                 {callSearch.trim() !== "" && (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-[#56615F]">
                     {allCalls.length} of {grantedCalls.length} calls match.{" "}
                     <button
                       type="button"
                       onClick={() => setCallSearch("")}
-                      className="font-semibold text-blue-700 hover:underline"
+                      className="font-semibold text-[#0B5F59] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
                     >
                       Clear search
                     </button>
@@ -1423,21 +1449,21 @@ export default function DashboardPage() {
                 )}
               </div>
 
-              <ul className="divide-y divide-slate-100 md:hidden">
+              <ul className="divide-y divide-[#E6DFD3] md:hidden">
                 {paginatedAllCalls.map((call) => (
                   <li key={call.id} className="px-4 py-4">
-                    <p className="break-words text-sm font-semibold text-slate-900">
+                    <p className="break-words text-sm font-semibold text-[#1B2625]">
                       {getCallDisplayName(call)}
                     </p>
                     <PhoneText value={getCallDisplayPhone(call)} />
 
-                    <p className="mt-2 line-clamp-3 break-words text-sm text-slate-700">
+                    <p className="mt-2 line-clamp-3 break-words text-sm text-[#1B2625]">
                       {call.summary || "No summary available"}
                     </p>
 
                     <button
                       onClick={() => setSelectedCall(call)}
-                      className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
+                      className="mt-2 text-xs font-semibold text-[#0B5F59] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
                     >
                       View details
                     </button>
@@ -1445,7 +1471,7 @@ export default function DashboardPage() {
                 ))}
 
                 {allCalls.length === 0 && (
-                  <li className="px-5 py-10 text-center text-sm text-slate-500">
+                  <li className="px-5 py-10 text-center text-sm text-[#56615F]">
                     {callSearch.trim() === ""
                       ? "No calls with granted consent in this period."
                       : "No calls match your search."}
@@ -1454,45 +1480,45 @@ export default function DashboardPage() {
               </ul>
 
               <div className="hidden overflow-x-auto md:block">
-                <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[#E6DFD3]">
+                  <thead className="bg-[#F3EEE6]">
                     <tr>
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-left text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Caller name
                       </th>
 
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-left text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Caller phone number
                       </th>
 
-                      <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-3 text-left text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
                         Call summary
                       </th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E6DFD3]">
                     {paginatedAllCalls.map((call) => (
                       <tr
                         key={call.id}
-                        className="hover:bg-slate-50"
+                        className="hover:bg-[#FAF8F5]"
                       >
-                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-slate-800">
+                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-[#1B2625]">
                           {getCallDisplayName(call)}
                         </td>
 
-                        <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
+                        <td className="whitespace-nowrap px-5 py-4 text-sm text-[#1B2625]">
                           {getCallDisplayPhone(call)}
                         </td>
 
                         <td className="max-w-xl px-5 py-4">
-                          <p className="line-clamp-3 text-sm text-slate-700">
+                          <p className="line-clamp-3 text-sm text-[#1B2625]">
                             {call.summary || "No summary available"}
                           </p>
 
                           <button
                             onClick={() => setSelectedCall(call)}
-                            className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
+                            className="mt-2 text-xs font-semibold text-[#0B5F59] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
                           >
                             View details
                           </button>
@@ -1504,7 +1530,7 @@ export default function DashboardPage() {
                       <tr>
                         <td
                           colSpan={3}
-                          className="px-5 py-10 text-center text-sm text-slate-500"
+                          className="px-5 py-10 text-center text-sm text-[#56615F]"
                         >
                           {callSearch.trim() === ""
                             ? "No calls with granted consent in this period."
@@ -1529,27 +1555,27 @@ export default function DashboardPage() {
       {/* Call details popup */}
       {selectedCall && isConsentGranted(selectedCall) && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B2625]/50 sm:items-center sm:p-4"
           onClick={() => setSelectedCall(null)}
         >
           <div
-            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl"
+            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-lg bg-white shadow-[0_24px_64px_-16px_rgba(27,38,37,0.4)] sm:max-h-[90vh] sm:rounded-[4px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+            <div className="sticky top-0 flex items-center justify-between border-b border-[#E6DFD3] bg-white px-4 py-4 sm:px-6">
               <div>
-                <h2 className="text-lg font-bold">
+                <h2 className={`text-2xl text-[#1B2625] ${SERIF_CLASS}`}>
                   Call details
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#56615F]">
                   {formatDateTime(selectedCall.created_at)}
                 </p>
               </div>
 
               <button
                 onClick={() => setSelectedCall(null)}
-                className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
+                className="rounded-[4px] px-3 py-2 text-sm text-[#56615F] hover:bg-[#F3EEE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
               >
                 Close
               </button>
@@ -1683,7 +1709,7 @@ export default function DashboardPage() {
                     Call summary
                   </h3>
 
-                  <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                  <p className="whitespace-pre-wrap rounded-md bg-[#F3EEE6] p-4 text-sm leading-6 text-[#1B2625]">
                     {selectedCall.summary}
                   </p>
                 </div>
@@ -1695,7 +1721,7 @@ export default function DashboardPage() {
                     Transcript
                   </h3>
 
-                  <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-xs leading-5 text-slate-700">
+                  <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap rounded-md bg-[#F3EEE6] p-4 text-xs leading-5 text-[#1B2625]">
                     {selectedCall.transcript}
                   </pre>
                 </div>
@@ -1716,40 +1742,24 @@ function SummaryCard({
   label,
   value,
   description,
-  color,
 }: {
   label: string;
   value: string | number;
   description: string;
-  color: "blue" | "purple" | "amber";
 }) {
-  const colorStyles = {
-    blue: "border-blue-200 bg-blue-50 text-blue-900",
-    purple: "border-purple-200 bg-purple-50 text-purple-900",
-    amber: "border-amber-200 bg-amber-50 text-amber-900",
-  };
-
-  const valueStyles = {
-    blue: "text-blue-950",
-    purple: "text-purple-950",
-    amber: "text-amber-950",
-  };
-
   return (
-    <div
-      className={`rounded-xl border p-5 shadow-sm ${colorStyles[color]}`}
-    >
-      <p className="text-sm font-semibold opacity-75">
+    <div className="rounded-md border border-[#E6DFD3] bg-white p-5">
+      <p className="text-sm font-semibold text-[#56615F]">
         {label}
       </p>
 
       <p
-        className={`mt-2 text-3xl font-bold tracking-tight ${valueStyles[color]}`}
+        className={`mt-2 text-4xl leading-none text-[#1B2625] ${SERIF_CLASS}`}
       >
         {value}
       </p>
 
-      <p className="mt-2 text-xs opacity-75">
+      <p className="mt-3 text-xs text-[#56615F]">
         {description}
       </p>
     </div>
@@ -1766,36 +1776,38 @@ function ActiveTaskCard({
   inProgress: number;
 }) {
   return (
-    <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 shadow-sm">
-      <p className="text-sm font-semibold text-blue-900">
+    <div className="rounded-md border border-[#E6DFD3] bg-white p-5">
+      <p className="text-sm font-semibold text-[#56615F]">
         Active follow-up tasks
       </p>
 
-      <p className="mt-2 text-3xl font-bold tracking-tight text-blue-950">
+      <p
+        className={`mt-2 text-4xl leading-none text-[#1B2625] ${SERIF_CLASS}`}
+      >
         {total}
       </p>
 
-      <p className="mt-1 text-xs text-blue-800">
+      <p className="mt-3 text-xs text-[#56615F]">
         Tasks currently requiring attention
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <div className="rounded-lg border border-blue-200 bg-white p-3">
-          <p className="text-xs font-medium text-blue-700">
+        <div className="rounded-[4px] bg-[#F3EEE6] p-3">
+          <p className="text-xs font-semibold text-[#0B5F59]">
             To-Do
           </p>
 
-          <p className="mt-1 text-xl font-bold text-blue-900">
+          <p className={`mt-1 text-2xl text-[#1B2625] ${SERIF_CLASS}`}>
             {toDo}
           </p>
         </div>
 
-        <div className="rounded-lg border border-orange-200 bg-white p-3">
-          <p className="text-xs font-medium text-orange-700">
+        <div className="rounded-[4px] bg-[#F3EEE6] p-3">
+          <p className="text-xs font-semibold text-[#92400E]">
             In Progress
           </p>
 
-          <p className="mt-1 text-xl font-bold text-orange-900">
+          <p className={`mt-1 text-2xl text-[#1B2625] ${SERIF_CLASS}`}>
             {inProgress}
           </p>
         </div>
@@ -1815,7 +1827,7 @@ type FilterFieldProps = {
 
 // 16px text on phones stops iOS from zooming the page when a field is focused.
 const FILTER_INPUT_CLASS =
-  "mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-base font-normal normal-case text-slate-700 outline-none focus:border-[#367EE9] focus:ring-1 focus:ring-[#367EE9] sm:text-xs";
+  "mt-1 block w-full rounded-none border-b-2 border-b-[#6B7471] bg-transparent px-0 py-2 text-base font-normal normal-case text-[#1B2625] outline-2 outline-transparent placeholder:text-[#5E6866] hover:border-b-[#4A5553] focus:border-b-[#0B5F59] focus:shadow-[0_2px_0_#0B5F59] sm:text-xs";
 
 function FilterField({
   label,
@@ -1826,7 +1838,7 @@ function FilterField({
   options,
 }: FilterFieldProps) {
   return (
-    <label className="block text-xs font-semibold uppercase text-slate-500">
+    <label className="block text-[0.8125rem] font-semibold tracking-[0.01em] text-[#56615F]">
       <span>{label}</span>
 
       {type === "text" ? (
@@ -1875,7 +1887,7 @@ function TaskStatusControl({
 }) {
   if (!task) {
     return (
-      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+      <span className="rounded-[4px] bg-[#FEF3C7] px-2.5 py-1 text-xs font-semibold text-[#92400E]">
         {status}
       </span>
     );
@@ -1886,7 +1898,7 @@ function TaskStatusControl({
       value={task.status}
       disabled={updating}
       onChange={(e) => onChange(task, e.target.value)}
-      className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-base font-medium text-slate-700 disabled:opacity-50 sm:text-xs"
+      className="rounded-[4px] border border-[#6B7471] bg-white px-2 py-2 text-base font-medium text-[#1B2625] disabled:opacity-50 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
     >
       {TASK_STATUS_CHOICES.map((choice) => (
         <option key={choice} value={choice}>
@@ -1905,12 +1917,12 @@ function PhoneText({ value }: { value: string }) {
   return isNumber ? (
     <a
       href={`tel:${dialable}`}
-      className="mt-1 block text-sm font-medium text-blue-700 underline-offset-2 hover:underline"
+      className="mt-1 block text-sm font-medium text-[#0B5F59] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
     >
       {value}
     </a>
   ) : (
-    <p className="mt-1 text-sm text-slate-600">{value}</p>
+    <p className="mt-1 text-sm text-[#56615F]">{value}</p>
   );
 }
 
@@ -1934,11 +1946,11 @@ function FollowUpCard({
     <li className="space-y-3 px-4 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-sm font-semibold text-slate-900">
+          <p className="break-words text-sm font-semibold text-[#1B2625]">
             {call ? getCallDisplayName(call, task) : "Not provided"}
           </p>
 
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-[#56615F]">
             {getTaskType(call)}
           </p>
         </div>
@@ -1955,23 +1967,23 @@ function FollowUpCard({
       />
 
       <div>
-        <p className="text-xs font-medium text-slate-500">Summary</p>
-        <p className="mt-0.5 break-words text-sm text-slate-700">
+        <p className="text-xs font-medium text-[#56615F]">Summary</p>
+        <p className="mt-0.5 break-words text-sm text-[#1B2625]">
           {getCallSummary(call, task)}
         </p>
       </div>
 
       <div>
-        <p className="text-xs font-medium text-slate-500">
+        <p className="text-xs font-medium text-[#56615F]">
           Follow-up action
         </p>
-        <p className="mt-0.5 break-words text-sm text-slate-700">
+        <p className="mt-0.5 break-words text-sm text-[#1B2625]">
           {getFollowUpAction(call, task)}
         </p>
       </div>
 
       <div>
-        <p className="text-xs font-medium text-slate-500">Modified by</p>
+        <p className="text-xs font-medium text-[#56615F]">Modified by</p>
         <div className="mt-0.5">
           <ModifiedBy task={task} />
         </div>
@@ -1981,7 +1993,7 @@ function FollowUpCard({
         {call ? (
           <button
             onClick={() => onView(call)}
-            className="text-sm font-semibold text-blue-700 hover:underline"
+            className="text-sm font-semibold text-[#0B5F59] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5F59]"
           >
             View details
           </button>
@@ -2010,11 +2022,11 @@ function ModifiedBy({ task }: { task: FollowUpTask | null }) {
 
   return (
     <>
-      <p className="break-words text-sm font-medium text-slate-800">
+      <p className="break-words text-sm font-medium text-[#1B2625]">
         {name}
       </p>
 
-      <p className="mt-0.5 text-xs text-slate-500">
+      <p className="mt-0.5 text-xs text-[#56615F]">
         {formatDateTime(task.updated_at)}
       </p>
     </>
@@ -2057,27 +2069,27 @@ function TaskHistorySection({ taskId }: { taskId: number }) {
 
   return (
     <section>
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+      <h3 className="mb-3 text-sm font-semibold text-[#1B2625]">
         Status history
       </h3>
 
       {failed && (
-        <p className="text-sm text-red-700">
+        <p className="text-sm text-[#991B1B]">
           Could not load the status history.
         </p>
       )}
 
       {entries.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+        <ul className="divide-y divide-[#E6DFD3] rounded-md border border-[#E6DFD3]">
           {entries.map((entry) => (
             <li key={entry.id} className="px-4 py-3">
-              <p className="text-sm font-medium text-slate-800">
+              <p className="text-sm font-medium text-[#1B2625]">
                 {entry.from_status
                   ? `${entry.from_status} → ${entry.to_status}`
                   : entry.to_status}
               </p>
 
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-[#56615F]">
                 {[
                   getModifierName(
                     entry.changed_by,
@@ -2100,15 +2112,17 @@ function PriorityBadge({ priority }: { priority: string }) {
   const normalized = normalize(priority);
 
   const styles =
-    normalized === "urgent" || normalized === "high"
-      ? "bg-red-50 text-red-700"
-      : normalized === "low"
-        ? "bg-slate-100 text-slate-600"
-        : "bg-blue-50 text-blue-700";
+    normalized === "urgent"
+      ? "bg-[#991B1B] text-white"
+      : normalized === "high"
+        ? "bg-[#FCE8E8] text-[#991B1B]"
+        : normalized === "low"
+          ? "bg-[#EFEAE0] text-[#56615F]"
+          : "bg-[#FEF3C7] text-[#92400E]";
 
   return (
     <span
-      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${styles}`}
+      className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${styles}`}
     >
       {priority || "Low"}
     </span>
@@ -2124,11 +2138,11 @@ function DetailSection({
 }) {
   return (
     <section>
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">
+      <h3 className="mb-3 text-sm font-semibold text-[#1B2625]">
         {title}
       </h3>
 
-      <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 p-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 rounded-md border border-[#E6DFD3] p-4 sm:grid-cols-2">
         {children}
       </div>
     </section>
@@ -2144,11 +2158,11 @@ function Detail({
 }) {
   return (
     <div>
-      <p className="text-xs font-medium text-slate-500">
+      <p className="text-xs font-medium text-[#56615F]">
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm text-slate-800">
+      <p className="mt-1 break-words text-sm text-[#1B2625]">
         {children}
       </p>
     </div>
