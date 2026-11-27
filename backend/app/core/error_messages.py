@@ -30,3 +30,4 @@ class ErrorMessage(StrEnum):
     TASKS_QUERY_FAILED = "Could not load follow-up tasks"
     TASK_STATUS_UPDATE_FAILED = "Unable to update task"
     TASK_HISTORY_QUERY_FAILED = "Could not load the task history"
+    OVERDUE_TASKS_QUERY_FAILED = "Could not load overdue follow-up tasks"

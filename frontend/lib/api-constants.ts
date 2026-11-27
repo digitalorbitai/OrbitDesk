@@ -20,6 +20,7 @@ export const API_PATHS = {
 export const APP_ROUTES = {
   login: "/login",
   dashboard: "/dashboard",
+  admin: "/admin",
 } as const;
 
 // Query string used to tell the sign-in page why the user was sent back.

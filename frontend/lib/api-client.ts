@@ -190,5 +190,13 @@ export const updateFollowUpTaskStatus = (taskId: number, status: string) =>
 export const getTaskHistory = (taskId: number) =>
   request<TaskStatusHistoryEntry[]>(`${API_PATHS.followUpTasks}/${taskId}/history`);
 
+/** Status changes in the reporting period, newest first, across all tasks. */
+export const getTaskHistoryInPeriod = (query: PeriodQuery) =>
+  request<TaskStatusHistoryEntry[]>(`${API_PATHS.followUpTasks}/history`, { query });
+
+/** Open follow-up tasks whose due date has passed, as of right now. */
+export const getOverdueTasks = () =>
+  request<FollowUpTask[]>(`${API_PATHS.followUpTasks}/overdue`);
+
 export const checkApiHealth = () =>
   request<{ status: string }>(API_PATHS.health, { authenticated: false });

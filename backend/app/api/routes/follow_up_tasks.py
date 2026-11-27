@@ -48,6 +48,55 @@ def list_follow_up_tasks(
 
 
 @router.get(
+    "/history",
+    response_model=list[TaskStatusHistoryResponse],
+    summary="List status changes in a reporting period",
+    description=(
+        "Returns every follow-up task status change in the period, newest first, "
+        "across all tasks, with who made it and when. The admin view aggregates "
+        "these by staff member. Entries are recorded by the database and cannot "
+        "be edited or deleted through the API."
+    ),
+    responses=error_responses(
+        HTTPStatus.BAD_REQUEST,
+        HTTPStatus.UNAUTHORIZED,
+        HTTPStatus.FORBIDDEN,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+    ),
+)
+def list_follow_up_task_history(
+    repository: Annotated[DashboardRepository, Depends(get_dashboard_repository)],
+    period: PeriodQuery = DashboardPeriod.LAST_24_HOURS,
+    start_date: StartDateQuery = None,
+    end_date: EndDateQuery = None,
+) -> list[dict]:
+    return dashboard_service.list_task_history_in_period(
+        repository, period, start_date, end_date
+    )
+
+
+@router.get(
+    "/overdue",
+    response_model=list[FollowUpTaskResponse],
+    summary="List overdue follow-up tasks as of now",
+    description=(
+        "Returns the open follow-up tasks whose due date has passed, oldest due "
+        "first. This is always as of right now and is never scoped to a reporting "
+        "period, so switching periods cannot hide an overdue task."
+    ),
+    responses=error_responses(
+        HTTPStatus.UNAUTHORIZED,
+        HTTPStatus.FORBIDDEN,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+    ),
+)
+def list_overdue_follow_up_tasks(
+    repository: Annotated[DashboardRepository, Depends(get_dashboard_repository)],
+) -> list[dict]:
+    return dashboard_service.list_overdue_tasks(repository)
+
+
+@router.get(
     "/{task_id}/history",
     response_model=list[TaskStatusHistoryResponse],
     summary="List a task's status history",

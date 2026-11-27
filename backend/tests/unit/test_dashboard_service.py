@@ -7,15 +7,23 @@ from app.services import dashboard_service
 
 
 class FakeRepo:
-    def __init__(self, calls, tasks):
+    def __init__(self, calls, tasks, history=None, overdue=None):
         self.calls = calls
         self.tasks = tasks
+        self.history = history if history is not None else []
+        self.overdue = overdue if overdue is not None else []
 
     def list_calls(self, start, end):
         return self.calls
 
     def list_tasks_for_calls(self, call_ids):
         return [t for t in self.tasks if t.get("call_id") in call_ids]
+
+    def list_task_history_in_range(self, start, end):
+        return self.history
+
+    def list_overdue_tasks(self, now):
+        return self.overdue
 
 
 NOW = datetime.now(timezone.utc)
@@ -96,3 +104,24 @@ def test_urgent_procedure_call_is_urgent_whatever_the_due_date():
         FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
     )
     assert {t["id"]: t["priority"] for t in out} == {10: "Urgent", 11: "Low"}
+
+
+def test_history_in_period_returns_rows_for_the_admin_staff_panel():
+    history = [
+        {"id": 2, "task_id": 12, "changed_by": "u1", "changed_by_name": "Rakesh Sharma",
+         "to_status": "Complete", "changed_at": (NOW - timedelta(hours=5)).isoformat()},
+        {"id": 1, "task_id": 12, "changed_by": "u1", "changed_by_name": "Mr. Rakesh Sharma",
+         "to_status": "In Progress", "changed_at": (NOW - timedelta(hours=6)).isoformat()},
+    ]
+    out = dashboard_service.list_task_history_in_period(
+        FakeRepo([], [], history=history), DashboardPeriod.LAST_24_HOURS, None, None
+    )
+    # The service passes the rows through untouched: grouping by staff id
+    # (not name) is the frontend's job, so both names for one id survive.
+    assert out == history
+
+
+def test_overdue_list_is_returned_as_of_now():
+    overdue = [_task(10, 1, due_hours=-5)]
+    out = dashboard_service.list_overdue_tasks(FakeRepo([], [], overdue=overdue))
+    assert out == overdue

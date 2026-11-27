@@ -56,6 +56,14 @@ class FakeQuery:
         self.ranges.append((col, "lte", val))
         return self
 
+    def lt(self, col, val):
+        self.ranges.append((col, "lt", val))
+        return self
+
+    def gt(self, col, val):
+        self.ranges.append((col, "gt", val))
+        return self
+
     def in_(self, col, values):
         self.members.append((col, list(values)))
         return self
@@ -76,9 +84,15 @@ class FakeQuery:
                 return False
         for col, op, value in self.ranges:
             current, bound = _as_time(row.get(col)), _as_time(value)
+            if current is None:
+                return False
             if op == "gte" and not current >= bound:
                 return False
             if op == "lte" and not current <= bound:
+                return False
+            if op == "gt" and not current > bound:
+                return False
+            if op == "lt" and not current < bound:
                 return False
         return True
 

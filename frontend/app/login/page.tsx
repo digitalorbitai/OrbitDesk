@@ -2,12 +2,14 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { hasStoredSession, login } from "@/lib/api-client";
+import { getMe, hasStoredSession, login } from "@/lib/api-client";
 import {
   APP_ROUTES,
   ERROR_MESSAGES,
   LOGIN_REDIRECT,
 } from "@/lib/api-constants";
+import { isOfficeAdmin } from "@/lib/role-label";
+import type { SessionResponse } from "@/lib/api-types";
 
 // useSearchParams needs a Suspense boundary during static rendering.
 export default function LoginPage() {
@@ -69,9 +71,24 @@ function LoginForm() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Already signed in: go straight to the dashboard.
+  // Already signed in: go straight to the landing page for this role.
   useEffect(() => {
-    if (hasStoredSession()) router.replace(APP_ROUTES.dashboard);
+    if (!hasStoredSession()) return;
+    let cancelled = false;
+    getMe()
+      .then((me) => {
+        if (!cancelled) {
+          router.replace(
+            isOfficeAdmin(me.role) ? APP_ROUTES.admin : APP_ROUTES.dashboard
+          );
+        }
+      })
+      .catch(() => {
+        // Stale session: stay on the sign-in page; the user can sign in again.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
@@ -79,8 +96,9 @@ function LoginForm() {
     setLoading(true);
     setMessage("");
 
+    let session: SessionResponse;
     try {
-      await login(email, password);
+      session = await login(email, password);
     } catch (err: unknown) {
       setMessage(
         err instanceof Error ? err.message : ERROR_MESSAGES.requestFailed
@@ -89,7 +107,13 @@ function LoginForm() {
       return;
     }
 
-    router.push(APP_ROUTES.dashboard);
+    // Office_Admin lands on the admin overview; everyone else on the
+    // front-desk dashboard.
+    router.push(
+      isOfficeAdmin(session.profile.role)
+        ? APP_ROUTES.admin
+        : APP_ROUTES.dashboard
+    );
   }
 
   return (

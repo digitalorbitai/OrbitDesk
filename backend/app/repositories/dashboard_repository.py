@@ -98,6 +98,40 @@ class DashboardRepository:
         except Exception as exc:  # noqa: BLE001
             raise PersistenceError(PersistenceOperation.TASK_HISTORY_QUERY) from exc
 
+    def list_task_history_in_range(self, start: datetime, end: datetime) -> list[dict]:
+        """Status changes in a time range, newest first, across all tasks."""
+        try:
+            return all_rows(
+                self._client.table(Table.TASK_STATUS_HISTORY)
+                .select(SELECT_ALL_COLUMNS)
+                .gte(Column.CHANGED_AT, start.isoformat())
+                .lte(Column.CHANGED_AT, end.isoformat())
+                .order(Column.CHANGED_AT, desc=True)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.TASK_HISTORY_QUERY) from exc
+
+    def list_overdue_tasks(self, now: datetime) -> list[dict]:
+        """Open tasks whose due date has passed, as of `now`.
+
+        Never scoped to a reporting period: the admin view shows these
+        whatever period is selected, so switching periods cannot hide them.
+        Stored priorities are returned as-is; the admin view shows counts
+        only, and live priority derivation lives in the period task list.
+        """
+        try:
+            return all_rows(
+                self._client.table(Table.FOLLOW_UP_TASKS)
+                .select(SELECT_ALL_COLUMNS)
+                .lt(Column.DUE_AT, now.isoformat())
+                .in_(Column.STATUS, ["To-Do", "In Progress"])
+                .order(Column.DUE_AT)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.OVERDUE_TASKS_QUERY) from exc
+
     def update_task_status(self, task_id: int, update: TaskStatusUpdate) -> dict | None:
         try:
             return first_row(

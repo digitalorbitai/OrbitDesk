@@ -115,6 +115,32 @@ def get_task_history(repository: DashboardRepository, task_id: int) -> list[dict
     return repository.list_task_history(task_id)
 
 
+def list_task_history_in_period(
+    repository: DashboardRepository,
+    period: DashboardPeriod,
+    start_date: date | None,
+    end_date: date | None,
+) -> list[dict]:
+    """Status changes in the reporting period, newest first, across all tasks.
+
+    The admin view aggregates these by staff member; the rows carry the
+    actor id and the name as it was when the change was made, so grouping
+    by id (not by the name string) stays correct when one person appears
+    under two names.
+    """
+    start, end = _range(period, start_date, end_date)
+    return repository.list_task_history_in_range(start, end)
+
+
+def list_overdue_tasks(repository: DashboardRepository) -> list[dict]:
+    """Open follow-up tasks past their due time, as of right now.
+
+    Never scoped to a reporting period: the admin view shows the same
+    overdue count whatever period is selected.
+    """
+    return repository.list_overdue_tasks(datetime.now(timezone.utc))
+
+
 def update_task_status(
     repository: DashboardRepository, task_id: int, new_status: TaskStatus, now: datetime | None = None
 ) -> dict:

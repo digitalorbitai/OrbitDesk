@@ -36,9 +36,9 @@ def db():
     ]
     task = {"priority": "Normal", "status": "To-Do", "created_at": iso(1), "updated_at": iso(1), "title": "t"}
     fake.tables[Table.FOLLOW_UP_TASKS] = [
-        {"id": 10, "call_id": 1, **task, "caller_name": "Rahul Sharma", "original_name": "राहुल शर्मा"},
-        {"id": 11, "call_id": 2, **task},  # declined call: must never be listed
-        {"id": 12, "call_id": 3, **task, "status": "In Progress", "updated_by": "user_001", "updated_by_name": "Staff One"},
+        {"id": 10, "call_id": 1, **task, "due_at": iso(5), "caller_name": "Rahul Sharma", "original_name": "राहुल शर्मा"},
+        {"id": 11, "call_id": 2, **task, "due_at": iso(-5)},  # declined call: must never be listed
+        {"id": 12, "call_id": 3, **task, "due_at": iso(-5), "status": "In Progress", "updated_by": "user_001", "updated_by_name": "Staff One"},
     ]
     fake.tables[Table.TASK_STATUS_HISTORY] = [
         {"id": 1, "task_id": 12, "from_status": "To-Do", "to_status": "In Progress",
@@ -97,6 +97,8 @@ def test_me_and_logout(client, db):
         "/api/v1/auth/me",
         "/api/v1/calls",
         "/api/v1/follow-up-tasks",
+        "/api/v1/follow-up-tasks/history",
+        "/api/v1/follow-up-tasks/overdue",
         "/api/v1/follow-up-tasks/10/history",
         "/api/v1/office-settings",
     ],
@@ -188,6 +190,25 @@ def test_task_history_lists_changes_newest_first_with_actor(client):
 def test_task_history_is_empty_when_status_never_changed(client):
     r = client.get("/api/v1/follow-up-tasks/10/history", headers=HEADERS)
     assert r.status_code == 200 and r.json() == []
+
+
+def test_history_in_period_covers_all_tasks_newest_first(client):
+    r = client.get("/api/v1/follow-up-tasks/history", headers=HEADERS)
+    assert r.status_code == 200
+    assert [e["id"] for e in r.json()] == [3, 2, 1]
+    start = (NOW - timedelta(days=10)).date().isoformat()
+    end = (NOW - timedelta(days=9)).date().isoformat()
+    r = client.get(
+        f"/api/v1/follow-up-tasks/history?period=custom&start_date={start}&end_date={end}",
+        headers=HEADERS,
+    )
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_overdue_tasks_are_open_and_past_due_as_of_now(client):
+    tasks = client.get("/api/v1/follow-up-tasks/overdue", headers=HEADERS).json()
+    # 10 is due 5 hours ago and open; 12 is due in the future; 11 is not due yet.
+    assert [t["id"] for t in tasks] == [10]
 
 
 def test_task_history_unknown_task_is_404(client):
