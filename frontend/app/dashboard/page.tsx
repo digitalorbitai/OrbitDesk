@@ -18,14 +18,20 @@ import {
   getTaskHistory,
   hasStoredSession,
   logout,
+  takeLoginNotice,
   updateFollowUpTaskStatus,
 } from "@/lib/api-client";
+import type { LoginNotice } from "@/lib/api-client";
 import {
   APP_ROUTES,
   HTTP_STATUS,
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
 import { formatRoleLabel } from "@/lib/role-label";
+import {
+  LoginNoticePopup,
+  loginNoticeBreakdown,
+} from "@/lib/login-notice-popup";
 import { IdleLogoutWarning, useIdleLogout } from "@/lib/use-idle-logout";
 import type {
   Call,
@@ -359,6 +365,14 @@ function Pagination({
 export default function DashboardPage() {
   const router = useRouter();
   const idleLogout = useIdleLogout();
+  const [loginNotice, setLoginNotice] = useState<LoginNotice | null>(null);
+
+  // Take the one-shot "calls since your last login" notice from the sign-in.
+  // It is consumed once here; period changes and data refreshes do not
+  // bring it back.
+  useEffect(() => {
+    setLoginNotice(takeLoginNotice());
+  }, []);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -472,6 +486,14 @@ export default function DashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  // Landing on #all-calls (from the login popup on /admin) scrolls to the
+  // table once it is rendered.
+  useEffect(() => {
+    if (!loading && window.location.hash === "#all-calls") {
+      document.getElementById("all-calls")?.scrollIntoView();
+    }
+  }, [loading]);
 
   // Reset pagination when the reporting period changes.
   useEffect(() => {
@@ -849,6 +871,27 @@ export default function DashboardPage() {
     router.replace(APP_ROUTES.login);
   }
 
+  // Breakdown for the login popup, from the calls already loaded for the
+  // period — null when the period does not cover the window since the
+  // previous login, in which case the popup shows only the total.
+  const loginNoticeBreakdownValue = useMemo(() => {
+    if (!loginNotice || !loginNotice.previousLastLoginAt) return null;
+    return loginNoticeBreakdown(
+      calls,
+      loginNotice.previousLastLoginAt,
+      period,
+      customStart
+    );
+  }, [loginNotice, calls, period, customStart]);
+
+  function handleViewLoginNoticeCalls() {
+    setLoginNotice(null);
+    window.location.hash = "all-calls";
+    document
+      .getElementById("all-calls")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   // --------------------------------------------------
   // Update task status
   // --------------------------------------------------
@@ -892,6 +935,19 @@ export default function DashboardPage() {
       {idleLogout.showWarning && (
         <IdleLogoutWarning onStaySignedIn={idleLogout.staySignedIn} />
       )}
+
+      {!loading &&
+        loginNotice &&
+        loginNotice.callsSinceLastLogin > 0 &&
+        loginNotice.previousLastLoginAt && (
+          <LoginNoticePopup
+            callsSinceLastLogin={loginNotice.callsSinceLastLogin}
+            followUpCount={loginNoticeBreakdownValue?.followUp ?? null}
+            emergencyCount={loginNoticeBreakdownValue?.emergency ?? null}
+            onViewCalls={handleViewLoginNoticeCalls}
+            onDismiss={() => setLoginNotice(null)}
+          />
+        )}
 
       {/* Header: a full-width band; its content lines up with the page below */}
       <header className="bg-[#080F20] pt-6 pb-6 text-white">
@@ -1392,7 +1448,10 @@ export default function DashboardPage() {
             </section>
 
             {/* All Calls */}
-            <section className="overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
+            <section
+              id="all-calls"
+              className="overflow-hidden rounded-md border border-[#E6DFD3] bg-white"
+            >
               <div className="flex flex-col justify-between gap-2 border-b border-[#E6DFD3] px-5 py-4 sm:flex-row sm:items-center">
                 <div>
                   <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>

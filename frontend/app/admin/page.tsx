@@ -12,13 +12,19 @@ import {
   getTaskHistoryInPeriod,
   hasStoredSession,
   logout,
+  takeLoginNotice,
 } from "@/lib/api-client";
+import type { LoginNotice } from "@/lib/api-client";
 import {
   APP_ROUTES,
   HTTP_STATUS,
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
 import { formatRoleLabel, isOfficeAdmin } from "@/lib/role-label";
+import {
+  LoginNoticePopup,
+  loginNoticeBreakdown,
+} from "@/lib/login-notice-popup";
 import { IdleLogoutWarning, useIdleLogout } from "@/lib/use-idle-logout";
 import type {
   Call,
@@ -401,6 +407,15 @@ function DonutChart({
 export default function AdminPage() {
   const router = useRouter();
   const idleLogout = useIdleLogout();
+  const [loginNotice, setLoginNotice] = useState<LoginNotice | null>(null);
+
+  // Take the one-shot "calls since your last login" notice from the sign-in.
+  // It is consumed once here; period changes and data refreshes do not
+  // bring it back.
+  useEffect(() => {
+    setLoginNotice(takeLoginNotice());
+  }, []);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [calls, setCalls] = useState<Call[]>([]);
@@ -500,6 +515,26 @@ export default function AdminPage() {
   async function handleSignOut() {
     await logout();
     router.replace(APP_ROUTES.login);
+  }
+
+  // Breakdown for the login popup, from the calls already loaded for the
+  // period — null when the period does not cover the window since the
+  // previous login, in which case the popup shows only the total.
+  const loginNoticeBreakdownValue = useMemo(() => {
+    if (!loginNotice || !loginNotice.previousLastLoginAt) return null;
+    return loginNoticeBreakdown(
+      calls,
+      loginNotice.previousLastLoginAt,
+      period,
+      customStart
+    );
+  }, [loginNotice, calls, period, customStart]);
+
+  function handleViewLoginNoticeCalls() {
+    // The admin page has no All Calls table: go to the front-desk view,
+    // which scrolls to it on landing.
+    setLoginNotice(null);
+    router.push(`${APP_ROUTES.dashboard}#all-calls`);
   }
 
   // ---- Derived figures (all computed live from the loaded data) ----
@@ -642,6 +677,19 @@ export default function AdminPage() {
       {idleLogout.showWarning && (
         <IdleLogoutWarning onStaySignedIn={idleLogout.staySignedIn} />
       )}
+
+      {!loading &&
+        loginNotice &&
+        loginNotice.callsSinceLastLogin > 0 &&
+        loginNotice.previousLastLoginAt && (
+          <LoginNoticePopup
+            callsSinceLastLogin={loginNotice.callsSinceLastLogin}
+            followUpCount={loginNoticeBreakdownValue?.followUp ?? null}
+            emergencyCount={loginNoticeBreakdownValue?.emergency ?? null}
+            onViewCalls={handleViewLoginNoticeCalls}
+            onDismiss={() => setLoginNotice(null)}
+          />
+        )}
 
       <header className="bg-[#080F20]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-6 pb-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">

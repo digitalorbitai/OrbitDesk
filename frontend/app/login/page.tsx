@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getMe, hasStoredSession, login } from "@/lib/api-client";
+import { getMe, hasStoredSession, login, setLoginNotice } from "@/lib/api-client";
 import {
   APP_ROUTES,
   ERROR_MESSAGES,
@@ -110,6 +110,13 @@ function LoginForm() {
       setLoading(false);
       return;
     }
+
+    // One-shot notice for the landing page ("calls since your last login").
+    // Kept in memory only — never localStorage — and consumed once there.
+    setLoginNotice({
+      previousLastLoginAt: session.previous_last_login_at ?? null,
+      callsSinceLastLogin: session.calls_since_last_login ?? 0,
+    });
 
     // Office_Admin lands on the admin overview; everyone else on the
     // front-desk dashboard.

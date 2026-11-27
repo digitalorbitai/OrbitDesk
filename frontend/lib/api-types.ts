@@ -83,4 +83,8 @@ export type SessionResponse = {
   refresh_token: string;
   expires_at: number | null;
   profile: Profile;
+  // "Calls since your last login" (only set by /auth/login, never /auth/refresh).
+  // Optional: a backend deployed before this feature does not return them.
+  previous_last_login_at?: string | null;
+  calls_since_last_login?: number;
 };

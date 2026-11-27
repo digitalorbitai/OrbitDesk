@@ -60,6 +60,30 @@ export function clearSession() {
   writeStorage(SESSION_STORAGE_KEYS.refreshToken, null);
 }
 
+// ------------------------------------------------------- login notice --
+
+// One-shot "calls since your last login" notice, kept in memory only — never
+// in localStorage, so it cannot survive a sign-out, a second device or a
+// shared computer. The landing page takes it once; anything after that
+// (period changes, data refreshes, navigating between /dashboard and /admin)
+// must not show it again.
+export type LoginNotice = {
+  previousLastLoginAt: string | null;
+  callsSinceLastLogin: number;
+};
+
+let loginNotice: LoginNotice | null = null;
+
+export function setLoginNotice(notice: LoginNotice | null) {
+  loginNotice = notice;
+}
+
+export function takeLoginNotice(): LoginNotice | null {
+  const notice = loginNotice;
+  loginNotice = null;
+  return notice;
+}
+
 // --------------------------------------------------------------- requests --
 
 type RequestOptions = {
