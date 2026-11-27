@@ -12,6 +12,12 @@ URGENT_APPOINTMENT_WINDOW_SECONDS: Final = URGENT_APPOINTMENT_WINDOW_HOURS * SEC
 # window it is Medium; beyond the urgent window it is Low.
 HIGH_PRIORITY_WINDOW_HOURS: Final = 24
 HIGH_PRIORITY_WINDOW_SECONDS: Final = HIGH_PRIORITY_WINDOW_HOURS * SECONDS_PER_HOUR
+# Weekdays the front desk does not work (Python weekday numbers: Monday 0 ..
+# Sunday 6). The clinic is open Monday-Saturday, so only Sunday is closed.
+# A task whose due date falls on, or just after, a closed day gets its
+# priority bumped one tier on the last open day before the due date, so staff
+# see it while they are still in the office instead of only after the gap.
+OFFICE_CLOSED_WEEKDAYS: Final = frozenset({6})
 
 # --- Placeholders written to the database -----------------------------------
 NOT_PROVIDED: Final = "Not provided"

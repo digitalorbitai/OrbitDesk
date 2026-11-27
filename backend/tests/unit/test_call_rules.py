@@ -153,6 +153,34 @@ def test_compute_task_priority_from_due_date():
     assert compute_task_priority(None, THU_NOW, is_emergency=True) == TaskPriority.URGENT
 
 
+def test_weekend_bump_monday_due():
+    # Aakash Deep case: due Mon 2026-11-30 13:00 Toronto (18:00 UTC).
+    due_mon_1pm = datetime(2026, 11, 30, 18, 0, tzinfo=timezone.utc)
+    # Thu/Fri: last open day (Sat) has not arrived yet, so no bump.
+    assert compute_task_priority(due_mon_1pm, THU_NOW) == TaskPriority.LOW
+    fri_now = datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_1pm, fri_now) == TaskPriority.LOW
+    # Sat 13:00 Toronto: 48h out, base Medium -> bumped to High.
+    sat_1pm = datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_1pm, sat_1pm) == TaskPriority.HIGH
+    # Sat 09:00 Toronto: 52h out, base Low -> bumped to Medium.
+    sat_9am = datetime(2026, 11, 28, 14, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_1pm, sat_9am) == TaskPriority.MEDIUM
+
+
+def test_weekend_bump_only_across_a_closed_day():
+    sat_1pm = datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc)
+    # Due Tue Dec 1: Monday is open, so no closed day is missed — stays Low.
+    assert compute_task_priority(datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc), sat_1pm) == TaskPriority.LOW
+    # Due Sun Nov 29 13:00 Toronto: Sunday itself is closed, last open day
+    # is Sat; 28h out, base Medium -> bumped to High.
+    assert compute_task_priority(datetime(2026, 11, 29, 18, 0, tzinfo=timezone.utc), datetime(2026, 11, 28, 14, 0, tzinfo=timezone.utc)) == TaskPriority.HIGH
+    # Bump never creates Urgent: 24h out on Sat is already High, stays High.
+    assert compute_task_priority(datetime(2026, 11, 29, 18, 0, tzinfo=timezone.utc), sat_1pm) == TaskPriority.HIGH
+    # Emergency stays Urgent, bump or not.
+    assert compute_task_priority(datetime(2026, 11, 30, 18, 0, tzinfo=timezone.utc), sat_1pm, is_emergency=True) == TaskPriority.URGENT
+
+
 def test_due_at_appointment_request():
     # 1:00 PM clinic time (America/Toronto, EST) is 18:00 UTC.
     assert compute_due_at(

@@ -16,6 +16,7 @@ from dateutil import parser as date_parser
 
 from app.core.constants import (
     HIGH_PRIORITY_WINDOW_SECONDS,
+    OFFICE_CLOSED_WEEKDAYS,
     REPORTING_TIME_ZONE,
     URGENT_APPOINTMENT_WINDOW_HOURS,
     URGENT_APPOINTMENT_WINDOW_SECONDS,
@@ -250,6 +251,49 @@ def is_urgent_procedure(reason_for_visit: str | None, service_requested: str | N
     return any(keyword in text for keyword in URGENT_PROCEDURE_KEYWORDS)
 
 
+def _bump_one_tier(priority: TaskPriority) -> TaskPriority:
+    """One tier up, capped at High: Low -> Medium, Medium -> High. Urgent
+    is emergency/procedure-only, so a bump never creates it."""
+    return {
+        TaskPriority.LOW: TaskPriority.MEDIUM,
+        TaskPriority.MEDIUM: TaskPriority.HIGH,
+    }.get(priority, priority)
+
+
+def _apply_closed_day_bump(
+    base: TaskPriority, due_at: datetime, now: datetime
+) -> TaskPriority:
+    """Weekend bump (agreed 2026-11-26): a task whose due date falls on, or
+    just after, a closed day would otherwise escalate while nobody is in the
+    office to see it — e.g. due Monday 1:00 PM, it turns High on Sunday
+    1:00 PM, but the first staff who see it are Monday 9:00 AM, four hours
+    before the appointment. So on the last open day before the due date
+    (Saturday, for a Monday due date) the priority is bumped one tier, so
+    staff can act while they are still in. No bump before that last open
+    day, and no bump when no closed day sits between it and the due date
+    (e.g. a Tuesday due date: Monday is open, so nothing is missed).
+    Dates are clinic-local (America/Toronto)."""
+    if base in (TaskPriority.URGENT, TaskPriority.HIGH):
+        return base
+    tz = ZoneInfo(REPORTING_TIME_ZONE)
+    due_local = due_at.astimezone(tz) if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc).astimezone(tz)
+    now_local = now.astimezone(tz) if now.tzinfo else now.replace(tzinfo=timezone.utc).astimezone(tz)
+    due_date = due_local.date()
+    now_date = now_local.date()
+    if now_date >= due_date:
+        return base
+    last_open = due_date - timedelta(days=1)
+    while last_open.weekday() in OFFICE_CLOSED_WEEKDAYS:
+        last_open -= timedelta(days=1)
+    closed_day_before_due = (
+        due_date.weekday() in OFFICE_CLOSED_WEEKDAYS
+        or (due_date - last_open).days > 1
+    )
+    if not closed_day_before_due or now_date < last_open:
+        return base
+    return _bump_one_tier(base)
+
+
 def compute_task_priority(
     due_at: datetime | None,
     now: datetime,
@@ -261,17 +305,23 @@ def compute_task_priority(
     date. Otherwise due within 24 hours (including overdue) is High, 24-48
     hours is Medium, beyond 48 hours is Low, and no due date is Low.
     Recomputed on every dashboard pull so the queue re-sorts itself as
-    deadlines approach."""
+    deadlines approach. On the last open day before a due date that falls
+    on or just after a closed day, the priority is bumped one tier (Low ->
+    Medium, Medium -> High) so staff see it before the closed-day gap.
+    This one function is used both for the snapshot stored by the webhook
+    and for the live derivation on dashboard reads, so both agree."""
     if is_emergency or is_urgent_procedure:
         return TaskPriority.URGENT
     if due_at is None:
         return TaskPriority.LOW
     delta = (due_at - now).total_seconds()
     if delta <= HIGH_PRIORITY_WINDOW_SECONDS:
-        return TaskPriority.HIGH
-    if delta <= URGENT_APPOINTMENT_WINDOW_SECONDS:
-        return TaskPriority.MEDIUM
-    return TaskPriority.LOW
+        base = TaskPriority.HIGH
+    elif delta <= URGENT_APPOINTMENT_WINDOW_SECONDS:
+        base = TaskPriority.MEDIUM
+    else:
+        base = TaskPriority.LOW
+    return _apply_closed_day_bump(base, due_at, now)
 
 
 # ------------------------------------------------------------ text builders --
