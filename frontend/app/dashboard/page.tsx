@@ -842,11 +842,11 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
 
-        {/* Dark blue header */}
-        <header className="-mx-4 -mt-8 mb-8 bg-[#102B4E] px-4 pt-10 pb-6 text-white shadow-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        {/* Digital Orbit navy header */}
+        <header className="-mx-4 -mt-8 mb-8 bg-[#080F20] px-4 pt-10 pb-6 text-white shadow-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-semibold text-emerald-300">
+              <p className="text-sm font-semibold text-[#8DB8FF]">
                 After-Hours Call Dashboard
               </p>
 
@@ -870,7 +870,7 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-900">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#367EE9] to-[#7159E8] font-semibold text-white">
                 {(profile?.full_name || "U")
                   .charAt(0)
                   .toUpperCase()}
@@ -913,7 +913,7 @@ export default function DashboardPage() {
                   onClick={() => setPeriod(value)}
                   className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
                     period === value
-                      ? "bg-emerald-700 text-white"
+                      ? "bg-gradient-to-r from-[#367EE9] to-[#7159E8] text-white"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -955,7 +955,7 @@ export default function DashboardPage() {
               <button
                 onClick={loadDashboard}
                 disabled={!customStart || !customEnd || loading}
-                className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-lg bg-gradient-to-r from-[#367EE9] to-[#7159E8] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 Apply dates
               </button>
@@ -1159,7 +1159,7 @@ export default function DashboardPage() {
                             {call && (
                               <button
                                 onClick={() => setSelectedCall(call)}
-                                className="mt-2 text-xs font-semibold text-emerald-700 hover:underline"
+                                className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
                               >
                                 View details
                               </button>
@@ -1378,7 +1378,7 @@ export default function DashboardPage() {
 
                     <button
                       onClick={() => setSelectedCall(call)}
-                      className="mt-2 text-xs font-semibold text-emerald-700 hover:underline"
+                      className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
                     >
                       View details
                     </button>
@@ -1431,7 +1431,7 @@ export default function DashboardPage() {
 
                           <button
                             onClick={() => setSelectedCall(call)}
-                            className="mt-2 text-xs font-semibold text-emerald-700 hover:underline"
+                            className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
                           >
                             View details
                           </button>
@@ -1703,16 +1703,16 @@ function ActiveTaskCard({
   inProgress: number;
 }) {
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-      <p className="text-sm font-semibold text-emerald-900">
+    <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 shadow-sm">
+      <p className="text-sm font-semibold text-blue-900">
         Active follow-up tasks
       </p>
 
-      <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-950">
+      <p className="mt-2 text-3xl font-bold tracking-tight text-blue-950">
         {total}
       </p>
 
-      <p className="mt-1 text-xs text-emerald-800">
+      <p className="mt-1 text-xs text-blue-800">
         Tasks currently requiring attention
       </p>
 
@@ -1752,7 +1752,7 @@ type FilterFieldProps = {
 
 // 16px text on phones stops iOS from zooming the page when a field is focused.
 const FILTER_INPUT_CLASS =
-  "mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-base font-normal normal-case text-slate-700 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 sm:text-xs";
+  "mt-2 block w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-base font-normal normal-case text-slate-700 outline-none focus:border-[#367EE9] focus:ring-1 focus:ring-[#367EE9] sm:text-xs";
 
 function FilterField({
   label,
@@ -1842,7 +1842,7 @@ function PhoneText({ value }: { value: string }) {
   return isNumber ? (
     <a
       href={`tel:${dialable}`}
-      className="mt-1 block text-sm font-medium text-emerald-700 underline-offset-2 hover:underline"
+      className="mt-1 block text-sm font-medium text-blue-700 underline-offset-2 hover:underline"
     >
       {value}
     </a>
@@ -1918,7 +1918,7 @@ function FollowUpCard({
         {call ? (
           <button
             onClick={() => onView(call)}
-            className="text-sm font-semibold text-emerald-700 hover:underline"
+            className="text-sm font-semibold text-blue-700 hover:underline"
           >
             View details
           </button>

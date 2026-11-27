@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -16,6 +15,43 @@ export default function LoginPage() {
     <Suspense>
       <LoginForm />
     </Suspense>
+  );
+}
+
+// Simple redraw of the Digital Orbit mark (two crossing orbit rings and a
+// sparkle) for the wordmark. Replace with the real logo asset when available.
+function OrbitMark() {
+  return (
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+    >
+      <ellipse
+        cx="24"
+        cy="24"
+        rx="20"
+        ry="8"
+        stroke="#367EE9"
+        strokeWidth="2"
+        transform="rotate(-30 24 24)"
+      />
+      <ellipse
+        cx="24"
+        cy="24"
+        rx="20"
+        ry="8"
+        stroke="#7159E8"
+        strokeWidth="2"
+        transform="rotate(30 24 24)"
+      />
+      <path
+        d="M24 15 L26.2 21.8 L33 24 L26.2 26.2 L24 33 L21.8 26.2 L15 24 L21.8 21.8 Z"
+        fill="#C2D8FF"
+      />
+    </svg>
   );
 }
 
@@ -57,73 +93,99 @@ function LoginForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
-      <form
-        onSubmit={handleLogin}
-        className="w-full max-w-md space-y-5 rounded-xl bg-white p-8 shadow"
-      >
-        <div>
-          <h1 className="text-2xl font-bold">
-            Dental Receptionist
-          </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Sign in to your office dashboard
-          </p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080F20] p-6">
+      {/* Subtle radial glow, as on digitalorbit.ca */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 50% at 50% 0%, #0E1A32 0%, #080F20 70%)",
+        }}
+      />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
+        <div className="flex items-center gap-3">
+          <OrbitMark />
+          <span className="text-sm font-bold tracking-[0.35em] text-white">
+            DIGITAL ORBIT
+          </span>
         </div>
 
-        <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-medium">
-            Email address
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="mb-1 block text-sm font-medium">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
-
-        {sessionExpired && !message && (
-          <p
-            role="status"
-            className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800"
-          >
-            {ERROR_MESSAGES.sessionExpired}
-          </p>
-        )}
-
-        {message && (
-          <p role="alert" className="text-sm text-red-600">
-            {message}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-lg bg-blue-700 p-3 font-medium text-white disabled:opacity-50"
+        <form
+          onSubmit={handleLogin}
+          className="w-full space-y-5 rounded-xl bg-[#152745] p-8 shadow-xl ring-1 ring-white/10"
         >
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-      </form>
+          <div>
+            <h1 className="text-2xl font-bold text-white">
+              Dental Receptionist
+            </h1>
+            <p className="mt-2 text-sm text-[#9FAFC8]">
+              Sign in to your office dashboard
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-1 block text-sm font-medium text-[#E5EDFA]"
+            >
+              Email address
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-lg border border-white/15 bg-[#0E1A32] p-3 text-white placeholder:text-[#9FAFC8] outline-none focus:border-[#63A0FF] focus:ring-2 focus:ring-[#63A0FF]/40"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="password"
+              className="mb-1 block text-sm font-medium text-[#E5EDFA]"
+            >
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-white/15 bg-[#0E1A32] p-3 text-white placeholder:text-[#9FAFC8] outline-none focus:border-[#63A0FF] focus:ring-2 focus:ring-[#63A0FF]/40"
+            />
+          </div>
+
+          {sessionExpired && !message && (
+            <p
+              role="status"
+              className="rounded-lg bg-amber-400/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/30"
+            >
+              {ERROR_MESSAGES.sessionExpired}
+            </p>
+          )}
+
+          {message && (
+            <p role="alert" className="text-sm text-red-400">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-gradient-to-r from-[#367EE9] to-[#7159E8] p-3 font-medium text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+
+        <p className="text-xs text-[#9FAFC8]">Powered by Digital Orbit</p>
+      </div>
     </main>
   );
 }
