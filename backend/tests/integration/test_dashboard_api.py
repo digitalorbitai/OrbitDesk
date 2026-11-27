@@ -79,6 +79,51 @@ def test_login_without_staff_profile_is_403_and_signs_out(client, db):
     assert db.auth.signed_out
 
 
+def test_login_returns_calls_since_last_login_and_stamps_it(client, db, monkeypatch):
+    monkeypatch.setattr("app.services.auth_service.get_service_client", lambda: db)
+    db.tables[Table.PROFILES][0]["last_login_at"] = iso(3)
+    r = client.post("/api/v1/auth/login", json={"email": "staff_001@example.com", "password": "pw_001"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["previous_last_login_at"] == iso(3)
+    assert body["calls_since_last_login"] == 2  # calls 1 and 2 landed after that
+    stamped = db.tables[Table.PROFILES][0]["last_login_at"]
+    assert stamped and stamped > iso(3)
+
+
+def test_login_without_previous_login_reports_zero_and_stamps(client, db, monkeypatch):
+    monkeypatch.setattr("app.services.auth_service.get_service_client", lambda: db)
+    r = client.post("/api/v1/auth/login", json={"email": "staff_001@example.com", "password": "pw_001"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["previous_last_login_at"] is None
+    assert body["calls_since_last_login"] == 0
+    assert db.tables[Table.PROFILES][0]["last_login_at"]
+
+
+def test_refresh_does_not_touch_last_login_at(client, db, monkeypatch):
+    monkeypatch.setattr("app.services.auth_service.get_service_client", lambda: db)
+    db.tables[Table.PROFILES][0]["last_login_at"] = iso(3)
+    r = client.post("/api/v1/auth/refresh", json={"refresh_token": "refresh_001"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["previous_last_login_at"] is None
+    assert body["calls_since_last_login"] == 0
+    assert db.tables[Table.PROFILES][0]["last_login_at"] == iso(3)
+
+
+def test_login_still_succeeds_when_the_stamp_fails(client, db, monkeypatch):
+    def boom():
+        raise RuntimeError("no service key")
+
+    monkeypatch.setattr("app.services.auth_service.get_service_client", boom)
+    db.tables[Table.PROFILES][0]["last_login_at"] = iso(3)
+    r = client.post("/api/v1/auth/login", json={"email": "staff_001@example.com", "password": "pw_001"})
+    assert r.status_code == 200
+    assert r.json()["calls_since_last_login"] == 2
+    assert db.tables[Table.PROFILES][0]["last_login_at"] == iso(3)
+
+
 def test_refresh(client):
     assert client.post("/api/v1/auth/refresh", json={"refresh_token": "refresh_001"}).status_code == 200
     r = client.post("/api/v1/auth/refresh", json={"refresh_token": "bad"})

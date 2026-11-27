@@ -16,7 +16,8 @@ class ConfigurationError(RuntimeError):
 
 @lru_cache(maxsize=1)
 def get_service_client() -> Client:
-    """Service-role client (bypasses RLS). Server-side webhook use only."""
+    """Service-role client (bypasses RLS). Server-side use only: the webhook
+    and the best-effort last-login stamp at sign-in."""
     settings = get_settings()
     if not settings.supabase_url or not settings.supabase_service_role_key:
         raise ConfigurationError(ErrorMessage.CONFIGURATION_MISSING)

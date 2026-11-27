@@ -29,6 +29,7 @@ class Column(StrEnum):
     PRACTICE_NAME = "practice_name"
     DUE_AT = "due_at"
     STATUS = "status"
+    LAST_LOGIN_AT = "last_login_at"
 
 
 class PersistenceOperation(StrEnum):
@@ -44,6 +45,8 @@ class PersistenceOperation(StrEnum):
     TASK_STATUS_UPDATE = "task_status_update"
     TASK_HISTORY_QUERY = "task_history_query"
     OVERDUE_TASKS_QUERY = "overdue_tasks_query"
+    CALLS_COUNT_QUERY = "calls_count_query"
+    PROFILE_UPDATE = "profile_update"
 
 
 _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
@@ -59,6 +62,8 @@ _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
     PersistenceOperation.TASK_STATUS_UPDATE: ErrorMessage.TASK_STATUS_UPDATE_FAILED,
     PersistenceOperation.TASK_HISTORY_QUERY: ErrorMessage.TASK_HISTORY_QUERY_FAILED,
     PersistenceOperation.OVERDUE_TASKS_QUERY: ErrorMessage.OVERDUE_TASKS_QUERY_FAILED,
+    PersistenceOperation.CALLS_COUNT_QUERY: ErrorMessage.CALLS_COUNT_QUERY_FAILED,
+    PersistenceOperation.PROFILE_UPDATE: ErrorMessage.PROFILE_UPDATE_FAILED,
 }
 
 

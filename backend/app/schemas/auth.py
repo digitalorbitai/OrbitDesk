@@ -32,3 +32,17 @@ class SessionResponse(BaseModel):
         default=None, description="Access token expiry as a Unix timestamp (seconds, UTC)."
     )
     profile: StaffProfile = Field(description="The authorised staff profile for this account.")
+    previous_last_login_at: str | None = Field(
+        default=None,
+        description=(
+            "The staff member's previous sign-in time (ISO 8601), or null on the "
+            "first sign-in. Only set by /auth/login, never by /auth/refresh."
+        ),
+    )
+    calls_since_last_login: int = Field(
+        default=0,
+        description=(
+            "Calls that arrived after the previous sign-in (by created_at). 0 when "
+            "there was no previous sign-in. Only set by /auth/login."
+        ),
+    )

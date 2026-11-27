@@ -31,3 +31,5 @@ class ErrorMessage(StrEnum):
     TASK_STATUS_UPDATE_FAILED = "Unable to update task"
     TASK_HISTORY_QUERY_FAILED = "Could not load the task history"
     OVERDUE_TASKS_QUERY_FAILED = "Could not load overdue follow-up tasks"
+    CALLS_COUNT_QUERY_FAILED = "Could not count calls since the last login"
+    PROFILE_UPDATE_FAILED = "Could not update the staff profile"

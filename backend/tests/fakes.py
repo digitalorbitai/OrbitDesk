@@ -8,8 +8,9 @@ from typing import Any
 
 
 class Resp:
-    def __init__(self, data):
+    def __init__(self, data, count=None):
         self.data = data
+        self.count = count
 
 
 def _as_time(value):
@@ -27,9 +28,11 @@ class FakeQuery:
         self.opts = {}
         self.order_by = None
         self.row_limit = None
+        self.count_method = None
 
-    def select(self, *_a):
+    def select(self, *args, count=None, **_kwargs):
         self.op = "select"
+        self.count_method = count
         return self
 
     def upsert(self, payload, **opts):
@@ -105,7 +108,10 @@ class FakeQuery:
             if self.order_by:
                 col, desc = self.order_by
                 hit.sort(key=lambda r: _as_time(r.get(col)), reverse=desc)
-            return Resp(hit[: self.row_limit] if self.row_limit else hit)
+            return Resp(
+                hit[: self.row_limit] if self.row_limit else hit,
+                count=len(hit) if self.count_method else None,
+            )
         if self.op == "upsert":
             key = self.opts["on_conflict"]
             existing = next((r for r in rows if r.get(key) == self.payload.get(key)), None)

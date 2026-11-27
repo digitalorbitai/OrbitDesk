@@ -33,6 +33,48 @@ class DashboardRepository:
         except Exception as exc:  # noqa: BLE001
             raise PersistenceError(PersistenceOperation.PROFILE_LOOKUP) from exc
 
+    def get_last_login_at(self, user_id: str) -> str | None:
+        """Previous sign-in time of a staff member (ISO string), or None."""
+        try:
+            row = first_row(
+                self._client.table(Table.PROFILES)
+                .select(Column.LAST_LOGIN_AT)
+                .eq(Column.ID, user_id)
+                .limit(1)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.PROFILE_LOOKUP) from exc
+        return (row or {}).get(Column.LAST_LOGIN_AT)
+
+    def count_calls_since(self, since: datetime) -> int:
+        """Calls that landed after `since` (by created_at, not call start)."""
+        try:
+            response = (
+                self._client.table(Table.CALLS)
+                .select(Column.ID, count="exact")
+                .gt(Column.CREATED_AT, since.isoformat())
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.CALLS_COUNT_QUERY) from exc
+        count = getattr(response, "count", None)
+        return count if count is not None else len(response.data or [])
+
+    def update_last_login_at(self, user_id: str, at: datetime) -> None:
+        """Stamp a staff member's last sign-in time.
+
+        Call this on a repository built with the service-role client: there
+        is no UPDATE policy on profiles, so a signed-in user cannot update
+        their own row.
+        """
+        try:
+            self._client.table(Table.PROFILES).update(
+                {Column.LAST_LOGIN_AT: at.isoformat()}
+            ).eq(Column.ID, user_id).execute()
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.PROFILE_UPDATE) from exc
+
     def get_practice_name(self) -> str | None:
         try:
             row = first_row(

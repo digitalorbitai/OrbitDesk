@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from http import HTTPStatus
 from typing import Any
 
+from app.core.database import get_service_client
 from app.core.errors import ApiError
 from app.core.error_messages import ErrorMessage
 from app.repositories.dashboard_repository import DashboardRepository
@@ -14,12 +16,19 @@ from app.schemas.auth import SessionResponse, StaffProfile
 logger = logging.getLogger(__name__)
 
 
-def _to_session(auth_session: Any, profile: dict) -> SessionResponse:
+def _to_session(
+    auth_session: Any,
+    profile: dict,
+    previous_last_login_at: str | None = None,
+    calls_since_last_login: int = 0,
+) -> SessionResponse:
     return SessionResponse(
         access_token=auth_session.access_token,
         refresh_token=auth_session.refresh_token,
         expires_at=getattr(auth_session, "expires_at", None),
         profile=StaffProfile.model_validate(profile),
+        previous_last_login_at=previous_last_login_at,
+        calls_since_last_login=calls_since_last_login,
     )
 
 
@@ -47,7 +56,73 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
     except ApiError:
         client.auth.sign_out()
         raise
-    return _to_session(result.session, profile)
+
+    # "Calls since your last login": read the old stamp BEFORE updating it,
+    # or the count will always be 0. Both steps are best-effort — a missing
+    # column (migration not run yet) or a failed stamp must never fail a
+    # sign-in; the popup is simply skipped.
+    previous_last_login_at, calls_since_last_login = _read_login_notice(
+        client, result.user.id
+    )
+    _stamp_last_login_at(result.user.id)
+
+    return _to_session(
+        result.session, profile, previous_last_login_at, calls_since_last_login
+    )
+
+
+def _read_login_notice(client: Any, user_id: str) -> tuple[str | None, int]:
+    """Previous sign-in time and how many calls landed since then.
+
+    Returns (None, 0) when there was no previous sign-in (last_login_at is
+    NULL), and also when the read fails for any reason.
+    """
+    repository = DashboardRepository(client)
+    try:
+        previous = repository.get_last_login_at(user_id)
+    except Exception as exc:  # noqa: BLE001 - best effort, see login()
+        logger.warning(
+            "Could not read last_login_at for %s: %s", user_id, type(exc).__name__
+        )
+        return None, 0
+    if not previous:
+        return None, 0
+    try:
+        since = datetime.fromisoformat(previous)
+    except ValueError:
+        logger.warning("last_login_at for %s is not a valid timestamp: %r", user_id, previous)
+        return None, 0
+    try:
+        return previous, repository.count_calls_since(since)
+    except Exception as exc:  # noqa: BLE001 - best effort, see login()
+        logger.warning(
+            "Could not count calls since last login for %s: %s",
+            user_id,
+            type(exc).__name__,
+        )
+        return previous, 0
+
+
+def _stamp_last_login_at(user_id: str) -> None:
+    """Record this sign-in time on the profile row, best-effort.
+
+    Runs on the service-role client: there is no UPDATE policy on profiles,
+    so a signed-in user cannot update their own row.
+    """
+    try:
+        service_repository = DashboardRepository(get_service_client())
+    except Exception as exc:  # noqa: BLE001 - best effort, see login()
+        logger.warning(
+            "Could not open the service client to stamp last_login_at: %s",
+            type(exc).__name__,
+        )
+        return
+    try:
+        service_repository.update_last_login_at(user_id, datetime.now(timezone.utc))
+    except Exception as exc:  # noqa: BLE001 - best effort, see login()
+        logger.warning(
+            "Could not stamp last_login_at for %s: %s", user_id, type(exc).__name__
+        )
 
 
 def refresh(client: Any, refresh_token: str) -> SessionResponse:
