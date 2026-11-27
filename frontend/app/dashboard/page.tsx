@@ -900,52 +900,52 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif] text-[#1B2625] antialiased selection:bg-[#CFE3DF]">
-      <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+      {/* Header: a full-width band; its content lines up with the page below */}
+      <header className="bg-[#080F20] pt-6 pb-6 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.01em] text-[#8DB8FF]">
+              <ToothMark stroke="#8DB8FF" />
+              After-hours call dashboard
+            </p>
 
-        {/* Header */}
-        <header className="-mx-4 -mt-8 mb-8 bg-[#080F20] px-4 pt-10 pb-6 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.01em] text-[#8DB8FF]">
-                <ToothMark stroke="#8DB8FF" />
-                After-hours call dashboard
-              </p>
+            <h1 className={`mt-2 text-3xl leading-tight text-white ${SERIF_CLASS}`}>
+              {practiceName}
+            </h1>
 
-              <h1 className={`mt-2 text-3xl leading-tight text-white ${SERIF_CLASS}`}>
-                {practiceName}
-              </h1>
-
-              <p className="mt-1 text-sm text-[#CBD5E1]">
-                Call activity and follow-up overview
-              </p>
-            </div>
-
-            <div className="flex w-full items-center gap-3 sm:w-auto">
-              <div className="mr-auto text-left sm:mr-0 sm:text-right">
-                <p className="text-sm font-semibold text-white">
-                  {profile?.full_name || "Office user"}
-                </p>
-
-                <p className="text-xs capitalize text-[#CBD5E1]">
-                  {profile?.role || "Team member"}
-                </p>
-              </div>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#367EE9] to-[#7159E8] font-semibold text-white">
-                {(profile?.full_name || "U")
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <button
-                onClick={handleSignOut}
-                className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
-              >
-                Sign out
-              </button>
-            </div>
+            <p className="mt-1 text-sm text-[#CBD5E1]">
+              Call activity and follow-up overview
+            </p>
           </div>
-        </header>
+
+          <div className="flex w-full items-center gap-3 sm:w-auto">
+            <div className="mr-auto text-left sm:mr-0 sm:text-right">
+              <p className="text-sm font-semibold text-white">
+                {profile?.full_name || "Office user"}
+              </p>
+
+              <p className="text-xs capitalize text-[#CBD5E1]">
+                {profile?.role || "Team member"}
+              </p>
+            </div>
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#367EE9] to-[#7159E8] font-semibold text-white">
+              {(profile?.full_name || "U")
+                .charAt(0)
+                .toUpperCase()}
+            </div>
+
+            <button
+              onClick={handleSignOut}
+              className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-8 sm:px-6 lg:px-8">
 
         {/* Reporting period */}
         <section className="mb-6 rounded-md border border-[#E6DFD3] bg-white p-4">
