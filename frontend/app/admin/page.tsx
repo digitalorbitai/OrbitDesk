@@ -186,6 +186,13 @@ function formatMonthDayLabel(date: Date) {
 
 type ChartBucket = { key: string; label: string; value: number };
 
+// Shown (but never displayed) while the data loads, so that the first render,
+// which is also the static prerender, does not read the clock.
+const EMPTY_CHART: { title: string; buckets: ChartBucket[] } = {
+  title: "",
+  buckets: [],
+};
+
 // Per-hour bars for 24h, per-day bars otherwise. Daily buckets cover whole
 // Toronto calendar days, so the first and last day can hold a call or two
 // just outside the exact window — the same approximation as the mockup.
@@ -628,8 +635,11 @@ export default function AdminPage() {
   }, [tasks]);
 
   const chart = useMemo(
-    () => buildChart(calls, period, customStart, customEnd),
-    [calls, period, customStart, customEnd]
+    () =>
+      loading
+        ? EMPTY_CHART
+        : buildChart(calls, period, customStart, customEnd),
+    [loading, calls, period, customStart, customEnd]
   );
   const chartMax = useMemo(
     () => Math.max(1, ...chart.buckets.map((b) => b.value)),

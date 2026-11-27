@@ -32,7 +32,10 @@ export function useIdleLogout() {
   const [showWarning, setShowWarning] = useState(false);
   const warningTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const logoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastActivity = useRef<number>(Date.now());
+  // Set when the timers are armed (in the effect below), never while rendering:
+  // with cacheComponents on, reading the clock during the static prerender
+  // fails the production build.
+  const lastActivity = useRef<number>(0);
   const signedOut = useRef(false);
 
   const clearTimers = useCallback(() => {
@@ -76,6 +79,7 @@ export function useIdleLogout() {
   }, [armTimers]);
 
   useEffect(() => {
+    lastActivity.current = Date.now();
     armTimers();
     for (const event of ACTIVITY_EVENTS) {
       window.addEventListener(event, resetTimer, { passive: true });
