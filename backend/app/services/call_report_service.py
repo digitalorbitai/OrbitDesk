@@ -29,6 +29,7 @@ from app.domain.call_rules import (
     compute_task_priority,
     first_not_none,
     get_business_decision,
+    is_urgent_procedure,
     normalize_consent,
     parse_datetime,
 )
@@ -187,12 +188,15 @@ def _store_full(
         started_at,
     )
     # One priority, derived from the due date (same rule the dashboard
-    # re-applies live on every read). Emergency calls are Urgent. The call
-    # itself carries no priority.
+    # re-applies live on every read). Emergency calls and urgent procedures
+    # are Urgent. The call itself carries no priority.
     task_priority = compute_task_priority(
         due_at,
         parse_datetime(started_at) or _now(),
         is_emergency=(analysis.call_purpose == CallPurpose.EMERGENCY),
+        is_urgent_procedure=is_urgent_procedure(
+            analysis.reason_for_visit, analysis.service_requested
+        ),
     )
 
     # Keep staff-managed status if the call was already being worked on.
@@ -302,3 +306,4 @@ def _upsert_follow_up_task(
             updated_at=_now(),
         ),
     )
+

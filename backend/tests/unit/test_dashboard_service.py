@@ -79,3 +79,20 @@ def test_tasks_still_limited_to_granted_calls():
         FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
     )
     assert [t["id"] for t in out] == [10]
+
+
+def test_urgent_procedure_call_is_urgent_whatever_the_due_date():
+    calls = [
+        {"id": 1, "consent_status": ConsentStatus.GRANTED, "call_purpose": "appointment_request",
+         "reason_for_visit": "दांत निकालना (tooth extraction)", "service_requested": "extraction"},
+        {"id": 2, "consent_status": ConsentStatus.GRANTED, "call_purpose": "appointment_request",
+         "reason_for_visit": "cleaning", "service_requested": "cleaning"},
+    ]
+    tasks = [
+        _task(10, 1, due_hours=200),  # far out, still Urgent
+        _task(11, 2, due_hours=200),  # same due date, cleaning -> Low
+    ]
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+    )
+    assert {t["id"]: t["priority"] for t in out} == {10: "Urgent", 11: "Low"}

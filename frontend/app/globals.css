@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 :root {
@@ -9,12 +8,22 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* Digital Orbit brand tokens (digitalorbit.ca) */
+  --color-brand-navy: #080f20;
+  --color-brand-navy-light: #0e1a32;
+  --color-brand-surface: #152745;
+  --color-brand-accent: #367ee9;
+  --color-brand-accent-violet: #7159e8;
+  --color-brand-accent-light: #8db8ff;
+  --color-brand-eyebrow: #b8ceef;
+  --color-brand-muted: #9fafc8;
+  --color-brand-text: #f1f5fc;
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
