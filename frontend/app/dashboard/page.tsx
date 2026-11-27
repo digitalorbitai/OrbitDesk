@@ -25,6 +25,7 @@ import {
   HTTP_STATUS,
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
+import { formatRoleLabel } from "@/lib/role-label";
 import type {
   Call,
   FollowUpTask,
@@ -881,20 +882,6 @@ export default function DashboardPage() {
   }
 
   // --------------------------------------------------
-  // Summary calculations
-  // --------------------------------------------------
-
-  const totalCallMinutes = useMemo(() => {
-    const totalSeconds = calls.reduce(
-      (total, call) =>
-        total + (call.call_duration_seconds || 0),
-      0
-    );
-
-    return Math.round((totalSeconds / 60) * 10) / 10;
-  }, [calls]);
-
-  // --------------------------------------------------
   // UI
   // --------------------------------------------------
 
@@ -924,8 +911,8 @@ export default function DashboardPage() {
                 {profile?.full_name || "Office user"}
               </p>
 
-              <p className="text-xs capitalize text-[#CBD5E1]">
-                {profile?.role || "Team member"}
+              <p className="text-xs text-[#CBD5E1]">
+                {formatRoleLabel(profile?.role)}
               </p>
             </div>
 
@@ -1038,7 +1025,7 @@ export default function DashboardPage() {
         ) : (
           <>
             {/* Summary cards */}
-            <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <SummaryCard
                 label="Total calls"
                 value={calls.length}
@@ -1055,12 +1042,6 @@ export default function DashboardPage() {
                 total={activeTasks.length}
                 toDo={toDoTasks.length}
                 inProgress={inProgressTasks.length}
-              />
-
-              <SummaryCard
-                label="Total call minutes"
-                value={totalCallMinutes}
-                description="Combined duration in selected period"
               />
             </section>
 
