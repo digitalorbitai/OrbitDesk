@@ -354,6 +354,9 @@ export default function DashboardPage() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("active");
 
+  // All Calls search
+  const [callSearch, setCallSearch] = useState("");
+
   // Independent pagination for all three tables
   const [followUpPage, setFollowUpPage] = useState(1);
   const [consentPage, setConsentPage] = useState(1);
@@ -458,6 +461,11 @@ export default function DashboardPage() {
     priorityFilter,
     statusFilter,
   ]);
+
+  // Reset All Calls pagination when the search changes.
+  useEffect(() => {
+    setAllCallsPage(1);
+  }, [callSearch]);
 
   // --------------------------------------------------
   // Lookup maps
@@ -758,10 +766,34 @@ export default function DashboardPage() {
 
   // This table includes all granted-consent calls, including
   // calls that also have follow-up tasks.
-  const allCalls = useMemo(
-    () => grantedCalls,
-    [grantedCalls]
-  );
+  const allCalls = useMemo(() => {
+    const query = callSearch.toLowerCase().trim();
+    if (!query) return grantedCalls;
+    const queryDigits = query.replace(/\D/g, "");
+    return grantedCalls.filter((call) => {
+      const text = [
+        call.patient_name,
+        call.caller_name,
+        call.summary,
+        call.reason_for_visit,
+        call.service_requested,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (text.includes(query)) return true;
+      // Phone numbers may be stored with spaces, dashes or a country
+      // code, so match on digits once the query has at least 3 of them.
+      if (queryDigits.length >= 3) {
+        const phones = [call.patient_phone, call.caller_phone]
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\D/g, "");
+        if (phones.includes(queryDigits)) return true;
+      }
+      return false;
+    });
+  }, [grantedCalls, callSearch]);
 
   const paginatedAllCalls = useMemo(
     () =>
@@ -1360,8 +1392,35 @@ export default function DashboardPage() {
                 </div>
 
                 <span className="w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                  {allCalls.length} calls
+                  {callSearch.trim() === ""
+                    ? `${grantedCalls.length} calls`
+                    : `${allCalls.length} of ${grantedCalls.length} calls`}
                 </span>
+              </div>
+
+              <div className="border-b border-slate-200 px-5 py-3">
+                <label className="block">
+                  <span className="sr-only">Search all calls</span>
+                  <input
+                    type="search"
+                    value={callSearch}
+                    onChange={(e) => setCallSearch(e.target.value)}
+                    placeholder="Search by name, phone, summary, or reason…"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-[#367EE9] focus:ring-1 focus:ring-[#367EE9] sm:max-w-md"
+                  />
+                </label>
+                {callSearch.trim() !== "" && (
+                  <p className="mt-2 text-xs text-slate-500">
+                    {allCalls.length} of {grantedCalls.length} calls match.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setCallSearch("")}
+                      className="font-semibold text-blue-700 hover:underline"
+                    >
+                      Clear search
+                    </button>
+                  </p>
+                )}
               </div>
 
               <ul className="divide-y divide-slate-100 md:hidden">
@@ -1387,7 +1446,9 @@ export default function DashboardPage() {
 
                 {allCalls.length === 0 && (
                   <li className="px-5 py-10 text-center text-sm text-slate-500">
-                    No calls with granted consent in this period.
+                    {callSearch.trim() === ""
+                      ? "No calls with granted consent in this period."
+                      : "No calls match your search."}
                   </li>
                 )}
               </ul>
@@ -1445,7 +1506,9 @@ export default function DashboardPage() {
                           colSpan={3}
                           className="px-5 py-10 text-center text-sm text-slate-500"
                         >
-                          No calls with granted consent in this period.
+                          {callSearch.trim() === ""
+                            ? "No calls with granted consent in this period."
+                            : "No calls match your search."}
                         </td>
                       </tr>
                     )}
