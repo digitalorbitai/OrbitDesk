@@ -27,9 +27,11 @@ export const APP_ROUTES = {
 export const LOGIN_REDIRECT = {
   reasonParam: "reason",
   sessionExpired: "expired",
+  idle: "idle",
 } as const;
 
 export const LOGIN_URL_SESSION_EXPIRED = `${APP_ROUTES.login}?${LOGIN_REDIRECT.reasonParam}=${LOGIN_REDIRECT.sessionExpired}`;
+export const LOGIN_URL_IDLE = `${APP_ROUTES.login}?${LOGIN_REDIRECT.reasonParam}=${LOGIN_REDIRECT.idle}`;
 
 export const SESSION_STORAGE_KEYS = {
   accessToken: "dental.accessToken",
@@ -44,4 +46,5 @@ export const HTTP_STATUS = {
 export const ERROR_MESSAGES = {
   requestFailed: "The request could not be completed.",
   sessionExpired: "Your session has expired. Please log in again.",
+  idleLogout: "You were signed out after 15 minutes of inactivity.",
 } as const;

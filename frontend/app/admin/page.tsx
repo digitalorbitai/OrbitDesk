@@ -19,6 +19,7 @@ import {
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
 import { formatRoleLabel, isOfficeAdmin } from "@/lib/role-label";
+import { IdleLogoutWarning, useIdleLogout } from "@/lib/use-idle-logout";
 import type {
   Call,
   FollowUpTask,
@@ -399,6 +400,7 @@ function DonutChart({
 
 export default function AdminPage() {
   const router = useRouter();
+  const idleLogout = useIdleLogout();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [calls, setCalls] = useState<Call[]>([]);
@@ -637,6 +639,10 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1B2625]">
+      {idleLogout.showWarning && (
+        <IdleLogoutWarning onStaySignedIn={idleLogout.staySignedIn} />
+      )}
+
       <header className="bg-[#080F20]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-6 pb-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>

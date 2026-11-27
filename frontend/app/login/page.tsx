@@ -66,6 +66,10 @@ function LoginForm() {
     searchParams.get(LOGIN_REDIRECT.reasonParam) ===
     LOGIN_REDIRECT.sessionExpired;
 
+  // Shown when the user was signed out after 15 minutes of inactivity.
+  const idleLogout =
+    searchParams.get(LOGIN_REDIRECT.reasonParam) === LOGIN_REDIRECT.idle;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -195,6 +199,15 @@ function LoginForm() {
               className="rounded-lg bg-amber-400/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/30"
             >
               {ERROR_MESSAGES.sessionExpired}
+            </p>
+          )}
+
+          {idleLogout && !message && (
+            <p
+              role="status"
+              className="rounded-lg bg-amber-400/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/30"
+            >
+              {ERROR_MESSAGES.idleLogout}
             </p>
           )}
 

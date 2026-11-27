@@ -26,6 +26,7 @@ import {
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
 import { formatRoleLabel } from "@/lib/role-label";
+import { IdleLogoutWarning, useIdleLogout } from "@/lib/use-idle-logout";
 import type {
   Call,
   FollowUpTask,
@@ -357,6 +358,7 @@ function Pagination({
 
 export default function DashboardPage() {
   const router = useRouter();
+  const idleLogout = useIdleLogout();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -887,6 +889,10 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif] text-[#1B2625] antialiased selection:bg-[#CFE3DF]">
+      {idleLogout.showWarning && (
+        <IdleLogoutWarning onStaySignedIn={idleLogout.staySignedIn} />
+      )}
+
       {/* Header: a full-width band; its content lines up with the page below */}
       <header className="bg-[#080F20] pt-6 pb-6 text-white">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
