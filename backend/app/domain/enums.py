@@ -121,3 +121,10 @@ class CallStatus(StrEnum):
 
 class VapiMessageType(StrEnum):
     END_OF_CALL_REPORT = "end-of-call-report"
+
+
+class StaffRole(StrEnum):
+    """Staff roles stored on `profiles.role` (see the roles migration)."""
+
+    OFFICE_ADMIN = "Office_Admin"
+    FRONT_DESK = "Front_Desk"

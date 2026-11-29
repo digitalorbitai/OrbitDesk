@@ -20,7 +20,7 @@ class StaffProfile(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     full_name: str | None = Field(default=None, description="Staff member's display name.")
-    role: str | None = Field(default=None, description="Staff role, e.g. receptionist or manager.")
+    role: str | None = Field(default=None, description="Staff role: Office_Admin or Front_Desk.")
 
 
 class SessionResponse(BaseModel):

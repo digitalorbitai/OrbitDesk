@@ -1,5 +1,6 @@
 -- LOCAL DEVELOPMENT SEED. Synthetic data only; never use these credentials anywhere real.
 --   Dashboard login:  staff_001@example.com / QBXT5UkkY2Mble
+--   Office admin login: admin_001@example.com, same password as staff_001.
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -19,7 +20,27 @@ values (
 );
 
 insert into public.profiles (id, full_name, role)
-values ('11111111-1111-1111-1111-111111111111', 'Staff One', 'receptionist');
+values ('11111111-1111-1111-1111-111111111111', 'Staff One', 'Front_Desk');
+
+-- Office admin, to try the admin overview. It copies the password of staff_001, so
+-- there is no second credential to look after.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new, email_change_token_current
+)
+select
+  instance_id, '22222222-2222-2222-2222-222222222222', aud, role, 'admin_001@example.com',
+  encrypted_password, now(), raw_app_meta_data, '{}', now(), now(), '', '', '', '', ''
+from auth.users where id = '11111111-1111-1111-1111-111111111111';
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (
+  gen_random_uuid(), '22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222',
+  '{"sub":"22222222-2222-2222-2222-222222222222","email":"admin_001@example.com","email_verified":true}',
+  'email', now(), now(), now()
+);
+insert into public.profiles (id, full_name, role)
+values ('22222222-2222-2222-2222-222222222222', 'Admin One', 'Office_Admin');
 
 insert into public.office_settings (practice_name) values ('Demo Dental Clinic');
 

@@ -33,3 +33,4 @@ class ErrorMessage(StrEnum):
     OVERDUE_TASKS_QUERY_FAILED = "Could not load overdue follow-up tasks"
     CALLS_COUNT_QUERY_FAILED = "Could not count calls since the last login"
     PROFILE_UPDATE_FAILED = "Could not update the staff profile"
+    OFFICE_ADMIN_REQUIRED = "This view is only available to the office admin."

@@ -9,7 +9,7 @@ values
   ('aaaaaaaa-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'audit_staff@example.com'),
   ('aaaaaaaa-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'audit_outsider@example.com');
 insert into public.profiles (id, full_name, role)
-values ('aaaaaaaa-0000-0000-0000-000000000001', 'Audit Staff', 'receptionist');
+values ('aaaaaaaa-0000-0000-0000-000000000001', 'Audit Staff', 'Front_Desk');
 insert into public.calls (vapi_call_id) values ('audit_call_001');
 insert into public.follow_up_tasks (call_id, title)
 select id, 'Audit task' from public.calls where vapi_call_id = 'audit_call_001';

@@ -12,6 +12,8 @@ from tests.fakes import FakeSupabase
 
 TOKEN = "token_staff_001"
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
+ADMIN_TOKEN = "token_admin_001"
+ADMIN_HEADERS = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
 NOW = datetime.now(timezone.utc)
 
 
@@ -24,8 +26,12 @@ def db():
     fake = FakeSupabase({
         TOKEN: {"id": "user_001", "email": "staff_001@example.com", "password": "pw_001", "refresh": "refresh_001"},
         "token_nostaff": {"id": "user_002", "email": "nostaff@example.com", "password": "pw_002", "refresh": "refresh_002"},
+        ADMIN_TOKEN: {"id": "user_003", "email": "admin_001@example.com", "password": "pw_003", "refresh": "refresh_003"},
     })
-    fake.tables[Table.PROFILES] = [{"id": "user_001", "full_name": "Staff One", "role": "receptionist"}]
+    fake.tables[Table.PROFILES] = [
+        {"id": "user_001", "full_name": "Staff One", "role": "Front_Desk"},
+        {"id": "user_003", "full_name": "Admin One", "role": "Office_Admin"},
+    ]
     fake.tables[Table.OFFICE_SETTINGS] = [{"practice_name": "Test Dental"}]
     fake.tables[Table.CALLS] = [
         {"id": 1, "created_at": iso(1), "consent_status": ConsentStatus.GRANTED, "follow_up_status": "New", "call_purpose": "billing",
@@ -65,7 +71,7 @@ def test_login_success_returns_tokens_and_profile(client):
     assert r.status_code == 200
     body = r.json()
     assert body["access_token"] == TOKEN and body["refresh_token"] == "refresh_001"
-    assert body["profile"] == {"full_name": "Staff One", "role": "receptionist"}
+    assert body["profile"] == {"full_name": "Staff One", "role": "Front_Desk"}
 
 
 def test_login_wrong_password_is_generic_401(client):
@@ -238,22 +244,36 @@ def test_task_history_is_empty_when_status_never_changed(client):
 
 
 def test_history_in_period_covers_all_tasks_newest_first(client):
-    r = client.get("/api/v1/follow-up-tasks/history", headers=HEADERS)
+    r = client.get("/api/v1/follow-up-tasks/history", headers=ADMIN_HEADERS)
     assert r.status_code == 200
     assert [e["id"] for e in r.json()] == [3, 2, 1]
     start = (NOW - timedelta(days=10)).date().isoformat()
     end = (NOW - timedelta(days=9)).date().isoformat()
     r = client.get(
         f"/api/v1/follow-up-tasks/history?period=custom&start_date={start}&end_date={end}",
-        headers=HEADERS,
+        headers=ADMIN_HEADERS,
     )
     assert r.status_code == 200 and r.json() == []
 
 
 def test_overdue_tasks_are_open_and_past_due_as_of_now(client):
-    tasks = client.get("/api/v1/follow-up-tasks/overdue", headers=HEADERS).json()
+    tasks = client.get("/api/v1/follow-up-tasks/overdue", headers=ADMIN_HEADERS).json()
     # 10 is due 5 hours ago and open; 12 is due in the future; 11 is not due yet.
     assert [t["id"] for t in tasks] == [10]
+
+
+@pytest.mark.parametrize(
+    "path", ["/api/v1/follow-up-tasks/history", "/api/v1/follow-up-tasks/overdue"]
+)
+def test_office_admin_views_are_refused_to_front_desk_staff(client, path):
+    r = client.get(path, headers=HEADERS)
+    assert r.status_code == 403 and r.json() == {"error": ErrorMessage.OFFICE_ADMIN_REQUIRED}
+    assert client.get(path, headers=ADMIN_HEADERS).status_code == 200
+
+
+def test_front_desk_staff_can_still_read_one_tasks_history(client):
+    # The call-details popup shows a single task's history to every staff member.
+    assert client.get("/api/v1/follow-up-tasks/12/history", headers=HEADERS).status_code == 200
 
 
 def test_task_history_unknown_task_is_404(client):

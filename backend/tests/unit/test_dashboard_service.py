@@ -26,7 +26,9 @@ class FakeRepo:
         return self.overdue
 
 
-NOW = datetime.now(timezone.utc)
+# A fixed Wednesday, so no weekend rule is in play and results never depend on the day the
+# tests run. The weekend rule has its own test below.
+NOW = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
 
 
 def _task(task_id, call_id, due_hours=None, stored="Normal"):
@@ -46,7 +48,7 @@ def test_live_priority_from_due_date():
         _task(14, 1, due_hours=-5),    # overdue -> High
     ]
     out = dashboard_service.list_follow_up_tasks(
-        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert {t["id"]: t["priority"] for t in out} == {
         10: "High", 11: "Medium", 12: "Low", 13: "Low", 14: "High",
@@ -63,7 +65,7 @@ def test_emergency_call_is_urgent_whatever_the_due_date():
         _task(11, 2, due_hours=200),  # same due date, not an emergency -> Low
     ]
     out = dashboard_service.list_follow_up_tasks(
-        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert {t["id"]: t["priority"] for t in out} == {10: "Urgent", 11: "Low"}
 
@@ -72,7 +74,7 @@ def test_live_priority_overrides_stored_value():
     calls = [{"id": 1, "consent_status": ConsentStatus.GRANTED}]
     tasks = [_task(10, 1, due_hours=10, stored="Low")]
     out = dashboard_service.list_follow_up_tasks(
-        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert out[0]["priority"] == "High"
 
@@ -84,7 +86,7 @@ def test_tasks_still_limited_to_granted_calls():
     ]
     tasks = [_task(10, 1, due_hours=10), _task(11, 2, due_hours=10)]
     out = dashboard_service.list_follow_up_tasks(
-        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert [t["id"] for t in out] == [10]
 
@@ -101,9 +103,22 @@ def test_urgent_procedure_call_is_urgent_whatever_the_due_date():
         _task(11, 2, due_hours=200),  # same due date, cleaning -> Low
     ]
     out = dashboard_service.list_follow_up_tasks(
-        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert {t["id"]: t["priority"] for t in out} == {10: "Urgent", 11: "Low"}
+
+
+def test_weekend_rule_shows_in_the_live_priority():
+    # Saturday 12:00 Toronto: a task due Sunday evening is 30 hours out (base Medium).
+    # The office is closed on Sunday, so Saturday, the last open day, bumps it to High.
+    saturday = datetime(2026, 11, 28, 17, 0, tzinfo=timezone.utc)
+    task = _task(10, 1)
+    task["due_at"] = (saturday + timedelta(hours=30)).isoformat()
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo([{"id": 1, "consent_status": ConsentStatus.GRANTED}], [task]),
+        DashboardPeriod.LAST_24_HOURS, None, None, now=saturday,
+    )
+    assert out[0]["priority"] == "High"
 
 
 def test_history_in_period_returns_rows_for_the_admin_staff_panel():

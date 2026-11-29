@@ -74,6 +74,7 @@ def list_follow_up_tasks(
     period: DashboardPeriod,
     start_date: date | None,
     end_date: date | None,
+    now: datetime | None = None,
 ) -> list[dict]:
     """Tasks for calls in the period. Only calls with granted AI consent are
     eligible for detailed information and follow-up display. Priority is
@@ -92,7 +93,7 @@ def list_follow_up_tasks(
         )
         for call in calls
     }
-    now = datetime.now(timezone.utc)
+    now = now or datetime.now(timezone.utc)
     return [
         _with_live_priority(
             task,
@@ -172,5 +173,5 @@ def update_task_status(
             ),
         )
     result = updated or {**task, "status": new_status.value}
-    return _with_live_priority(result, datetime.now(timezone.utc))
+    return _with_live_priority(result, stamp)
 

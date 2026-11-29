@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path
 
-from app.api.dependencies import get_dashboard_repository
+from app.api.dependencies import get_dashboard_repository, get_office_admin_repository
 from app.api.openapi import error_responses
 from app.api.routes.calls import EndDateQuery, PeriodQuery, StartDateQuery
 from app.core.constants import API_V1_PREFIX, FOLLOW_UP_TASKS_PATH
@@ -54,8 +54,8 @@ def list_follow_up_tasks(
     description=(
         "Returns every follow-up task status change in the period, newest first, "
         "across all tasks, with who made it and when. The admin view aggregates "
-        "these by staff member. Entries are recorded by the database and cannot "
-        "be edited or deleted through the API."
+        "these by staff member. Office admin only. Entries are recorded by the "
+        "database and cannot be edited or deleted through the API."
     ),
     responses=error_responses(
         HTTPStatus.BAD_REQUEST,
@@ -65,7 +65,7 @@ def list_follow_up_tasks(
     ),
 )
 def list_follow_up_task_history(
-    repository: Annotated[DashboardRepository, Depends(get_dashboard_repository)],
+    repository: Annotated[DashboardRepository, Depends(get_office_admin_repository)],
     period: PeriodQuery = DashboardPeriod.LAST_24_HOURS,
     start_date: StartDateQuery = None,
     end_date: EndDateQuery = None,
@@ -81,8 +81,8 @@ def list_follow_up_task_history(
     summary="List overdue follow-up tasks as of now",
     description=(
         "Returns the open follow-up tasks whose due date has passed, oldest due "
-        "first. This is always as of right now and is never scoped to a reporting "
-        "period, so switching periods cannot hide an overdue task."
+        "first. Office admin only. This is always as of right now and is never "
+        "scoped to a reporting period, so switching periods cannot hide an overdue task."
     ),
     responses=error_responses(
         HTTPStatus.UNAUTHORIZED,
@@ -91,7 +91,7 @@ def list_follow_up_task_history(
     ),
 )
 def list_overdue_follow_up_tasks(
-    repository: Annotated[DashboardRepository, Depends(get_dashboard_repository)],
+    repository: Annotated[DashboardRepository, Depends(get_office_admin_repository)],
 ) -> list[dict]:
     return dashboard_service.list_overdue_tasks(repository)
 

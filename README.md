@@ -67,7 +67,7 @@ npm run dev
 **4. Use it**
 
 - Open <http://localhost:3000> (it redirects to the sign-in page).
-- Sign in as `staff_001@example.com`. The local-only password is in the first comment of `supabase/seed.sql`.
+- Sign in as `staff_001@example.com`. To try the office admin overview, sign in as `admin_001@example.com` (same password); it opens `/admin`. The local-only password is in the first comment of `supabase/seed.sql`.
 - Supabase Studio (database admin UI): <http://127.0.0.1:54323>.
 
 Useful commands:

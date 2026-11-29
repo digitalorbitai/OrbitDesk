@@ -13,6 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.database import create_user_client
 from app.core.error_messages import ErrorMessage
 from app.core.errors import ApiError
+from app.domain.enums import StaffRole
 from app.repositories.dashboard_repository import DashboardRepository
 from app.schemas.auth import StaffProfile
 from app.services import auth_service
@@ -53,4 +54,18 @@ def get_staff_context(
 def get_dashboard_repository(
     staff: Annotated[StaffContext, Depends(get_staff_context)],
 ) -> DashboardRepository:
+    return DashboardRepository(staff.client)
+
+
+def get_office_admin_repository(
+    staff: Annotated[StaffContext, Depends(get_staff_context)],
+) -> DashboardRepository:
+    """Repository for the views only the office admin may use.
+
+    The admin page hides these from front-desk staff, but that is only a
+    convenience: this check is what keeps the data private, because the
+    database policies treat every staff profile alike.
+    """
+    if staff.profile.role != StaffRole.OFFICE_ADMIN:
+        raise ApiError(HTTPStatus.FORBIDDEN, ErrorMessage.OFFICE_ADMIN_REQUIRED)
     return DashboardRepository(staff.client)
