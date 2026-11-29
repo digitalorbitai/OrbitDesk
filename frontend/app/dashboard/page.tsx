@@ -27,7 +27,7 @@ import {
   HTTP_STATUS,
   LOGIN_URL_SESSION_EXPIRED,
 } from "@/lib/api-constants";
-import { formatRoleLabel } from "@/lib/role-label";
+import { formatRoleLabel, isOfficeAdmin } from "@/lib/role-label";
 import {
   LoginNoticePopup,
   loginNoticeBreakdown,
@@ -983,6 +983,16 @@ export default function DashboardPage() {
                 .charAt(0)
                 .toUpperCase()}
             </div>
+
+            {/* Only an office admin has an overview page to go back to. */}
+            {isOfficeAdmin(profile?.role) && (
+              <button
+                onClick={() => router.push(APP_ROUTES.admin)}
+                className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
+              >
+                Admin view
+              </button>
+            )}
 
             <button
               onClick={handleSignOut}
