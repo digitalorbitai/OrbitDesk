@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Ashley AI receptionist - poster for any small business (A3)</title>
+<meta name="viewport" content="width=1122">
+<style>
+  /* A3 portrait at 96 dpi: 1122 x 1587 CSS px. Prints as a vector PDF at A3. */
+  @page { size: 297mm 420mm; margin: 0; }
+  :root {
+    --ink: #1B2625;
+    --muted: #56615F;
+    --line: #E6DFD3;
+    --teal: #0B5F59;
+    --teal-deep: #084C47;
+    --mint: #A9DDD3;
+    --cream: #F3EEE6;
+    --paper: #FAF8F5;
+    --red: #991B1B;
+    --red-bg: #FCE8E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--teal); }
+  html, body { width: 1122px; height: 1587px; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column;
+    color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .serif { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em; }
+
+  /* ---- hero ---- */
+  .hero { background: var(--teal); color: #fff; padding: 56px 72px 36px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand .mark { width: 54px; height: 54px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; }
+  .brand .mark svg { width: 26px; height: 26px; }
+  .brand b { font-size: 28px; letter-spacing: 0.22em; font-weight: 700; }
+  .brand span { font-size: 19px; letter-spacing: 0.16em; opacity: .85; margin-left: 4px; }
+  .eyebrow { display: inline-block; margin-top: 26px; font-size: 19px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mint); border: 1.5px solid rgba(169,221,211,.55); border-radius: 999px; padding: 8px 20px; }
+  h1 { font-size: 90px; line-height: 1.02; margin-top: 20px; }
+  h1 em { color: var(--mint); font-style: italic; }
+  .sub { margin-top: 20px; font-size: 29px; line-height: 1.38; max-width: 940px; opacity: .95; }
+
+  /* ---- steps ---- */
+  .steps { background: var(--cream); padding: 32px 72px 28px; flex: none; }
+  .kicker { font-size: 18px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 18px; }
+  .col { border-top: 3px solid var(--teal); padding-top: 16px; }
+  .num { font-size: 56px; line-height: 1; color: var(--teal); }
+  .col h3 { margin-top: 8px; font-size: 26px; line-height: 1.2; font-weight: 700; }
+  .col p { margin-top: 8px; font-size: 19px; line-height: 1.42; color: var(--muted); }
+
+  .dash { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 13px 20px; display: flex; align-items: center; gap: 16px; }
+  .dash-t { font-size: 20px; font-weight: 700; color: var(--ink); flex: none; }
+  .dash-c { display: flex; gap: 8px; margin-left: auto; }
+  .dash-c span { font-size: 16px; font-weight: 600; padding: 6px 12px; border-radius: 4px; background: #E4F0EE; color: var(--teal-deep); white-space: nowrap; }
+
+  /* ---- examples ---- */
+  .who { background: var(--paper); padding: 28px 72px 18px; flex: 1; border-top: 1px solid var(--line); }
+  .who h2 { font-size: 40px; line-height: 1.1; margin-top: 8px; }
+  .cards { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px 14px; box-shadow: 0 14px 30px -24px rgba(27,38,37,.35); display: flex; flex-direction: column; }
+  .card .label { font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .card p { margin-top: 8px; font-size: 22px; line-height: 1.22; }
+  .card .chips { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; }
+  .chip { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 11px; border-radius: 4px; background: var(--cream); border: 1px solid var(--line); color: var(--ink); }
+  .chip.urgent { background: var(--red-bg); border-color: var(--red-bg); color: var(--red); }
+  .card.more { background: transparent; border: 2px dashed #B9D2CE; box-shadow: none; }
+  .card.more .label { color: var(--teal); }
+  .card.more p { font-size: 21px; color: var(--teal-deep); }
+  .fine { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+  /* ---- footer ---- */
+  .foot { background: var(--teal); color: #fff; height: 164px; flex: none; padding: 0 72px; display: flex; align-items: center; justify-content: space-between; }
+  .foot .offer { font-size: 58px; line-height: 1.05; }
+  .foot .offer small { display: block; margin-top: 12px; font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size: 21px; letter-spacing: 0.04em; opacity: .9; }
+  .foot .powered { margin-top: 8px; font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size: 15px; letter-spacing: 0.14em; opacity: .7; display: block; }
+  .contact { text-align: right; line-height: 1.25; }
+  .contact .kick { font-size: 15px; font-weight: 600; letter-spacing: 0.16em; opacity: .75; }
+  .contact .web { margin-top: 6px; font-size: 36px; font-weight: 700; letter-spacing: -0.005em; }
+  .contact .ph { margin-top: 4px; font-size: 28px; font-variant-numeric: tabular-nums; }
+
+  /* Blurred shadows rasterize badly in some PDF viewers; keep the print clean. */
+  @media print { .card { box-shadow: none; } }
+</style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0B5F59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+      <b>ASHLEY</b><span>AI RECEPTIONIST</span>
+    </div>
+    <div class="eyebrow">For small businesses</div>
+    <h1 class="serif">Forward your calls.<br><em>Ashley handles the rest.</em></h1>
+    <p class="sub">A dedicated phone number and an AI receptionist, ready out of the box. Works with or without a CRM. Nothing to install.</p>
+  </section>
+
+  <section class="steps">
+    <div class="kicker">How it works</div>
+    <div class="cols">
+      <div class="col">
+        <div class="num serif">1</div>
+        <h3>Get your dedicated number</h3>
+        <p>We set it up with your hours, services and tone.</p>
+      </div>
+      <div class="col">
+        <div class="num serif">2</div>
+        <h3>Forward your calls to it</h3>
+        <p>Use your phone&rsquo;s call forwarding. Keep the number your customers already know.</p>
+      </div>
+      <div class="col">
+        <div class="num serif">3</div>
+        <h3>Ashley takes care of the rest</h3>
+        <p>She answers, takes the details, and books appointments in your system.</p>
+      </div>
+    </div>
+    <div class="dash">
+      <div class="dash-t">One dashboard to action every call</div>
+      <div class="dash-c"><span>Call transcripts</span><span>Summaries</span><span>Follow-up list</span><span>Reports</span></div>
+    </div>
+  </section>
+
+  <section class="who">
+    <div class="kicker">Who it&rsquo;s for</div>
+    <h2 class="serif">Made for businesses that live on the phone.</h2>
+    <div class="cards">
+      <div class="card"><div class="label">Massage centre</div><p class="serif">Wants a 60-minute massage on Saturday morning.</p><div class="chips"><span class="chip">Appointment request</span></div></div>
+      <div class="card"><div class="label">Clinic</div><p class="serif">Needs to be seen today. Pain is getting worse.</p><div class="chips"><span class="chip urgent">Urgent</span><span class="chip">Callback</span></div></div>
+      <div class="card"><div class="label">Law office</div><p class="serif">New enquiry about a lease. Would like a callback.</p><div class="chips"><span class="chip">New enquiry</span></div></div>
+      <div class="card"><div class="label">Real estate</div><p class="serif">Would like to view the two-bedroom on Sunday.</p><div class="chips"><span class="chip">Viewing request</span></div></div>
+      <div class="card"><div class="label">Cake shop</div><p class="serif">Birthday cake for 12 people, needed by Friday.</p><div class="chips"><span class="chip">Order enquiry</span></div></div>
+      <div class="card more"><div class="label">And many more</div><p class="serif">Salons, studios, repair shops, trades and any business with a phone.</p></div>
+    </div>
+    <p class="fine">Sample calls are illustrative. They are not real customers or businesses.</p>
+  </section>
+
+  <section class="foot">
+    <div class="offer serif">Give her 7 days.<small>Ask about the 7-day pilot.</small><span class="powered">POWERED BY DIGITAL ORBIT</span></div>
+    <div class="contact">
+      <div class="kick">CALL OR VISIT</div>
+      <div class="web">digitalorbit.ca</div>
+      <div class="ph">+1 (437) 770-1300</div>
+      <div class="ph">+1 (647) 532-0033</div>
+    </div>
+  </section>
+
+</body>
+</html>

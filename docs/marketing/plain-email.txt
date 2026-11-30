@@ -1,0 +1,69 @@
+EMAIL 1: first note
+=====================================================================
+
+Subject: Answering the phone at your business
+(Other subject lines: "A question about your phone calls" / "Calls you can't answer")
+
+Hello,
+
+My name is Dhiraj Surve. I'm writing because small businesses often can't answer the phone while they're with a customer, and the caller either hangs up or leaves a voicemail that gets forgotten.
+
+We've built an AI receptionist called Ashley for this. You get a dedicated phone number and forward your calls to it when you're busy or closed. Ashley answers, asks what the caller needs, and sends you a written summary of each call with their details. You work through them in a simple dashboard, where you can also read the transcript and see basic reports. There is nothing to install, and you don't need a CRM.
+
+She is an AI, and she says so at the start of each call.
+
+If you'd like to try it, I can set it up on your calls for a week, and you can decide afterwards whether it was useful. Would a short call this week suit you? You can reach me on +1 (437) 770-1300, or just reply to this email.
+
+If you'd rather not hear from me again, reply and say so, and I won't email you.
+
+Thanks,
+Dhiraj Surve
++1 (437) 770-1300 | +1 (647) 532-0033
+
+
+---------------------------------------------------------------------
+Change the second sentence for the type of business
+---------------------------------------------------------------------
+
+Massage centre:
+I'm writing because when you're with a client you can't pick up the phone, and the caller either hangs up or leaves a voicemail that gets forgotten.
+
+Clinic:
+I'm writing because when your team is with patients, calls go to voicemail, and the caller either hangs up or leaves a message that gets forgotten.
+
+Law office:
+I'm writing because when you're in a meeting or with a client, new enquiries can go unanswered, and the caller either hangs up or leaves a voicemail that gets forgotten.
+
+Real estate:
+I'm writing because when you're at a viewing, calls from new buyers and renters often go to voicemail, and many of them don't leave a message.
+
+Cake shop:
+I'm writing because when your hands are in the dough, orders and enquiries by phone are easy to miss, and the caller either hangs up or leaves a voicemail that gets forgotten.
+
+
+=====================================================================
+EMAIL 2: one follow-up, about 5 working days later
+=====================================================================
+
+Subject: Re: Answering the phone at your business
+
+Hello,
+
+Following up on my note below in case it got buried. If missed calls aren't a problem for you, there's no need to reply. If they are, I'm happy to show you Ashley on a short call.
+
+Thanks,
+Dhiraj Surve
++1 (437) 770-1300
+
+
+=====================================================================
+NOTES (not part of the email)
+=====================================================================
+
+- If you have the person's first name, write it after "Hello".
+- The company name and website are left out on purpose.
+- Booking is left out because it is not built yet. Once booking in the customer's own system works, add after "...see basic reports.": "She can also book appointments straight into your calendar or booking system."
+- Not yet confirmed: that Ashley says she is an AI at the start of every call (from the earlier outreach emails, not checked against the live call script), and the one-week trial terms.
+- Transcripts show only for calls where the caller consented.
+- Today the product is built and tuned for dental clinics. For other businesses the wording and urgency rules need adapting before a pilot (docs/marketing/product-sheet.md, section 15).
+- Cold email to businesses falls under Canadian anti-spam rules (CASL) and similar rules elsewhere. Legal should confirm the recipient list, the opt-out wording above, and what must appear in the footer, such as a postal address. No address is included here.

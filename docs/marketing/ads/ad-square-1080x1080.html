@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Dental AI Receptionist - square ad 1080x1080</title>
+<meta name="viewport" content="width=1080">
+<style>
+  :root {
+    --ink: #1B2625;
+    --muted: #56615F;
+    --line: #E6DFD3;
+    --teal: #0B5F59;
+    --teal-deep: #084C47;
+    --cream: #F3EEE6;
+    --paper: #FAF8F5;
+    --red: #991B1B;
+    --red-bg: #FCE8E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1080px; overflow: hidden; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    position: relative;
+  }
+  .serif { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em; }
+
+  .main { position: absolute; inset: 0 0 150px 0; padding: 64px 72px 0; }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { width: 34px; height: 34px; }
+  .brand span { font-size: 22px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); }
+
+  h1 { font-size: 100px; line-height: 1.0; margin-top: 34px; }
+  h1 em { color: var(--teal); font-style: italic; }
+  .sub { margin-top: 26px; font-size: 29px; line-height: 1.38; color: var(--muted); max-width: 860px; }
+
+  .flow { margin-top: 38px; display: flex; align-items: center; gap: 0; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 1px 0 rgba(27,38,37,.04), 0 18px 40px -22px rgba(27,38,37,.28);
+  }
+  .call { width: 330px; height: 272px; padding: 24px; flex: none; display: flex; flex-direction: column; justify-content: center; }
+  .task { width: 500px; height: 272px; padding: 24px 26px; flex: none; }
+
+  .row { display: flex; align-items: center; gap: 14px; }
+  .dot { width: 46px; height: 46px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; flex: none; }
+  .dot svg { width: 22px; height: 22px; }
+  .label { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .big { font-size: 22px; font-weight: 600; margin-top: 2px; }
+  .wave { margin-top: 24px; display: flex; align-items: center; gap: 5px; height: 56px; }
+  .wave i { display: block; width: 6px; border-radius: 3px; background: var(--teal); opacity: .85; }
+  .chip { display: inline-block; font-size: 15px; font-weight: 600; padding: 5px 12px; border-radius: 4px; }
+  .chip.ai { background: #E4F0EE; color: var(--teal-deep); margin-top: 20px; align-self: flex-start; }
+  .chip.urgent { background: var(--red-bg); color: var(--red); }
+  .chip.todo { background: var(--cream); color: var(--ink); border: 1px solid var(--line); }
+
+  .arrow { width: 70px; flex: none; display: grid; place-items: center; }
+  .arrow div { width: 46px; height: 46px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; }
+  .arrow svg { width: 22px; height: 22px; }
+
+  .task .head { display: flex; justify-content: space-between; align-items: center; }
+  .task .chips { display: flex; gap: 8px; }
+  .task h3 { font-size: 36px; line-height: 1.1; margin-top: 18px; }
+  .task p { font-size: 20px; line-height: 1.4; color: var(--muted); margin-top: 10px; }
+  .task .meta { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 16px; color: var(--muted); }
+  .task .meta b { color: var(--ink); font-weight: 600; }
+
+  .note { margin-top: 12px; font-size: 14px; color: var(--muted); letter-spacing: 0.02em; }
+
+  .ticks { margin-top: 34px; display: flex; gap: 34px; font-size: 22px; font-weight: 600; color: var(--ink); }
+  .ticks span { display: flex; align-items: center; gap: 10px; }
+  .ticks svg { width: 24px; height: 24px; flex: none; }
+
+  .bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+    background: var(--teal); color: #fff; padding: 0 72px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bar .offer { font-size: 46px; line-height: 1.1; }
+  .bar .offer small { display: block; font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; font-size: 18px; letter-spacing: 0.04em; margin-top: 8px; opacity: .85; }
+  .cta { background: #fff; color: var(--teal-deep); font-size: 24px; font-weight: 600; padding: 18px 30px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="main">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#0B5F59" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M12 6.4C10.8 6.4 10.2 4 8 4C5.2 4 3.2 6.2 3.2 9.2C3.2 12 5.2 13.4 5.6 16C5.9 18 6.2 20.6 7.8 20.6C9.6 20.6 9.6 17.2 10.4 15.6C10.8 14.8 13.2 14.8 13.6 15.6C14.4 17.2 14.4 20.6 16.2 20.6C17.8 20.6 18.1 18 18.4 16C18.8 13.4 20.8 12 20.8 9.2C20.8 6.2 18.8 4 16 4C13.800 4 13.2 6.4 12 6.4Z"/></svg>
+      <span>Dental AI Receptionist</span>
+    </div>
+
+    <h1 class="serif">Never miss a<br><em>patient call.</em></h1>
+    <p class="sub">Meet Ashley, the AI receptionist who answers when your team can&rsquo;t, then hands your front desk a prioritized to-do list.</p>
+
+    <div class="flow">
+      <div class="card call">
+        <div class="row">
+          <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div>
+          <div>
+            <div class="label">Incoming call</div>
+            <div class="big">6:42 PM</div>
+          </div>
+        </div>
+        <div class="wave" aria-hidden="true">
+          <i style="height:14px"></i><i style="height:30px"></i><i style="height:48px"></i><i style="height:22px"></i><i style="height:40px"></i><i style="height:54px"></i><i style="height:26px"></i><i style="height:44px"></i><i style="height:16px"></i><i style="height:36px"></i><i style="height:50px"></i><i style="height:20px"></i><i style="height:32px"></i><i style="height:12px"></i>
+        </div>
+        <span class="chip ai">Answered by Ashley (AI)</span>
+      </div>
+
+      <div class="arrow"><div><svg viewBox="0 0 24 24" fill="none" stroke="#0B5F59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+
+      <div class="card task">
+        <div class="head">
+          <span class="label">Follow-up task</span>
+          <span class="chips"><span class="chip urgent">Urgent</span><span class="chip todo">To-Do</span></span>
+        </div>
+        <h3 class="serif">Toothache since last night</h3>
+        <p>Wants to be seen today. Pain is getting worse.</p>
+        <div class="meta"><span>Due <b>today</b></span><span>Priority updates on its own</span></div>
+      </div>
+    </div>
+    <p class="note">Illustrative example. Not a real patient or clinic.</p>
+
+    <div class="ticks">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="#0B5F59" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Every call answered</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="#0B5F59" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Clear summaries</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="#0B5F59" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Urgent calls first</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="offer serif">Give her 7 days.<small>POWERED BY DIGITAL ORBIT</small></div>
+    <div class="cta">Start your pilot</div>
+  </div>
+</body>
+</html>
