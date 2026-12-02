@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Motion Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Three scroll-animation concepts for the Digital Orbit homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one centred column on the Digital Orbit navy; each concept is a full-width sheet with a four-frame scroll strip. */
+  :root{
+    --bg:#080F20; --bg-deep:#060B18; --sheet:#0E1A32; --card:#152745;
+    --grad-a:#367EE9; --grad-b:#7159E8; --btn-a:#2D6FE0; --btn-b:#6247DC;
+    --link:#8DB8FF; --eyebrow:#B8CEEF; --body:#F1F5FC; --muted:#9FAFC8; --white:#FFFFFF;
+    --hairline:rgba(141,184,255,.16); --hairline-soft:rgba(141,184,255,.09);
+    --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --wrap:1160px;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.65 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+  ::selection{background:var(--grad-b);color:#fff}
+  h1,h2,h3{text-wrap:balance;margin:0}
+  p{margin:0}
+  ul,ol{margin:0;padding:0;list-style:none}
+
+  .wrap{max-width:var(--wrap);margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--eyebrow)}
+  .grad{background:linear-gradient(100deg,var(--grad-a),var(--grad-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* header */
+  .top{border-bottom:1px solid var(--hairline-soft)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:13px;letter-spacing:.14em}
+  .brand:hover{text-decoration:none}
+  .brand svg{width:40px;height:28px}
+  .quiet{font-size:14px;font-weight:500;color:var(--eyebrow);padding:8px 14px;border:1px solid var(--hairline);border-radius:999px}
+  .quiet:hover{color:#fff;border-color:rgba(141,184,255,.4);text-decoration:none}
+
+  /* intro */
+  .intro{padding-block:clamp(48px,8vw,96px) clamp(32px,5vw,56px)}
+  .intro h1{font-size:clamp(2.2rem,5.4vw,3.9rem);line-height:1.06;letter-spacing:-.025em;font-weight:800;max-width:15ch;margin-top:16px}
+  .lead{max-width:62ch;margin-top:22px;font-size:clamp(1.02rem,1.5vw,1.15rem);color:#D3DEF2}
+  .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin-top:36px}
+  .how li{padding-top:14px;border-top:1px solid var(--hairline);font-size:14.5px;color:var(--muted);line-height:1.55}
+  .how b{display:block;color:var(--body);font-weight:600;margin-bottom:2px}
+
+  /* concept sheets */
+  .concepts{display:grid;gap:clamp(28px,4vw,44px);padding-bottom:clamp(40px,6vw,72px)}
+  .concept{background:var(--sheet);border:1px solid var(--hairline);border-radius:20px;padding:clamp(20px,3.2vw,40px)}
+  .c-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:20px 32px}
+  .c-id{display:flex;align-items:flex-start;gap:16px;min-width:0;flex:1 1 420px}
+  .badge{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--btn-a),var(--btn-b));font-weight:800;font-size:19px;color:#fff}
+  .c-id h2{font-size:clamp(1.5rem,2.6vw,2.05rem);line-height:1.15;letter-spacing:-.015em;font-weight:700}
+  .tag{margin-top:8px;color:#D3DEF2;max-width:60ch}
+  .open{flex:none;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:linear-gradient(100deg,var(--btn-a),var(--btn-b));color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 28px rgba(60,80,230,.28);transition:transform .25s ease,box-shadow .25s ease}
+  .open:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 12px 34px rgba(60,80,230,.4)}
+
+  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+  .frame{margin:0;min-width:0}
+  .frame img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--hairline);background:var(--bg-deep)}
+  .frame figcaption{display:flex;gap:8px;margin-top:9px;font-size:13px;line-height:1.4;color:var(--muted)}
+  .frame figcaption b{flex:none;font-weight:600;color:var(--eyebrow);font-variant-numeric:tabular-nums;min-width:3ch}
+  .scrollnote{margin-top:12px;font-size:12.5px;color:var(--muted)}
+
+  .c-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 48px;margin-top:30px;padding-top:26px;border-top:1px solid var(--hairline)}
+  .c-body h3{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--eyebrow);margin-bottom:14px}
+  .moves{display:grid;gap:12px}
+  .moves li{position:relative;padding-left:22px;font-size:15px;line-height:1.6;color:#DCE6F7}
+  .moves li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--grad-a)}
+  .moves b{color:#fff;font-weight:600}
+  .side p{font-size:15px;line-height:1.6;color:#DCE6F7}
+  .side p + p{margin-top:12px}
+  .side .watch{color:var(--muted)}
+  .side .watch b{color:var(--eyebrow);font-weight:600}
+
+  /* sections below the concepts */
+  .block{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--hairline-soft)}
+  .block h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.2;letter-spacing:-.015em;font-weight:700;margin-top:10px;max-width:26ch}
+  .block .sub{margin-top:12px;max-width:64ch;color:var(--muted);font-size:15.5px}
+  .table-scroll{margin-top:28px;overflow-x:auto;border:1px solid var(--hairline);border-radius:14px;background:var(--sheet)}
+  table{width:100%;min-width:760px;border-collapse:collapse;font-size:14.5px;line-height:1.55}
+  th,td{padding:15px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--hairline-soft)}
+  tr:last-child th,tr:last-child td{border-bottom:0}
+  thead th{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--eyebrow);background:rgba(8,15,32,.55)}
+  tbody th{font-weight:600;color:#fff;width:17%}
+  td{color:#DCE6F7}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,4vw,56px);margin-top:28px}
+  .plain{display:grid;gap:14px}
+  .plain li{padding-left:22px;position:relative;font-size:15px;color:#DCE6F7;line-height:1.6}
+  .plain li::before{content:"";position:absolute;left:3px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--grad-a)}
+  .plain b{color:#fff;font-weight:600}
+  .two h3{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--eyebrow);margin-bottom:16px}
+  code{font:500 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(141,184,255,.1);padding:.1em .4em;border-radius:5px;color:#E6EEFB}
+
+  footer{padding-block:34px 56px;border-top:1px solid var(--hairline-soft);color:var(--muted);font-size:13.5px}
+
+  @media (max-width:1079px){ .how{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:600px){ .how{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:860px){
+    .c-body{grid-template-columns:minmax(0,1fr)}
+    .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .open{width:100%;justify-content:center}
+  }
+  @media (max-width:420px){ .concept{border-radius:16px} }
+  @media (prefers-reduced-motion:reduce){ .open{transition:none} .open:hover{transform:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="Digital Orbit, concepts home">
+      <svg viewBox="0 0 48 34" fill="none" aria-hidden="true">
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(-24 24 17)" stroke="#367EE9" stroke-width="1.6"/>
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(24 24 17)" stroke="#7159E8" stroke-width="1.6"/>
+        <path d="M24 10.5 L26.2 14.8 L30.5 17 L26.2 19.2 L24 23.5 L21.8 19.2 L17.5 17 L21.8 14.8 Z" fill="#DCE9FF"/>
+      </svg>
+      <span>DIGITAL&nbsp;ORBIT</span>
+    </a>
+    <a class="quiet" href="original-homepage.html">Original page</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="wrap">
+      <p class="eyebrow">Homepage motion &middot; three concepts</p>
+      <h1>Three ways to make the homepage <span class="grad">move</span></h1>
+      <p class="lead">Each concept keeps your page recognisable: the same navy and blue palette, Inter, header, section order and wording. What changes is how the page responds to scrolling. The pinned stories and scroll-driven scenes follow the pattern you liked on dccakes.ca, rebuilt around Digital Orbit&rsquo;s own orbit idea. Open one and scroll slowly, then compare.</p>
+      <ol class="how">
+        <li><b>Scroll slowly through the first screen.</b>That is where the three concepts differ most.</li>
+        <li><b>Use the A, B, C pill to switch.</b>It sits at the bottom left of every concept. It is for review only and comes out before launch.</li>
+        <li><b>Try a narrow window or a phone.</b>Pinned stages switch off at 900px and below, and the page becomes an ordinary scroll.</li>
+        <li><b>Turn on Reduce motion in your system settings.</b>Every concept then shows a static, fully readable page.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="concepts wrap" aria-label="Concepts">
+
+    <!-- ===== A ===== -->
+    <article class="concept" id="a">
+      <div class="c-head">
+        <div class="c-id">
+          <span class="badge" aria-hidden="true">A</span>
+          <div>
+            <h2>Orbit Journey</h2>
+            <p class="tag">One continuous scene. The hero opens into an orbit, and your four services become its planets.</p>
+          </div>
+        </div>
+        <a class="open" href="concept-a-orbit-journey.html">Open concept A <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="strip">
+        <figure class="frame"><img src="previews/a-1.jpg" width="720" height="450" loading="lazy" alt="Concept A at the top of the page: headline on the left, a glowing star with orbit rings on the right."><figcaption><b>0%</b><span>Arrive</span></figcaption></figure>
+        <figure class="frame"><img src="previews/a-2.jpg" width="720" height="450" loading="lazy" alt="Concept A after a short scroll: the orbit has opened out and four planets carry the service names."><figcaption><b>12%</b><span>The orbit opens and names the services</span></figcaption></figure>
+        <figure class="frame"><img src="previews/a-3.jpg" width="720" height="450" loading="lazy" alt="Concept A services stage: OrbitDesk panel beside a tilted visual card, with a four-step rail along the bottom."><figcaption><b>51%</b><span>Services stage, one planet in focus</span></figcaption></figure>
+        <figure class="frame"><img src="previews/a-4.jpg" width="720" height="450" loading="lazy" alt="Concept A closing section: large slow-turning rings behind the question What is your next big idea."><figcaption><b>100%</b><span>Close on the call to action</span></figcaption></figure>
+      </div>
+      <p class="scrollnote">Frames are captured at the share of the page already scrolled. The real thing moves between them.</p>
+      <div class="c-body">
+        <div>
+          <h3>What moves</h3>
+          <ul class="moves">
+            <li><b>The hero plays like a film.</b> A canvas scene is scrubbed by your scroll: a bright core ignites, rings draw in, and the four services appear as named planets while the headline fades away.</li>
+            <li><b>Services pin to the screen</b> for about four screens of scrolling. The orbit turns, each planet swells into focus and its panel slides in, with a 01 / 04 counter and a rail to jump between them.</li>
+            <li><b>Text arrives in step with you.</b> Headings reveal line by line, paragraphs sweep in word by word, and the how-we-work timeline lights each step as a signal travels along it.</li>
+            <li><b>Quiet navigation aids.</b> An orbit dial at the bottom right shows progress and names the current section. The header blurs once you scroll and underlines where you are.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Where it fits</h3>
+          <p>The closest to dccakes.ca in mechanics: a hero scrubbed by scroll, then a pinned stage with a counter. Here the scene is your orbit, so the four services read as one connected system instead of four separate blocks.</p>
+          <p class="watch"><b>Watch for:</b> it is the only concept that redraws a full-screen canvas every frame while the hero is on screen, so profile it first on an older laptop.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== B ===== -->
+    <article class="concept" id="b">
+      <div class="c-head">
+        <div class="c-id">
+          <span class="badge" aria-hidden="true">B</span>
+          <div>
+            <h2>Agent Console</h2>
+            <p class="tag">The page behaves like the product. A small agent reads along with you, reacts to your pointer and shows work in progress.</p>
+          </div>
+        </div>
+        <a class="open" href="concept-b-agent-console.html">Open concept B <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="strip">
+        <figure class="frame"><img src="previews/b-1.jpg" width="720" height="450" loading="lazy" alt="Concept B at the top of the page: headline on the left, a live orbit and a Try a challenge console on the right."><figcaption><b>0%</b><span>Arrive, with a console beside the headline</span></figcaption></figure>
+        <figure class="frame"><img src="previews/b-2.jpg" width="720" height="450" loading="lazy" alt="Concept B console after choosing an example: the challenge is matched to OrbitFlow and OrbitAI, and the orbit shows an example activity label."><figcaption><b>0%</b><span>Pick an example and the console matches services</span></figcaption></figure>
+        <figure class="frame"><img src="previews/b-3.jpg" width="720" height="450" loading="lazy" alt="Concept B OrbitAI section marked ready, with a small agent orb and caption over the visual card."><figcaption><b>25%</b><span>A service marked ready, agent orb on the card</span></figcaption></figure>
+        <figure class="frame"><img src="previews/b-4.jpg" width="720" height="450" loading="lazy" alt="Concept B how-we-work section: a fixed heading on the left and numbered steps on the right joined by a glowing line."><figcaption><b>85%</b><span>The four steps run as a log beside a fixed heading</span></figcaption></figure>
+      </div>
+      <p class="scrollnote">Frames are captured at the share of the page already scrolled. The real thing moves between them.</p>
+      <div class="c-body">
+        <div>
+          <h3>What moves</h3>
+          <ul class="moves">
+            <li><b>A console in the hero.</b> Pick a business challenge and a scripted console matches it to your services, while the orbit artwork shows example activity. The page labels it as an illustration, not a live assistant.</li>
+            <li><b>An agent that reads with you.</b> A small orb follows the pointer with a comet trail and a typed caption naming what it is looking at. Visitors can switch it off, and it is hidden from screen readers.</li>
+            <li><b>Services that report their status.</b> Each service moves from queued to running to ready as you reach it, its checklist ticks off, and the card tilts and catches a spotlight under the pointer.</li>
+            <li><b>Text that behaves like a system.</b> Headings decode into place, the About copy is highlighted word by word as you read, the how-we-work steps run as a log with a line that fills as you scroll, and the contact box types example prompts.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Where it fits</h3>
+          <p>The most direct way to show an agentic company&rsquo;s idea on its own homepage. No section is pinned for long, so scrolling stays ordinary and the effects live in the details.</p>
+          <p class="watch"><b>Watch for:</b> it adds the most new wording (the console examples and status labels), which Marketing should approve. If it is ever connected to a real assistant, visitors must be told they are talking to AI; Legal and the DPO should review that first.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== C ===== -->
+    <article class="concept" id="c">
+      <div class="c-head">
+        <div class="c-id">
+          <span class="badge" aria-hidden="true">C</span>
+          <div>
+            <h2>Editorial Cinematic</h2>
+            <p class="tag">Large type, masked reveals and a story that slides sideways. Typography does most of the moving.</p>
+          </div>
+        </div>
+        <a class="open" href="concept-c-editorial-cinematic.html">Open concept C <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="strip">
+        <figure class="frame"><img src="previews/c-1.jpg" width="720" height="450" loading="lazy" alt="Concept C at the top of the page: a very large headline, Your business. Beyond today., over thin orbit rings."><figcaption><b>0%</b><span>Arrive, headline at full size</span></figcaption></figure>
+        <figure class="frame"><img src="previews/c-2.jpg" width="720" height="450" loading="lazy" alt="Concept C services stage mid-slide: OrbitStudio arrives from the right as the previous panel leaves, with a counter pill at the top."><figcaption><b>45%</b><span>Services slide in sideways, one at a time</span></figcaption></figure>
+        <figure class="frame"><img src="previews/c-3.jpg" width="720" height="450" loading="lazy" alt="Concept C small-business section: a blue to violet gradient fills the screen behind the heading Technology should work for you."><figcaption><b>65%</b><span>The small-business card grows to fill the screen</span></figcaption></figure>
+        <figure class="frame"><img src="previews/c-4.jpg" width="720" height="450" loading="lazy" alt="Concept C how-we-work steps: numbered cards stacking on top of one another beside a vertical progress rail."><figcaption><b>80%</b><span>Step cards stack beside a progress rail</span></figcaption></figure>
+      </div>
+      <p class="scrollnote">Frames are captured at the share of the page already scrolled. The real thing moves between them.</p>
+      <div class="c-body">
+        <div>
+          <h3>What moves</h3>
+          <ul class="moves">
+            <li><b>The hero splits and opens a portal.</b> The headline is set very large. As you scroll its words fly apart around a star, rings expand, and a circular portal grows from the star until it fills the screen with the colour of the next section.</li>
+            <li><b>A ticker that feels your scroll.</b> A two-row marquee of the service names and your two guiding phrases speeds up and skews with scroll speed.</li>
+            <li><b>Services travel sideways</b> while the page stays pinned. Each one slides in with a large outlined numeral behind it, a background tint that crossfades, a progress bar, and a counter pill that also jumps between services.</li>
+            <li><b>Cards that grow and stack.</b> The small-business card expands from a rounded card to a full-screen gradient. The how-we-work steps stack as cards, each dimming as the next arrives, with a rail that fills as you go. The footer opens like a curtain onto an outlined wordmark.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Where it fits</h3>
+          <p>Keeps the pinned, one-idea-per-screen pacing of dccakes.ca but carries it with type and colour instead of photography. Because the words carry the page, it leans least on illustration and suits a brand that wants to sound confident and plain-spoken.</p>
+          <p class="watch"><b>Watch for:</b> the portal wipe animates a full-screen clip, so check it on a mid-range phone. The pointer-driven tilt of the hero rings and the magnetic buttons only apply to mouse users.</p>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="block" aria-labelledby="glance-h">
+    <div class="wrap">
+      <p class="eyebrow">Side by side</p>
+      <h2 id="glance-h">How the three differ</h2>
+      <p class="sub">Same page underneath. The differences are in the first screen, the services section and how much the pointer matters.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways on narrow screens">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">A &middot; Orbit Journey</th><th scope="col">B &middot; Agent Console</th><th scope="col">C &middot; Editorial Cinematic</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Big idea</th><td>One scene. Scrolling travels through an orbit.</td><td>The page is alive. An agent reads along and shows work in progress.</td><td>A film in type. Very large headlines, wipes and a sideways story.</td></tr>
+            <tr><th scope="row">First screen</th><td>Canvas orbit scrubbed by scroll. Four named planets appear and the headline fades.</td><td>Headline beside a live orbit and a scripted &ldquo;try a challenge&rdquo; console.</td><td>Headline splits apart, a star ignites and a portal wipes into the next section.</td></tr>
+            <tr><th scope="row">Services</th><td>Pinned for about four screens of scrolling. The orbit turns, with a 01 / 04 counter and a jump rail.</td><td>Normal scrolling. Queued, running and ready states, with tilt and spotlight under the pointer.</td><td>Pinned and sliding sideways, one at a time, with outlined numerals and a counter pill.</td></tr>
+            <tr><th scope="row">Pinned scroll</th><td>Hero and services.</td><td>None to speak of. The how-we-work heading stays fixed beside its steps.</td><td>Hero, services and the stacking step cards.</td></tr>
+            <tr><th scope="row">Pointer</th><td>The hero scene leans slightly toward the pointer. Magnetic buttons.</td><td>Agent orb follows the pointer. Cards tilt. Magnetic buttons.</td><td>Hero rings tilt toward the pointer. Magnetic buttons.</td></tr>
+            <tr><th scope="row">Phones (900px and below)</th><td>Nothing pins. The orbit sits under the headline.</td><td>Console and artwork stack under the headline. The agent becomes a status pill.</td><td>The hero still plays, shorter. Services stack vertically.</td></tr>
+            <tr><th scope="row">Reduce motion</th><td>Static and fully readable.</td><td>Static and fully readable.</td><td>Static and fully readable.</td></tr>
+            <tr><th scope="row">Choose it if</th><td>You want one memorable moment that explains the brand name.</td><td>You want the site itself to demonstrate agentic AI.</td><td>You want confident, copy-led storytelling.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="borrowed-h">
+    <div class="wrap">
+      <p class="eyebrow">From dccakes.ca</p>
+      <h2 id="borrowed-h">What was borrowed, and where it shows up</h2>
+      <p class="sub">Patterns only. None of their imagery, wording or code is used.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Techniques table, scrolls sideways on narrow screens">
+        <table>
+          <thead><tr><th scope="col">On dccakes.ca</th><th scope="col">Here</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A tall hero that plays as you scroll while the copy fades</th><td>A: canvas orbit scrubbed by scroll. C: the headline splits and a portal wipes. B: the hero artwork and console drift away.</td></tr>
+            <tr><th scope="row">A pinned stage that cycles items with a counter</th><td>A: the services stage with 01 / 04. C: services sliding sideways with a counter pill.</td></tr>
+            <tr><th scope="row">Copy that stays put beside moving content</th><td>B: the how-we-work heading beside the scrolling run log. C: the step rail beside stacking cards.</td></tr>
+            <tr><th scope="row">A header that starts clear and turns solid with blur</th><td>All three.</td></tr>
+            <tr><th scope="row">A small cue that invites the first scroll</th><td>All three.</td></tr>
+            <tr><th scope="row">No pinning when motion is reduced</th><td>All three show a still, fully readable page.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="notes-h">
+    <div class="wrap">
+      <p class="eyebrow">Before any of this goes live</p>
+      <h2 id="notes-h">What stays the same, and what needs an owner</h2>
+      <div class="two">
+        <div>
+          <h3>Shared by all three</h3>
+          <ul class="plain">
+            <li><b>Your wording.</b> Every heading, paragraph and button label comes from your page. The concepts add only interface labels such as counters and section names.</li>
+            <li><b>Your look.</b> The navy ground, blue to violet gradient and Inter. Concept B adds one monospaced face for its console labels.</li>
+            <li><b>Native scrolling.</b> No scroll hijacking, so keyboard, trackpad and touch behave normally.</li>
+            <li><b>Plain fallbacks.</b> With Reduce motion on, or without script, nothing is hidden or pinned.</li>
+            <li><b>Self-contained.</b> One HTML file each. The only outside request is the typeface from Google Fonts.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Needs an owner</h3>
+          <ul class="plain">
+            <li><b>Remove the review pill.</b> The A, B, C switcher is scaffolding. Delete the <code>concept-switcher</code> element and its styles from the one you choose.</li>
+            <li><b>AI disclosure (Legal, DPO).</b> Concept B&rsquo;s console is a scripted illustration and says so. If it is ever wired to a live agent, visitors must be told they are dealing with AI. That is an input for Legal and the DPO.</li>
+            <li><b>Wording and claims (Marketing).</b> No statistics, client names or testimonials were added. Concept B&rsquo;s example challenges and status labels are new copy and need approval.</li>
+            <li><b>Fonts (DPO).</b> Self-host Inter before launch rather than calling Google&rsquo;s servers.</li>
+            <li><b>Testing (Engineering).</b> Checked in headless Chrome at desktop, laptop, tablet and phone sizes. Safari, Firefox, real phones and screen readers are still to do.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Source files and build notes are in <code>docs/marketing/website-concepts</code>. Nothing here has been committed to the repository or put on the live site.</div>
+</footer>
+
+</body>
+</html>
