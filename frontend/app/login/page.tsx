@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getMe, hasStoredSession, login, setLoginNotice } from "@/lib/api-client";
 import {
@@ -74,6 +74,10 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  // True while the move to the dashboard is in progress. Using a transition
+  // (instead of leaving `loading` set) means it switches itself back off.
+  const [navigating, startNavigation] = useTransition();
+  const busy = loading || navigating;
 
   // Already signed in: go straight to the landing page for this role.
   useEffect(() => {
@@ -118,13 +122,21 @@ function LoginForm() {
       callsSinceLastLogin: session.calls_since_last_login ?? 0,
     });
 
+    // Next keeps this page mounted, hidden, once the user navigates away, and
+    // shows it again with its state when they come back to /login (sign out,
+    // idle timeout, expired session). Reset the form now, or the next visit
+    // opens on a stuck "Signing in..." button with the last user's email and
+    // password still filled in.
+    setEmail("");
+    setPassword("");
+    setLoading(false);
+
     // Office_Admin lands on the admin overview; everyone else on the
     // front-desk dashboard.
-    router.push(
-      isOfficeAdmin(session.profile.role)
-        ? APP_ROUTES.admin
-        : APP_ROUTES.dashboard
-    );
+    const destination = isOfficeAdmin(session.profile.role)
+      ? APP_ROUTES.admin
+      : APP_ROUTES.dashboard;
+    startNavigation(() => router.push(destination));
   }
 
   return (
@@ -226,10 +238,10 @@ function LoginForm() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={busy}
             className="w-full rounded-lg bg-gradient-to-r from-[#367EE9] to-[#7159E8] p-3 font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign in"}
+            {busy ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
