@@ -1,0 +1,1771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Digital Orbit — AI, automation and digital solutions built around small and medium-sized businesses." />
+<meta name="theme-color" content="#080F20" />
+<!-- Google Search Console: verify ownership with ONE of these.
+     Preferred: add the DNS TXT record Search Console gives you for the domain (no code change, covers every subdomain).
+     Or paste the meta tag Search Console gives you below, then remove the comment markers.
+     Do not use the "Google Analytics" method: analytics only loads after a visitor accepts, so Google would not see it.
+<meta name="google-site-verification" content="PASTE-YOUR-TOKEN-HERE" />
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does Digital Orbit do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Digital Orbit helps small and medium-sized businesses use AI, automation, creative services, and custom software to improve customer communication, marketing, and day-to-day operations. Its four products are OrbitSales, OrbitDesk, OrbitStudio, and OrbitFlow, coordinated through Mission Control. Each product is customized for the client’s industry and firm so it matches their business needs, services, terminology, and processes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What types of businesses does Digital Orbit work with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Digital Orbit works with small and medium-sized local businesses, including healthcare and dental practices, home-service companies, legal and professional firms, automotive and veterinary businesses, retailers, and other service-based businesses that want to improve how they attract, serve, and follow up with customers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does each of Digital Orbit’s products do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OrbitSales supports lead generation, outbound sales, follow-up, and pipeline activity. OrbitDesk provides AI voice receptionists and phone, messaging, and customer-engagement solutions. OrbitStudio covers branding, websites, video, social media, and digital presence. OrbitFlow automates business workflows and builds connected systems and custom software. Mission Control sits on top of the four products, bringing visibility, coordination, and approvals together."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will Digital Orbit’s AI agents take actions independently?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The AI agents handle repetitive, time-consuming work such as answering routine enquiries, collecting information, preparing drafts, organizing follow-ups, and updating records. A human remains in the loop for decisions that affect the business process, customer commitments, pricing, or external communication. The level of independence is configured around the client’s rules and approval requirements."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does human-in-the-loop control work in practice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For example, OrbitSales can research a prospect, identify a relevant business signal, and prepare a personalized outreach draft. Before anything is sent, the owner or sales lead reviews it in Mission Control and approves, edits, or rejects it. The AI does the legwork, while the human keeps control of the decision."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can Digital Orbit connect with the software and systems my business already uses?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, where the existing system provides a suitable integration method, such as an API, webhook, calendar connection, or approved data access. Digital Orbit first reviews the current workflow and confirms what can be connected safely before recommending an implementation approach."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does a typical Digital Orbit project take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Timelines depend on the scope and the systems involved. A focused first implementation typically takes about one to two weeks after discovery and agreement on the approach. Larger custom software, multi-system integrations, and phased rollouts are scheduled separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does it cost to work with Digital Orbit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pricing depends on the product, scope, integrations, and level of ongoing support required. Digital Orbit starts by understanding the business problem and current workflow, then provides a scoped recommendation and quote before implementation begins."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Digital Orbit work with businesses in Orangeville, Caledon, and Brampton?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Digital Orbit works with businesses in Orangeville, Caledon, Brampton, and the surrounding Dufferin County area. It focuses on practical AI, automation, creative, and software solutions designed around how each local business operates."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I get started with Digital Orbit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with a discovery conversation about your business, current systems, and the problem you want to solve. Digital Orbit will identify the most practical first step, explain the recommended product or service, and outline the scope, timeline, and next actions."
+      }
+    }
+  ]
+}
+</script>
+<link rel="icon" href="data:," />
+<title>Digital Orbit — Building What's Next</title>
+<script>
+/* "js" = scripting available. "fx" = motion allowed: every hidden/pinned/scrubbed state in the CSS hangs off html.fx,
+   so no-JS and prefers-reduced-motion visitors get the plain, fully visible page. */
+(function(){var d=document.documentElement;d.className+=" js";try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" fx";}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#080F20; --bg-deep:#060B18; --section:#0E1A32; --card:#152745; --card-2:#162847;
+    --grad-a:#367EE9; --grad-b:#7159E8; --link:#8DB8FF; --eyebrow:#B8CEEF; --body:#F1F5FC; --muted:#9FAFC8; --white:#FFFFFF;
+    --hairline:rgba(141,184,255,.16); --hairline-soft:rgba(141,184,255,.09);
+    --header-h:84px; --wrap:1240px;
+    /* deeper blue/violet behind text so white copy clears AA contrast */
+    --btn-a:#2D6FE0; --btn-b:#6247DC; --blue-deep:#2563D6; --violet-deep:#5B3FD0;
+    --ease:cubic-bezier(.19,.7,.22,1);
+    --footer-h:0px;
+    --u:min(1vw,1.55vh); /* viewport-fitting unit for the pinned horizontal stage */
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--body);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden; overflow-x:clip; /* clip (not hidden) so position:sticky keeps working */
+  }
+  ::selection{ background:var(--grad-b); color:#fff; }
+  a{ color:var(--link); text-decoration:none; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--link); outline-offset:3px; border-radius:4px; }
+  img,svg{ display:block; }
+  p{ margin:0; }
+  section{ position:relative; }
+  .wrap{ max-width:var(--wrap); margin:0 auto; padding:0 clamp(20px,4.5vw,56px); }
+  h1,h2,h3{ color:var(--white); margin:0; font-weight:800; letter-spacing:-.035em; line-height:1.04; text-wrap:balance; }
+  .grad-text{
+    background:linear-gradient(92deg,var(--grad-a) 5%,#8FA8F5 48%,var(--grad-b) 95%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  }
+  .grad-text.sweep{ background-size:230% 100%; background-position:100% 50%; }
+  .eyebrow{
+    color:var(--eyebrow); font-size:12.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase;
+    margin:0; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--grad-a); flex:none; box-shadow:0 0 12px rgba(54,126,233,.9); }
+  .muted{ color:var(--muted); }
+
+  /* ---------- Header (as the current page) ---------- */
+  header{
+    position:fixed; inset:0 0 auto 0; z-index:60; background:transparent; border-bottom:1px solid transparent;
+    transition:background-color .45s ease, border-color .45s ease;
+  }
+  header.scrolled{ background:rgba(8,15,32,.96); border-bottom-color:var(--hairline-soft); }
+  .header-inner{
+    max-width:1440px; margin:0 auto; padding:0 clamp(20px,3.5vw,48px); height:var(--header-h);
+    display:flex; align-items:center; justify-content:space-between; gap:24px; transition:height .45s ease;
+  }
+  header.scrolled .header-inner{ height:60px; }
+  .brand{ display:flex; align-items:center; gap:12px; color:var(--white); flex:none; min-height:44px; }
+  .brand .mark{ width:42px; height:30px; transition:width .45s ease,height .45s ease; flex:none; }
+  header.scrolled .brand .mark{ width:32px; height:23px; }
+  .brand .wordmark{ font-weight:800; letter-spacing:.22em; font-size:15px; white-space:nowrap; transition:font-size .45s ease; }
+  header.scrolled .brand .wordmark{ font-size:13.5px; }
+  nav.main{ display:flex; align-items:center; gap:clamp(18px,2.6vw,38px); }
+  nav.main a{
+    color:var(--body); font-size:15px; font-weight:500; padding:10px 2px; min-height:44px; display:inline-flex; align-items:center;
+    transition:color .25s ease,filter .25s ease;
+  }
+  nav.main a:hover{ color:var(--white); filter:brightness(1.15); }
+  .menu-btn{
+    display:none; align-items:center; gap:8px; background:transparent; border:1px solid rgba(141,184,255,.4); border-radius:999px;
+    color:var(--white); font:inherit; font-size:14.5px; font-weight:600; padding:9px 16px; min-height:44px; cursor:pointer; flex:none;
+  }
+  .mobile-nav{
+    display:none; flex-direction:column; background:rgba(8,15,32,.98); border-bottom:1px solid var(--hairline-soft);
+    padding:8px clamp(20px,3.5vw,48px) 16px;
+  }
+  .mobile-nav.open{ display:flex; }
+  .mobile-nav a{
+    color:var(--body); font-size:16px; font-weight:500; padding:12px 4px; min-height:48px; display:flex; align-items:center;
+    border-bottom:1px solid var(--hairline-soft);
+  }
+  .mobile-nav a:last-child{ border-bottom:none; }
+  .btn-talk{
+    flex:none; display:inline-flex; align-items:center; gap:9px; color:var(--white); font-weight:600; font-size:15px;
+    border:1px solid rgba(141,184,255,.55); border-radius:999px; padding:11px 22px; min-height:46px;
+    transition:filter .25s ease,border-color .25s ease,padding .45s ease;
+  }
+  header.scrolled .btn-talk{ padding:8px 18px; min-height:44px; }
+  .btn-talk:hover{ filter:brightness(1.25); border-color:var(--link); }
+  .btn-talk .arr{ font-size:14px; line-height:1; }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:10px; background:linear-gradient(100deg,var(--btn-a),var(--btn-b));
+    color:#fff; font-weight:700; font-size:16px; padding:17px 28px; border-radius:10px; min-height:56px;
+    box-shadow:0 12px 34px rgba(54,126,233,.28); transition:filter .25s ease;
+  }
+  .btn-primary:hover{ filter:brightness(1.12); }
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:10px; color:var(--link); font-weight:600; font-size:16px;
+    padding:17px 10px; min-height:56px; transition:filter .25s ease;
+  }
+  .btn-ghost:hover{ filter:brightness(1.2); }
+
+  /* ================================================================
+     MOTION SYSTEM — everything below that hides, pins or scrubs is
+     scoped to html.fx (motion allowed + JS running).
+     ================================================================ */
+  [data-fx]{ will-change:transform; }
+  html.fx .rv{ opacity:0; transform:translate3d(0,34px,0); transition:opacity .9s var(--ease) var(--d,0s),transform 1.1s var(--ease) var(--d,0s); }
+  html.fx .rv.in{ opacity:1; transform:none; }
+  .ml{ display:block; }
+  html.fx .ml{ overflow:hidden; padding-bottom:.16em; margin-bottom:-.16em; }
+  html.fx .ml .mi{ display:block; transform:translate3d(0,115%,0); transition:transform 1.15s var(--ease) var(--d,0s); }
+  html.fx .in .mi{ transform:none; }
+  .wd{ display:inline-block; }
+  html.fx .wd{ opacity:.16; }
+  @keyframes wUp{ from{ transform:translateY(115%); } }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(46px); } }
+  @keyframes cueDrop{
+    0%{ transform:scaleY(0); transform-origin:top; } 45%{ transform:scaleY(1); transform-origin:top; }
+    55%{ transform:scaleY(1); transform-origin:bottom; } 100%{ transform:scaleY(0); transform-origin:bottom; }
+  }
+  .fu{ animation:fadeUp 1.05s var(--ease) var(--fd,0s) backwards; }
+
+  /* ---------- Hero: sticky 300vh stage, kinetic type, portal wipe ---------- */
+  .hero{ background:var(--bg); }
+  .hero-stage{
+    position:relative; min-height:100vh; min-height:100svh; overflow:hidden; display:flex; align-items:center; --cy:54%;
+    background:
+      radial-gradient(1100px 620px at 82% 42%,rgba(54,126,233,.16),rgba(54,126,233,0) 62%),
+      radial-gradient(800px 500px at 8% 90%,rgba(113,89,232,.09),rgba(113,89,232,0) 60%),
+      var(--bg);
+  }
+  html.fx .hero{ height:300vh; }
+  html.fx .hero-stage{ position:sticky; top:0; height:100vh; height:100svh; min-height:0; }
+  .hero-glow{
+    position:absolute; inset:0; pointer-events:none; opacity:.4;
+    background:radial-gradient(52vw 36vw at 50% var(--cy),rgba(113,89,232,.30),rgba(54,126,233,.12) 45%,rgba(54,126,233,0) 72%);
+  }
+  .hero-tilt{ position:absolute; inset:0; pointer-events:none; perspective:1400px; z-index:1; }
+  .hero-orbit{ position:absolute; left:0; top:var(--cy); width:100%; aspect-ratio:1/1; margin-top:-50%; }
+  .hero-orbit svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .hero-orbit ellipse,.hero-orbit .rc{ fill:none; vector-effect:non-scaling-stroke; }
+  .hero-star{
+    display:none; position:absolute; left:50%; top:var(--cy); width:clamp(90px,10.5vw,180px); aspect-ratio:1;
+    z-index:5; pointer-events:none; transform:translate(-50%,-50%) scale(0);
+  }
+  html.fx .hero-star{ display:block; }
+  .hero-star svg{ position:relative; width:100%; height:100%; }
+  .star-glow{
+    position:absolute; inset:-110%; border-radius:50%;
+    background:radial-gradient(circle,rgba(141,184,255,.55) 0,rgba(113,89,232,.22) 28%,rgba(113,89,232,0) 62%);
+  }
+  .hero-inner{
+    position:relative; z-index:3; width:100%; max-width:1600px; margin:0 auto;
+    padding:calc(var(--header-h) + clamp(6px,2vh,22px)) clamp(20px,4vw,64px) clamp(76px,12vh,124px);
+  }
+  .hero h1{
+    font-size:clamp(46px,min(10.4vw,19vh),212px); line-height:.9; letter-spacing:-.055em;
+    margin:clamp(14px,2.6vh,28px) 0 clamp(20px,3.6vh,38px);
+  }
+  .hl{ display:block; white-space:nowrap; overflow:hidden; padding:0 .06em .16em; margin:0 -.06em -.16em; }
+  .hl .w{ display:inline-block; animation:wUp 1.2s var(--ease) var(--wd,0s) backwards; }
+  .intro-done .hl{ overflow:visible; }
+  .hero-lower{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:22px clamp(24px,5vw,80px); align-items:end; }
+  .hero .sub1{ font-size:clamp(18px,1.6vw,22px); font-weight:500; margin:0 0 12px; }
+  .hero .sub2{ color:var(--muted); font-size:clamp(16px,1.3vw,18.5px); max-width:56ch; }
+  .hero-ctas{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; }
+  .hero-strip{ position:absolute; left:0; right:0; bottom:0; z-index:2; border-top:1px solid var(--hairline-soft); }
+  .strip-in{
+    max-width:1600px; margin:0 auto; padding:18px clamp(20px,4vw,64px) 20px; display:flex; align-items:center; justify-content:flex-end; gap:16px;
+    color:var(--eyebrow); font-size:12px; font-weight:600; letter-spacing:.26em;
+  }
+  .strip-in .dash{ width:14px; height:1px; background:var(--link); flex:none; }
+  .scroll-cue{
+    position:absolute; left:50%; bottom:76px; transform:translateX(-50%); z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px;
+    color:var(--muted); font-size:10.5px; font-weight:600; letter-spacing:.34em; text-indent:.34em; text-transform:uppercase;
+    transition:opacity .5s ease; pointer-events:none;
+  }
+  .scroll-cue .line{ width:1px; height:38px; background:linear-gradient(var(--link),rgba(141,184,255,0)); animation:cueDrop 2.2s ease-in-out infinite; }
+  .scroll-cue.gone{ opacity:0; }
+  @media (max-height:760px){ .scroll-cue{ display:none; } }
+  .portal,.portal-ring{ display:none; position:absolute; pointer-events:none; }
+  html.fx .portal,html.fx .portal-ring{ display:block; }
+  .portal{ inset:0; z-index:4; background:var(--section); clip-path:circle(0px at 50% 54%); }
+  .portal-ring{
+    z-index:4; left:50%; top:var(--cy); width:1000px; height:1000px; margin:-500px 0 0 -500px; border-radius:50%; opacity:0;
+    background:radial-gradient(circle closest-side,rgba(14,26,50,0) 82%,rgba(113,89,232,.18) 90%,rgba(141,184,255,.7) 96.5%,rgba(54,126,233,0) 100%);
+    transform:scale(0);
+  }
+  /* ---------- Marquee band (speed + skew follow scroll velocity) ---------- */
+  .marquee{ background:var(--bg); border-bottom:1px solid var(--hairline-soft); padding:clamp(26px,4.5vw,60px) 0; overflow:hidden; }
+  .mq-row{ display:flex; width:max-content; white-space:nowrap; }
+  .mq-row + .mq-row{ margin-top:clamp(2px,.6vw,10px); }
+  .mq-group{ display:flex; flex:none; align-items:center; }
+  .mq-item{ font-size:clamp(44px,8.6vw,156px); font-weight:800; letter-spacing:-.045em; line-height:1.1; color:var(--white); }
+  .mq-row.o .mq-item{ color:var(--bg); -webkit-text-stroke:3px rgba(141,184,255,.6); paint-order:stroke fill; }
+  .mq-star{ width:clamp(20px,3.6vw,58px); height:clamp(20px,3.6vw,58px); flex:none; margin:0 clamp(16px,2.6vw,44px); fill:var(--link); }
+
+  /* ---------- About ---------- */
+  .about{ background:var(--section); padding:clamp(80px,13vh,160px) 0 clamp(90px,15vh,180px); overflow:hidden; }
+  html.fx .about{ margin-top:-14vh; } /* the heading rises as the hero stage releases, so there is no empty screen after the portal wipe */
+  .about .wrap{ position:relative; z-index:1; max-width:1400px; }
+  .about-deco{ position:absolute; right:-18vw; top:8%; width:62vw; max-width:900px; aspect-ratio:1; pointer-events:none; opacity:.9; }
+  .about-deco svg{ width:100%; height:100%; overflow:visible; }
+  .about-deco ellipse{ fill:none; vector-effect:non-scaling-stroke; }
+  .about h2{ font-size:clamp(40px,6.6vw,118px); line-height:.98; letter-spacing:-.05em; margin:24px 0 clamp(36px,7vh,80px); }
+  .statement{
+    font-size:clamp(30px,5vw,82px); line-height:1.08; letter-spacing:-.04em; font-weight:700; color:#fff; max-width:19em; margin:0;
+  }
+  .about-cols{
+    display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,6vw,110px);
+    margin-top:clamp(44px,9vh,110px); padding-top:clamp(28px,4.5vh,52px); border-top:1px solid var(--hairline);
+  }
+  .about-cols p{ color:var(--muted); font-size:clamp(17px,1.55vw,22px); line-height:1.6; max-width:44ch; }
+
+  /* ---------- Solutions intro ---------- */
+  .sol-intro{ background:var(--bg); padding:clamp(100px,16vh,190px) 0 clamp(56px,8vh,96px); }
+  .sol-intro .wrap{ max-width:1400px; }
+  .sol-intro h2{ font-size:clamp(44px,7.6vw,132px); line-height:.96; letter-spacing:-.05em; margin:24px 0 clamp(28px,5vh,52px); }
+  .sol-intro .side{ color:var(--muted); font-size:clamp(17px,1.5vw,20px); max-width:46ch; margin-left:auto; }
+  .sol-intro .side strong{ color:var(--body); font-weight:600; }
+
+  /* ---------- Services: pinned horizontal scroll (desktop) / vertical stack (static + mobile) ---------- */
+  .hs{ background:var(--bg); }
+  .hs-stage{ position:relative; }
+  .hs-bg,.hs-ui,.hs-bar{ display:none; }
+  .hs-panel{ position:relative; padding:clamp(80px,12vh,130px) 0; border-top:1px solid var(--hairline-soft); overflow:hidden; }
+  .hs-panel.p1{ background:linear-gradient(180deg,#0A1428,#0B1730); }
+  .hs-panel.p2{ background:linear-gradient(180deg,#0C1834,#0E1A32); }
+  .hs-panel.p3{ background:linear-gradient(180deg,#0E1733,#111834); }
+  .hs-panel.p4{ background:linear-gradient(180deg,#0B1530,#0A132A); }
+  .hs-grid{
+    position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(36px,5.5vw,96px); align-items:center;
+    width:100%; max-width:var(--wrap); margin:0 auto; padding:0 clamp(20px,4.5vw,56px);
+  }
+  .hs-panel.flip .hs-text{ order:2; } .hs-panel.flip .hs-visual{ order:1; }
+  .hs-num{
+    position:absolute; z-index:0; right:-2vw; top:4%; font-weight:900; font-size:clamp(150px,34vw,460px); line-height:.8; letter-spacing:-.06em;
+    color:transparent; -webkit-text-stroke:1.5px rgba(141,184,255,.2); pointer-events:none; user-select:none;
+  }
+  .hs-panel.flip .hs-num{ right:auto; left:-2vw; }
+  .panel-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:34px; }
+  .panel-num{ font-size:14px; font-weight:600; letter-spacing:.14em; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .panel-icon{
+    width:52px; height:52px; border-radius:50%; flex:none; border:1px solid rgba(141,184,255,.4);
+    display:flex; align-items:center; justify-content:center; color:var(--link);
+  }
+  .panel-cat{ color:var(--eyebrow); font-size:12.5px; font-weight:700; letter-spacing:.24em; margin:0 0 14px; }
+  .hs-panel h3{ font-size:clamp(40px,4.6vw,64px); margin-bottom:22px; letter-spacing:-.045em; }
+  .hs-panel h3 .dotp{ color:var(--link); -webkit-text-fill-color:var(--link); }
+  .panel-desc{ color:var(--muted); font-size:18px; max-width:52ch; margin:0 0 30px; }
+  .caps{ list-style:none; margin:0 0 36px; padding:0; }
+  .caps li{ display:flex; gap:13px; align-items:baseline; padding:9px 0; font-size:16.5px; color:var(--body); }
+  .caps li::before{ content:"✓"; color:var(--link); font-weight:700; font-size:15px; flex:none; transform:translateY(1px); }
+  .panel-link{
+    display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--hairline); padding-top:22px;
+    color:var(--body); font-size:15.5px; font-weight:500; min-height:44px; transition:filter .25s ease;
+  }
+  .panel-link:hover{ filter:brightness(1.3); }
+  .panel-link .arr{ color:var(--link); font-size:19px; }
+  .hs-visual{ display:flex; align-items:center; justify-content:center; }
+  .visual-card{
+    position:relative; width:100%; max-width:520px; aspect-ratio:1/1.02; background:linear-gradient(160deg,var(--card),var(--card-2));
+    border:1px solid var(--hairline-soft); border-radius:14px; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .visual-card::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(420px 300px at 50% 42%,rgba(113,89,232,.14),rgba(113,89,232,0) 65%);
+  }
+  .visual-card svg{ width:74%; height:auto; position:relative; z-index:1; }
+  .visual-tag{ position:absolute; left:22px; bottom:20px; z-index:2; color:var(--muted); font-size:11.5px; font-weight:600; letter-spacing:.22em; }
+
+  @media (min-width:901px){
+    html.fx .hs{ height:calc(100svh + 300vw); } /* JS refines this to stage height + 3 panel widths */
+    html.fx .hs-stage{ position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+    html.fx .hs-bg{ display:block; position:absolute; inset:0; }
+    html.fx .hs-bg i{ position:absolute; inset:0; opacity:0; }
+    html.fx .hs-bg i:nth-child(1){ background:radial-gradient(900px 620px at 78% 46%,rgba(54,126,233,.17),rgba(54,126,233,0) 62%),linear-gradient(180deg,#0A1428,#0B1730); opacity:1; }
+    html.fx .hs-bg i:nth-child(2){ background:radial-gradient(900px 620px at 22% 46%,rgba(113,89,232,.19),rgba(113,89,232,0) 62%),linear-gradient(180deg,#0C1834,#0E1A32); }
+    html.fx .hs-bg i:nth-child(3){ background:radial-gradient(900px 620px at 78% 46%,rgba(113,89,232,.17),rgba(113,89,232,0) 62%),linear-gradient(180deg,#0E1733,#111834); }
+    html.fx .hs-bg i:nth-child(4){ background:radial-gradient(900px 620px at 22% 46%,rgba(54,126,233,.19),rgba(54,126,233,0) 62%),linear-gradient(180deg,#0B1530,#0A132A); }
+    html.fx .hs-track{ position:absolute; inset:0; display:flex; width:100%; will-change:transform; }
+    html.fx .hs-panel{
+      flex:0 0 100%; width:100%; height:100%; border-top:0; background:none; overflow:hidden; display:flex; align-items:center;
+      padding:max(112px,calc(var(--u)*8.6)) 0 calc(var(--u)*3.2);
+    }
+    html.fx .hs-grid{ max-width:1560px; padding:0 clamp(40px,6vw,120px); gap:calc(var(--u)*6); }
+    html.fx .hs-num{ font-size:calc(var(--u)*36); top:auto; bottom:-7vh; left:-1vw; right:auto; } /* sits behind the text column so the outline stays visible */
+    html.fx .hs-panel.flip .hs-num{ left:auto; right:-1vw; }
+    html.fx .hs-text,html.fx .hs-visual,html.fx .hs-num,html.fx .visual-card svg{ will-change:transform; }
+    html.fx .hs-panel .rv{ opacity:1; transform:none; transition:none; }
+    html.fx .panel-top{ margin-bottom:calc(var(--u)*2.2); }
+    html.fx .panel-icon{ width:calc(var(--u)*3.6); height:calc(var(--u)*3.6); min-width:40px; min-height:40px; }
+    html.fx .panel-cat{ margin-bottom:calc(var(--u)*1); }
+    html.fx .hs-panel h3{ font-size:calc(var(--u)*5.8); margin-bottom:calc(var(--u)*1.4); }
+    html.fx .panel-desc{ font-size:clamp(15px,calc(var(--u)*1.28),21px); margin-bottom:calc(var(--u)*1.8); }
+    html.fx .caps{ margin-bottom:calc(var(--u)*2); }
+    html.fx .caps li{ font-size:clamp(14.5px,calc(var(--u)*1.2),19px); padding:calc(var(--u)*.5) 0; }
+    html.fx .panel-link{ padding-top:calc(var(--u)*1.4); font-size:clamp(14.5px,calc(var(--u)*1.12),17px); }
+    html.fx .visual-card{ max-width:calc(var(--u)*38); margin-inline:auto; }
+    html.fx .hs-ui{
+      display:flex; align-items:center; gap:6px; position:absolute; z-index:5; top:66px; left:50%; transform:translateX(-50%);
+      height:44px; padding:0 6px 0 18px; border-radius:999px; background:rgba(8,15,32,.62); border:1px solid var(--hairline);
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    }
+    .hs-count{ font-size:13px; font-weight:700; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; margin-right:10px; white-space:nowrap; }
+    .hs-count #hsNow{ color:#fff; }
+    .hs-nav{ display:flex; gap:2px; }
+    .hs-nav button{
+      font:600 13px/1 "Inter",system-ui,sans-serif; letter-spacing:.02em; color:var(--eyebrow); background:transparent; border:0; border-radius:999px;
+      padding:0 14px; height:36px; cursor:pointer; transition:background .3s ease,color .3s ease;
+    }
+    .hs-nav button:hover{ color:#fff; background:rgba(141,184,255,.12); }
+    .hs-nav button[aria-current="true"]{ background:linear-gradient(100deg,var(--blue-deep),var(--violet-deep)); color:#fff; }
+    html.fx .hs-bar{ display:block; position:absolute; z-index:5; left:0; right:0; bottom:0; height:3px; background:rgba(141,184,255,.14); }
+    .hs-bar i{ display:block; height:100%; background:linear-gradient(90deg,var(--grad-a),var(--grad-b)); transform-origin:left center; transform:scaleX(0); }
+  }
+  /* ---------- SMB: expanding gradient card ---------- */
+  .smb{ background:var(--bg); }
+  .smb-card{
+    position:relative; overflow:hidden; color:#fff; padding:clamp(96px,15vh,170px) 0;
+    background:
+      radial-gradient(900px 600px at 88% 8%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),
+      radial-gradient(700px 500px at 6% 100%,rgba(20,20,90,.35),rgba(20,20,90,0) 70%),
+      linear-gradient(135deg,var(--blue-deep) 0%,#4A50D4 55%,var(--violet-deep) 100%);
+  }
+  html.fx .smb-card{ min-height:112vh; display:flex; align-items:center; clip-path:inset(7vh 4vw 7vh 4vw round 40px); }
+  .smb-card .wrap{ position:relative; z-index:1; width:100%; max-width:1400px; }
+  .smb-card .eyebrow{ color:rgba(255,255,255,.94); }
+  .smb-grid{ display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(28px,6vw,100px); align-items:center; margin-top:clamp(20px,4vh,44px); }
+  .smb-visual{ display:flex; align-items:center; justify-content:center; }
+  .smb-visual svg{ width:min(100%,460px); height:auto; overflow:visible; }
+  .smb h2{ font-size:clamp(40px,6.2vw,104px); line-height:.98; letter-spacing:-.05em; margin:0 0 clamp(22px,4vh,38px); }
+  .smb .grad-text{ background-image:linear-gradient(92deg,#FFFFFF 0%,#DCE9FF 45%,#E3D8FF 100%); }
+  .smb-copy p{ color:rgba(255,255,255,.93); font-size:clamp(17px,1.4vw,20.5px); margin:0 0 20px; max-width:58ch; }
+  .smb-copy p:first-child{ color:#fff; font-size:clamp(19px,1.8vw,26px); font-weight:500; line-height:1.45; }
+  .smb-copy p:last-child{ margin-bottom:0; }
+
+  /* ---------- How we work: sticky stacked cards ---------- */
+  .how{ background:var(--bg); padding:clamp(100px,15vh,170px) 0 clamp(90px,14vh,150px); }
+  .how .wrap{ max-width:1400px; }
+  .how h2{ font-size:clamp(40px,6.6vw,112px); line-height:.98; letter-spacing:-.05em; margin:24px 0 clamp(24px,4vh,44px); }
+  .how .side{ color:var(--muted); font-size:clamp(17px,1.5vw,20px); max-width:46ch; margin-left:auto; }
+  .stack{ display:grid; grid-template-columns:clamp(54px,7vw,110px) minmax(0,1fr); gap:clamp(12px,2vw,32px); margin-top:clamp(40px,7vh,84px); }
+  .rail{ position:sticky; top:104px; align-self:start; height:min(54vh,440px); display:flex; justify-content:center; }
+  .rail-line{ position:absolute; left:50%; top:14px; bottom:14px; width:2px; margin-left:-1px; border-radius:2px; background:rgba(141,184,255,.16); overflow:hidden; }
+  .rail-fill{ display:block; width:100%; height:100%; background:linear-gradient(180deg,var(--grad-a),var(--grad-b)); transform-origin:top center; transform:scaleY(0); }
+  .rail-nodes{ position:relative; display:flex; flex-direction:column; justify-content:space-between; align-items:center; height:100%; }
+  .rail-node{
+    width:30px; height:30px; border-radius:50%; border:1px solid rgba(141,184,255,.4); background:var(--bg); color:var(--muted);
+    font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; transition:background .4s ease,color .4s ease,box-shadow .4s ease,border-color .4s ease;
+  }
+  .rail-node.on{ background:linear-gradient(135deg,var(--blue-deep),var(--violet-deep)); border-color:transparent; color:#fff; box-shadow:0 0 18px rgba(84,120,240,.6); }
+  .cards{ display:flex; flex-direction:column; gap:clamp(48px,12vh,150px); }
+  /* a real flex item (not padding) so the sticky range runs on and the full stack holds before it releases */
+  html.fx .cards::after{ content:""; flex:none; height:clamp(160px,60vh,560px); }
+  .scard{
+    position:relative; overflow:hidden; border-radius:24px; border:1px solid var(--hairline-soft);
+    background:linear-gradient(165deg,var(--card),#101F3C); padding:clamp(26px,4.2vw,64px);
+    display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(18px,4vw,72px); align-items:center;
+    min-height:clamp(320px,58vh,540px); transform-origin:50% 0;
+  }
+  html.fx .scard{ position:sticky; top:calc(92px + var(--i,0)*26px); will-change:transform; }
+  .scard::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--grad-a),var(--grad-b)); }
+  .scard .dim{ position:absolute; inset:0; background:#060B18; opacity:0; pointer-events:none; border-radius:inherit; z-index:3; }
+  .s-num{
+    display:block; font-weight:900; font-size:clamp(86px,13vw,220px); line-height:.8; letter-spacing:-.06em; color:#142644;
+    -webkit-text-stroke:3px rgba(141,184,255,.55); paint-order:stroke fill; font-variant-numeric:tabular-nums;
+  }
+  .step-when{ font-size:clamp(24px,3.1vw,50px); font-weight:800; letter-spacing:-.035em; line-height:1.05; color:#fff; margin:clamp(14px,2.4vh,26px) 0 0; }
+  .scard h3{ font-size:clamp(28px,3.2vw,52px); letter-spacing:-.04em; margin-bottom:16px; }
+  .scard .s-right p{ color:var(--muted); font-size:clamp(16px,1.25vw,19px); max-width:48ch; }
+  .how-note{
+    margin:clamp(36px,6vh,64px) 0 0; text-align:center; color:var(--body); font-size:clamp(16px,1.3vw,19px);
+    display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+  }
+  .how-note svg{ flex:none; }
+
+  /* ---------- Contact ---------- */
+  .contact{
+    background:radial-gradient(900px 480px at 50% 108%,rgba(113,89,232,.16),rgba(113,89,232,0) 62%),var(--bg-deep);
+    text-align:center; padding:clamp(110px,18vh,200px) 0; overflow:hidden;
+  }
+  .contact .wrap{ position:relative; z-index:1; max-width:1500px; }
+  .contact-deco{ position:absolute; left:calc(50% - min(75vw,850px)); top:calc(46% - min(75vw,850px)); width:min(150vw,1700px); aspect-ratio:1; pointer-events:none; }
+  .contact-deco svg{ width:100%; height:100%; overflow:visible; }
+  .contact-deco ellipse{ fill:none; vector-effect:non-scaling-stroke; }
+  .contact .eyebrow{ justify-content:center; }
+  .contact h2{ font-size:clamp(34px,8.2vw,136px); line-height:.92; letter-spacing:-.055em; margin:26px 0 clamp(22px,4vh,40px); }
+  .contact h2 .ml{ text-align:center; }
+  .contact .lede{ color:var(--muted); font-size:clamp(17px,1.4vw,19px); max-width:56ch; margin:0 auto clamp(32px,5vh,48px); }
+  .contact .fine{ margin:26px 0 0; font-size:15.5px; color:var(--muted); }
+  .magnetic{ will-change:transform; }
+
+  /* ---------- Footer: curtain reveal ---------- */
+  footer{ background:var(--bg-deep); border-top:1px solid var(--hairline-soft); padding:clamp(28px,5vh,56px) 0 78px; overflow:hidden; }
+  .foot-spacer{ display:none; }
+  .fw{ text-align:center; margin:0 0 clamp(18px,3vh,34px); line-height:.84; }
+  .fw span{
+    display:inline-block; font-weight:900; white-space:nowrap; letter-spacing:-.045em; font-size:clamp(40px,12.4vw,300px); line-height:.9; padding-bottom:.06em;
+    color:var(--bg-deep); -webkit-text-stroke:3px rgba(141,184,255,.5); paint-order:stroke fill;
+  }
+  .footer-inner{ display:flex; align-items:center; justify-content:space-between; gap:18px 32px; flex-wrap:wrap; max-width:1500px; }
+  .footer-inner .brand .wordmark{ font-size:13px; }
+  .footer-mid{ color:var(--muted); font-size:14.5px; }
+  .footer-right{ color:var(--muted); font-size:14px; }
+  html.fx main{ position:relative; z-index:2; background:var(--bg); }
+  html.fx .foot-spacer{ display:block; height:var(--footer-h); }
+  html.fx footer{ position:fixed; left:0; right:0; bottom:0; z-index:1; } /* stays in the accessibility tree; focusing it scrolls the page to the end (see JS) */
+
+  /* ---------- Extra delight: scroll-progress orbit indicator ---------- */
+  .orbit-ind{ display:none; }
+  html.fx .orbit-ind{
+    display:grid; place-items:center; position:fixed; right:clamp(14px,2vw,28px); bottom:clamp(14px,2vw,28px); z-index:70; width:56px; height:56px; border-radius:50%;
+    background:rgba(8,15,32,.78); border:1px solid rgba(141,184,255,.22); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:transform .3s ease,border-color .3s ease;
+  }
+  html.fx .orbit-ind:hover{ transform:scale(1.08); border-color:var(--link); }
+  .orbit-ind svg{ width:46px; height:46px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1020px){
+    .about-cols{ gap:clamp(24px,4vw,48px); }
+  }
+  @media (max-width:900px){
+    nav.main{ display:none; }
+    .menu-btn{ display:inline-flex; }
+    html.fx .hero{ height:225vh; }
+    .hero-lower{ grid-template-columns:1fr; }
+    .scroll-cue{ display:none; }
+    .about-cols{ grid-template-columns:1fr; }
+    .sol-intro .side,.how .side{ margin-left:0; }
+    .hs-grid{ grid-template-columns:1fr; }
+    .hs-panel.flip .hs-text{ order:1; } .hs-panel.flip .hs-visual{ order:2; }
+    .hs-num{ font-size:clamp(150px,52vw,300px); top:14px; right:-4vw; opacity:.8; }
+    .hs-panel.flip .hs-num{ left:auto; right:-4vw; }
+    .visual-card{ max-width:440px; margin:0 auto; aspect-ratio:4/3.1; }
+    .visual-card svg{ width:56%; }
+    html.fx .smb-card{ min-height:0; clip-path:inset(3vh 3.5vw 3vh 3.5vw round 26px); }
+    .smb-grid{ grid-template-columns:1fr; }
+    .smb-visual svg{ width:min(64%,300px); }
+    .stack{ grid-template-columns:1fr; }
+    .rail{ display:none; }
+    .scard{ grid-template-columns:1fr; }
+    html.fx .scard{ top:calc(76px + var(--i,0)*14px); }
+    html.fx .cards::after{ height:clamp(100px,38vh,320px); }
+    .hs-text,.hs-visual,.hs-num,.visual-card,.visual-card svg,.hs-track,.hs-bg i{ will-change:auto; }
+    .s-num{ font-size:clamp(76px,24vw,130px); }
+    .footer-inner{ flex-direction:column; align-items:flex-start; }
+  }
+  @media (max-width:640px){
+    body{ font-size:16px; }
+    .hero h1{ font-size:clamp(44px,17vw,92px); line-height:.92; }
+    .hl{ white-space:normal; }
+    .hl .w{ display:block; }
+    .hero-ctas .btn-primary,.hero-ctas .btn-ghost{ width:100%; justify-content:center; }
+    .header-inner{ padding:0 14px; gap:10px; }
+    .brand{ gap:8px; }
+    .brand .mark{ width:32px; height:23px; }
+    .brand .wordmark{ font-size:11.5px; letter-spacing:.13em; }
+    header.scrolled .brand .wordmark{ font-size:11.5px; }
+    .menu-btn{ padding:8px 12px; font-size:13.5px; min-height:44px; }
+    .btn-talk,header.scrolled .btn-talk{ padding:8px 13px; font-size:13.5px; min-height:44px; }
+    .strip-in{ font-size:11.5px; letter-spacing:.16em; flex-direction:column; align-items:flex-end; gap:2px; padding-bottom:16px; }
+    .strip-in .dash{ display:none; }
+    .hero-orbit{ opacity:.6; }
+    .orbit-ind{ width:48px; height:48px; }
+    .orbit-ind svg{ width:40px; height:40px; }
+  }
+
+  /* ---------- Reduced motion + failure fallback: plain, fully visible page ---------- */
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+  }
+  html.no-anim *,html.no-anim *::before,html.no-anim *::after{ animation:none !important; }
+  html.no-anim [data-fx]{ transform:none !important; opacity:1 !important; clip-path:none !important; visibility:visible !important; }
+  html.no-anim .rv{ opacity:1 !important; transform:none !important; }
+  html.no-anim .ml .mi{ transform:none !important; }
+  html.no-anim .wd{ opacity:1 !important; }
+  html.no-anim .scard .dim{ opacity:0 !important; }
+
+
+  /* ================================================================
+     FINAL BUILD ADDITIONS: header fit, FAQ, analytics consent, notch and phone comfort
+     ================================================================ */
+
+  /* ---------- Header: below 1000px the Menu button replaces the inline links, so six links never crowd the logo ---------- */
+  @media (max-width:1000px){
+    nav.main{ display:none; }
+    .menu-btn{ display:inline-flex; }
+  }
+  .menu-btn span{ display:inline-block; transition:transform .3s var(--ease); }
+  .menu-btn[aria-expanded="true"] span{ transform:rotate(180deg); }
+  header.menu-open{ background:rgba(8,15,32,.98); border-bottom-color:var(--hairline-soft); }
+  .mobile-nav{ max-height:calc(100vh - var(--header-h)); max-height:calc(100svh - var(--header-h)); overflow-y:auto; overscroll-behavior:contain; }
+  .mobile-nav .mn-cta{
+    margin-top:14px; justify-content:center; gap:10px; min-height:54px; border:0; border-radius:10px;
+    color:#fff; font-weight:700; background:linear-gradient(100deg,var(--btn-a),var(--btn-b));
+  }
+  @media (min-width:641px){
+    .mobile-nav .mn-cta{ display:none; }
+    .mobile-nav a:nth-last-child(2){ border-bottom:none; }
+  }
+  @media (max-width:640px){
+    .btn-talk{ display:none; } /* the same link sits at the foot of the open menu and in the hero */
+  }
+
+  /* ---------- Phones and tablets: product cards are text only (the pictures belong to the desktop layout) ---------- */
+  @media (max-width:900px){
+    .hs-visual{ display:none; }
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq{ background:var(--bg); padding:clamp(100px,15vh,170px) 0 clamp(90px,14vh,150px); border-top:1px solid var(--hairline-soft); }
+  .faq .wrap{ max-width:1400px; }
+  .faq-grid{ display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(32px,6vw,110px); align-items:start; }
+    .faq h2{ font-size:clamp(40px,5.8vw,92px); line-height:.98; letter-spacing:-.05em; margin:24px 0 clamp(20px,3.5vh,34px); }
+  .faq .side{ color:var(--muted); font-size:clamp(17px,1.5vw,20px); max-width:38ch; }
+  .faq .side a,.faq-a a{ color:var(--link); text-decoration:underline; text-underline-offset:3px; }
+  .faq-list{ border-top:1px solid var(--hairline); }
+  .faq-item{ border-bottom:1px solid var(--hairline); }
+  .faq-item summary{
+    list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:20px;
+    padding:clamp(18px,2.4vh,26px) 4px; min-height:64px; color:var(--white);
+    font-size:clamp(18px,1.6vw,23px); font-weight:600; letter-spacing:-.02em; line-height:1.3;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary:focus-visible{ outline:2px solid var(--link); outline-offset:-2px; border-radius:8px; }
+  .faq-q{ transition:color .25s ease; }
+  .faq-item summary:hover .faq-q{ color:var(--link); }
+  .faq-ic{ flex:none; position:relative; width:38px; height:38px; border-radius:50%; border:1px solid rgba(141,184,255,.4); transition:background .3s ease,border-color .3s ease; }
+  .faq-ic::before,.faq-ic::after{
+    content:""; position:absolute; left:50%; top:50%; width:13px; height:1.8px; margin:-.9px 0 0 -6.5px; border-radius:2px;
+    background:var(--link); transition:transform .4s var(--ease),background .3s ease;
+  }
+  .faq-ic::after{ transform:rotate(90deg); }
+  .faq-item[open] .faq-ic{ background:linear-gradient(135deg,var(--blue-deep),var(--violet-deep)); border-color:transparent; }
+  .faq-item[open] .faq-ic::before,.faq-item[open] .faq-ic::after{ background:#fff; }
+  .faq-item[open] .faq-ic::after{ transform:rotate(0deg); }
+  .faq-a{ padding:0 62px clamp(22px,3vh,30px) 4px; }
+  .faq-a p{ color:var(--muted); font-size:clamp(16px,1.25vw,18.5px); line-height:1.65; max-width:62ch; }
+  @keyframes faqIn{ from{ opacity:0; transform:translateY(-8px); } }
+  html.fx .faq-item[open] .faq-a{ animation:faqIn .55s var(--ease) both; }
+  @media (min-width:901px) and (min-height:640px){
+    .faq-intro{ position:sticky; top:clamp(96px,14vh,140px); }
+  }
+  @media (max-width:900px){
+    .faq-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:640px){
+    .faq-a{ padding-right:4px; }
+  }
+
+  /* ---------- Analytics consent banner (inserted by script, and only when analytics is switched on) ---------- */
+  .ck{
+    position:fixed; z-index:90; left:max(14px,env(safe-area-inset-left)); bottom:max(14px,env(safe-area-inset-bottom)); width:min(440px,calc(100vw - 28px));
+    background:rgba(11,21,42,.98); border:1px solid rgba(141,184,255,.3); border-radius:16px; padding:18px 18px 16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55); color:var(--body); font-size:14.5px; line-height:1.55;
+  }
+  .ck-t{ margin:0 0 6px; color:#fff; font-size:16px; font-weight:700; letter-spacing:-.01em; }
+  .ck-d{ margin:0; color:var(--muted); }
+  .ck-d a{ color:var(--link); text-decoration:underline; text-underline-offset:3px; }
+  .ck-btns{ display:flex; gap:10px; margin-top:14px; }
+  .ck-btns button{ /* Accept and Decline are styled identically on purpose: equal prominence */
+    flex:1 1 0; min-height:46px; padding:0 14px; cursor:pointer; color:#fff; font:600 14.5px/1 "Inter",system-ui,sans-serif;
+    background:rgba(141,184,255,.14); border:1px solid rgba(141,184,255,.55); border-radius:10px; transition:background .25s ease;
+  }
+  .ck-btns button:hover{ background:rgba(141,184,255,.26); }
+  @media (max-width:640px){
+    .ck{ left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); bottom:max(10px,env(safe-area-inset-bottom)); width:auto; }
+  }
+
+  /* ---------- Footer links ---------- */
+  .footer-right{ display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
+  .foot-links{ display:inline-flex; flex-wrap:wrap; gap:0 18px; }
+  .foot-links a,.foot-links button{
+    display:inline-flex; align-items:center; min-height:44px; padding:0; color:var(--muted); font:inherit; background:none; border:0; cursor:pointer;
+    text-decoration:underline; text-underline-offset:3px; transition:color .25s ease;
+  }
+  .foot-links a:hover,.foot-links button:hover{ color:#fff; }
+  .foot-links [hidden]{ display:none; }
+
+  /* ---------- Small and short screens: the hero must always show its headline and its main button ---------- */
+  @media (max-width:640px){
+    :root{ --header-h:72px; }
+  }
+  @media (max-width:640px) and (max-height:830px) and (orientation:portrait){
+    .hero-inner{ padding-bottom:28px; }
+    .hero h1{ margin:14px 0 20px; }
+    .hero-strip{ display:none; } /* decorative; the same two phrases return in the ticker below */
+  }
+  @media (max-width:640px) and (max-height:760px) and (orientation:portrait){
+    .hero h1{ font-size:clamp(40px,min(17vw,9.4vh),92px); margin:12px 0 16px; }
+    .hero .sub2{ display:none; }
+    .hero-ctas{ gap:10px 20px; }
+    .hero-ctas .btn-primary{ min-height:52px; padding-top:14px; padding-bottom:14px; }
+    .hero-ctas .btn-ghost{ min-height:48px; padding-top:12px; padding-bottom:12px; }
+  }
+  @media (max-width:640px) and (max-height:620px) and (orientation:portrait){
+    .hero .eyebrow{ display:none; }
+    .hero .sub1{ font-size:16.5px; }
+  }
+  @media (max-height:540px) and (orientation:landscape){ /* phones on their side, and very short windows */
+    :root{ --header-h:56px; }
+    header.scrolled .header-inner{ height:52px; }
+    .hero-inner{ padding-top:calc(var(--header-h) + 6px); padding-bottom:16px; }
+    .hero .eyebrow,.hero .sub2,.hero-strip{ display:none; }
+    .hero h1{ font-size:clamp(36px,min(10.4vw,19vh),212px); margin:4px 0 12px; }
+    .hl{ white-space:nowrap; }
+    .hl .w{ display:inline-block; }
+    .hero .sub1{ margin:0; font-size:clamp(15px,3.8vh,19px); }
+    .hero-lower{ grid-template-columns:1fr; gap:8px; }
+    .hero-ctas{ flex-wrap:nowrap; gap:0 14px; }
+    .hero-ctas .btn-primary,.hero-ctas .btn-ghost{ width:auto; white-space:nowrap; min-height:48px; padding-top:12px; padding-bottom:12px; }
+    .hero-ctas .btn-primary{ padding-left:22px; padding-right:22px; }
+    .hero-ctas .btn-ghost{ padding-left:6px; padding-right:6px; }
+  }
+  @media (max-height:540px) and (orientation:landscape) and (min-width:741px){
+    .hero-lower{ grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 24px; }
+  }
+  @media (max-height:540px) and (orientation:landscape){ /* the stacked step cards must fit a short screen, so they go compact */
+    .scard{ min-height:0; padding:18px 22px; grid-template-columns:auto minmax(0,1fr); gap:6px 24px; align-items:center; }
+    .s-num{ font-size:60px; -webkit-text-stroke:2px rgba(141,184,255,.55); }
+    .step-when{ font-size:18px; margin:6px 0 0; }
+    .scard h3{ font-size:22px; margin-bottom:6px; }
+    .scard .s-right p{ font-size:15px; line-height:1.5; }
+    .cards{ gap:28px; }
+  }
+
+  /* ---------- Notches and landscape phones: keep content out from under the camera cut-out ---------- */
+  .wrap{ padding-left:max(clamp(20px,4.5vw,56px),env(safe-area-inset-left)); padding-right:max(clamp(20px,4.5vw,56px),env(safe-area-inset-right)); }
+  .header-inner,.mobile-nav{ padding-left:max(clamp(20px,3.5vw,48px),env(safe-area-inset-left)); padding-right:max(clamp(20px,3.5vw,48px),env(safe-area-inset-right)); }
+  .hero-inner,.strip-in{ padding-left:max(clamp(20px,4vw,64px),env(safe-area-inset-left)); padding-right:max(clamp(20px,4vw,64px),env(safe-area-inset-right)); }
+  html.fx .orbit-ind{ right:max(clamp(14px,2vw,28px),env(safe-area-inset-right)); bottom:max(clamp(14px,2vw,28px),env(safe-area-inset-bottom)); }
+  footer{ padding-bottom:max(78px,calc(env(safe-area-inset-bottom) + 64px)); }
+  @media (max-width:640px){
+    .header-inner{ padding-left:max(14px,env(safe-area-inset-left)); padding-right:max(14px,env(safe-area-inset-right)); }
+  }
+
+  /* ---------- Mission Control: one feature line closes every product's capability list ---------- */
+  .caps li.mc,html.fx .caps li.mc{ align-items:center; margin-top:10px; padding:10px 15px; border-radius:12px; background:rgba(141,184,255,.07); border:1px solid rgba(141,184,255,.22); line-height:1.5; }
+  .caps li.mc::before{ content:""; width:12px; height:12px; box-sizing:border-box; border:1.6px solid var(--link); border-radius:50%; background:radial-gradient(circle,var(--link) 0 2.2px,transparent 2.8px); font-size:0; transform:none; }
+  .caps li.mc > span{ color:var(--muted); }
+  .caps li.mc b{ color:#fff; font-weight:700; }
+  @media (min-width:901px) and (max-height:760px){ /* short desktop windows: the big numeral and the counter already say which product this is, which frees room for the extra line */
+    html.fx .panel-top{ display:none; }
+    html.fx .caps li.mc{ margin-top:6px; padding:7px 13px; }
+  }
+  @media (min-width:901px) and (max-height:640px){ /* very short windows: tighten the spacing a little more so the longer list still clears the counter pill */
+    html.fx .caps li{ padding-top:3px; padding-bottom:3px; }
+    html.fx .caps li.mc{ margin-top:4px; padding:6px 12px; }
+    html.fx .caps{ margin-bottom:10px; }
+    html.fx .panel-desc{ margin-bottom:10px; }
+    html.fx .hs-panel h3{ margin-bottom:6px; }
+    html.fx .panel-cat{ margin-bottom:6px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"/></symbol>
+</svg>
+
+<header id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="#home" aria-label="Digital Orbit — home">
+      <svg class="mark" viewBox="0 0 48 34" fill="none" aria-hidden="true">
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(-24 24 17)" stroke="#367EE9" stroke-width="1.6"/>
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(24 24 17)" stroke="#7159E8" stroke-width="1.6"/>
+        <path d="M24 10.5 L26.2 14.8 L30.5 17 L26.2 19.2 L24 23.5 L21.8 19.2 L17.5 17 L21.8 14.8 Z" fill="#DCE9FF"/>
+      </svg>
+      <span class="wordmark">DIGITAL&nbsp;ORBIT</span>
+    </a>
+    <nav class="main" aria-label="Primary">
+      <a href="#home">Home</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#about">About</a>
+      <a href="#how-we-work">How we work</a>
+      <a href="#faq">FAQs</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px;flex:none;">
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav">Menu <span aria-hidden="true">&#9662;</span></button>
+      <a class="btn-talk" href="mailto:hello@digitalorbit.ca">Let&rsquo;s talk <span class="arr" aria-hidden="true">&#8599;</span></a>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
+    <a href="#home">Home</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#about">About</a>
+    <a href="#how-we-work">How we work</a>
+    <a href="#faq">FAQs</a>
+    <a href="#contact">Contact</a>
+    <a class="mn-cta" href="mailto:hello@digitalorbit.ca">Let&rsquo;s talk <span aria-hidden="true">&#8599;</span></a>
+  </nav>
+</header>
+
+<!-- Extra delight: scroll-progress orbit indicator (ring = progress, star turns with scroll) -->
+<a class="orbit-ind" id="orbitInd" href="#home" aria-label="Back to top" data-fx>
+  <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+    <defs><linearGradient id="indGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#367EE9"/><stop offset="1" stop-color="#7159E8"/></linearGradient></defs>
+    <circle cx="28" cy="28" r="24" stroke="rgba(141,184,255,.2)" stroke-width="2"/>
+    <circle id="indProg" cx="28" cy="28" r="24" stroke="url(#indGrad)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 28 28)"/>
+    <circle id="indHead" cx="28" cy="4" r="3.2" fill="#8DB8FF"/>
+    <path id="indStar" d="M28 19 L30.2 25.8 L37 28 L30.2 30.2 L28 37 L25.8 30.2 L19 28 L25.8 25.8 Z" fill="#DCE9FF"/>
+  </svg>
+</a>
+
+<main id="home">
+
+  <!-- ============ HERO: sticky stage, kinetic type, portal wipe into About ============ -->
+  <section class="hero" id="hero" aria-labelledby="heroTitle">
+    <div class="hero-stage" id="heroStage">
+      <div class="hero-glow" id="heroGlow" aria-hidden="true" data-fx></div>
+      <div class="hero-tilt" aria-hidden="true">
+        <div class="hero-orbit" id="heroOrbit" data-fx>
+          <svg viewBox="-500 -500 1000 1000" fill="none" focusable="false">
+            <g id="ringsRoot">
+              <g class="rg" data-rx="440" data-ry="170" data-tilt="-24" data-spin="55" data-sat="0.4" data-ss="1" transform="rotate(-24)">
+                <ellipse rx="440" ry="170" stroke="#7159E8" stroke-width="1.4" opacity=".85"/><circle class="sat" cx="440" cy="0" r="4.6" fill="#B8CEEF"/>
+              </g>
+              <g class="rg" data-rx="440" data-ry="170" data-tilt="24" data-spin="-70" data-sat="2.3" data-ss="-.8" transform="rotate(24)">
+                <ellipse rx="440" ry="170" stroke="#367EE9" stroke-width="1.4" opacity=".9"/><circle class="sat" cx="440" cy="0" r="4.6" fill="#8DB8FF"/>
+              </g>
+              <g class="rg" data-rx="300" data-ry="112" data-tilt="-24" data-spin="110" data-sat="4.1" data-ss="1.3" transform="rotate(-24)">
+                <ellipse rx="300" ry="112" stroke="#8DB8FF" stroke-width="1.1" opacity=".4"/><circle class="sat" cx="300" cy="0" r="3.6" fill="#DCE9FF"/>
+              </g>
+              <g class="rg" data-rx="300" data-ry="112" data-tilt="24" data-spin="-95" data-sat="1" data-ss="-1.1" transform="rotate(24)">
+                <ellipse rx="300" ry="112" stroke="#8DB8FF" stroke-width="1.1" opacity=".3"/><circle class="sat" cx="300" cy="0" r="3.6" fill="#B8CEEF"/>
+              </g>
+              <circle class="rc" r="220" stroke="#8DB8FF" stroke-width="1" opacity=".14"/>
+              <circle class="rc" r="480" stroke="#7159E8" stroke-width="1" opacity=".12"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="hero-star" id="heroStar" aria-hidden="true">
+        <span class="star-glow"></span>
+        <svg viewBox="-60 -60 120 120"><path d="M0 -58 L13 -14 L58 0 L13 14 L0 58 L-13 14 L-58 0 L-13 -14 Z" fill="#DCE9FF"/></svg>
+      </div>
+
+      <div class="hero-inner">
+        <p class="eyebrow fu" id="heroEyebrow" style="--fd:.55s" data-fx><span class="dot" aria-hidden="true"></span>Technology that moves business forward</p>
+        <h1 id="heroTitle">
+          <span class="hl"><span class="w" style="--wd:.05s" data-fx>Your</span> <span class="w" style="--wd:.17s" data-fx>business.</span></span>
+          <span class="hl"><span class="w" style="--wd:.29s" data-fx>In</span> <span class="w" style="--wd:.41s" data-fx><span class="grad-text">AI orbit.</span></span></span>
+        </h1>
+        <div class="hero-lower" id="heroLower" data-fx>
+          <div class="hero-sub">
+            <p class="sub1 lead fu" style="--fd:.7s">AI, automation and digital solutions built around you.</p>
+            <p class="sub2 fu" style="--fd:.82s">We help small and medium-sized businesses put technology to work. From intelligent AI agents to custom software, we turn business challenges into practical digital solutions.</p>
+          </div>
+          <div class="hero-ctas fu" style="--fd:.94s">
+            <a class="btn-primary magnetic" href="mailto:hello@digitalorbit.ca" data-fx>Let&rsquo;s explore your idea <span aria-hidden="true">&#8599;</span></a>
+            <a class="btn-ghost" href="#solutions">Explore our solutions <span aria-hidden="true">&#8595;</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-strip fu" id="heroStrip" style="--fd:1.1s" data-fx>
+        <div class="strip-in"><span>People first</span><span class="dash" aria-hidden="true"></span><span>Technology with purpose</span></div>
+      </div>
+      <div class="scroll-cue" id="scrollCue" aria-hidden="true"><span>Scroll</span><span class="line"></span></div>
+      <div class="portal" id="portal" aria-hidden="true" data-fx></div>
+      <div class="portal-ring" id="portalRing" aria-hidden="true" data-fx></div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="about" id="about">
+    <div class="about-deco" id="aboutDeco" aria-hidden="true" data-fx>
+      <svg viewBox="-500 -500 1000 1000" fill="none" focusable="false">
+        <ellipse rx="470" ry="190" transform="rotate(-24)" stroke="rgba(113,89,232,.45)" stroke-width="1.2"/>
+        <ellipse rx="470" ry="190" transform="rotate(24)" stroke="rgba(54,126,233,.45)" stroke-width="1.2"/>
+        <ellipse rx="300" ry="116" transform="rotate(-24)" stroke="rgba(141,184,255,.22)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="wrap">
+      <p class="eyebrow rv" data-reveal>01 / Who we are</p>
+      <h2 data-reveal>
+        <span class="ml"><span class="mi">Big-business technology.</span></span>
+        <span class="ml" style="--d:.12s"><span class="mi"><span class="grad-text sweep">Built for your small business.</span></span></span>
+      </h2>
+      <p class="statement" data-words>You don&rsquo;t need a large technology department to work smarter.</p>
+      <div class="about-cols">
+        <p data-words data-ws=".92" data-wspan=".42">Digital Orbit helps small and medium-sized businesses make technology work for them. We combine artificial intelligence, automation, creative capabilities and software development to solve real operational and customer challenges.</p>
+        <p data-words data-ws=".92" data-wspan=".42">We start with your business needs, not a one-size-fits-all product. Then we design and build a solution that makes sense for your goals, people and budget.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KINETIC MARQUEE (decorative repetition of existing copy) ============ -->
+  <section class="marquee" id="marquee" aria-hidden="true">
+    <div class="mq-row" data-fx>
+      <div class="mq-group"><span class="mq-item">OrbitSales</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitDesk</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitStudio</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitFlow</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg></div>
+      <div class="mq-group"><span class="mq-item">OrbitSales</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitDesk</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitStudio</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">OrbitFlow</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg></div>
+    </div>
+    <div class="mq-row o" data-fx>
+      <div class="mq-group"><span class="mq-item">People first</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">Technology with purpose</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg></div>
+      <div class="mq-group"><span class="mq-item">People first</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg><span class="mq-item">Technology with purpose</span><svg class="mq-star" viewBox="0 0 24 24"><use href="#sparkle"/></svg></div>
+    </div>
+  </section>
+
+  <!-- ============ SOLUTIONS INTRO ============ -->
+  <section class="sol-intro" id="solutions">
+    <div class="wrap">
+      <p class="eyebrow rv" data-reveal>02 / What we do</p>
+      <h2 data-reveal>
+        <span class="ml"><span class="mi">One partner.</span></span>
+        <span class="ml" style="--d:.12s"><span class="mi"><span class="grad-text sweep">Many possibilities.</span></span></span>
+      </h2>
+      <p class="side rv" data-reveal style="--d:.2s">Four connected areas of expertise. Start with one business challenge or bring us a bigger idea. We&rsquo;ll work with you to shape the right solution.</p>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES: pinned horizontal scroll ============ -->
+  <section class="hs" id="services" aria-label="Our solutions">
+    <div class="hs-stage" id="hsStage">
+      <div class="hs-bg" id="hsBg" aria-hidden="true"><i data-fx></i><i data-fx></i><i data-fx></i><i data-fx></i></div>
+      <div class="hs-track" id="hsTrack" data-fx>
+
+        <!-- 01 ORBIT SALES (AI and personal agents) -->
+        <article class="hs-panel p1" aria-labelledby="orbitsales-title">
+          <span class="hs-num" aria-hidden="true" data-fx>01</span>
+          <div class="hs-grid">
+            <div class="hs-text" data-fx>
+              <div class="panel-top rv" data-reveal>
+                <span class="panel-num">01</span>
+                <span class="panel-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/></svg>
+                </span>
+              </div>
+              <p class="panel-cat rv" data-reveal style="--d:.05s">AI &amp; Personal Agents</p>
+              <h3 id="orbitsales-title" class="rv" data-reveal style="--d:.1s">OrbitSales<span class="dotp">.</span></h3>
+              <p class="panel-desc rv" data-reveal style="--d:.15s">Automate your sales flow. From lead generation and outreach to follow-up and pipeline activity, we build AI agents that do the legwork while your team approves what goes out.</p>
+              <ul class="caps">
+                <li class="rv" data-reveal style="--d:.2s">Personal and business AI agents</li>
+                <li class="rv" data-reveal style="--d:.26s">Workflow intelligence and automation assistants</li>
+                <li class="rv" data-reveal style="--d:.32s">Knowledge management and AI-powered search</li>
+                <li class="rv" data-reveal style="--d:.38s">Enterprise AI solutions</li>
+                <li class="mc rv" data-reveal style="--d:.44s"><span><b>Mission Control</b>: dashboard, reporting, approvals and auditing</span></li>
+              </ul>
+              <a class="panel-link rv" data-reveal style="--d:.5s" href="mailto:hello@digitalorbit.ca?subject=OrbitSales%20enquiry">Built around your requirements <span class="arr" aria-hidden="true">&#8599;</span></a>
+            </div>
+            <div class="hs-visual" data-fx>
+              <div class="visual-card rv" data-reveal data-fx aria-hidden="true">
+                <svg viewBox="0 0 300 300" fill="none" data-fx>
+                  <circle cx="150" cy="150" r="118" stroke="#367EE9" stroke-width="1" opacity=".35"/>
+                  <ellipse cx="150" cy="150" rx="128" ry="52" transform="rotate(-24 150 150)" stroke="#7159E8" stroke-width="1.3"/>
+                  <ellipse cx="150" cy="150" rx="128" ry="52" transform="rotate(38 150 150)" stroke="#367EE9" stroke-width="1.3"/>
+                  <circle cx="150" cy="150" r="34" stroke="#8DB8FF" stroke-width="1.2"/>
+                  <path d="M150 132 L155.5 144.5 L168 150 L155.5 155.5 L150 168 L144.5 155.5 L132 150 L144.5 144.5 Z" fill="#DCE9FF"/>
+                  <circle cx="238" cy="92" r="4" fill="#8DB8FF"/>
+                  <circle cx="66" cy="212" r="3.4" fill="#B8CEEF" opacity=".8"/>
+                </svg>
+                <span class="visual-tag">ORBITSALES — AI &amp; PERSONAL AGENTS</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 ORBIT DESK -->
+        <article class="hs-panel p2 flip" aria-labelledby="orbitdesk-title">
+          <span class="hs-num" aria-hidden="true" data-fx>02</span>
+          <div class="hs-grid">
+            <div class="hs-text" data-fx>
+              <div class="panel-top rv" data-reveal>
+                <span class="panel-num">02</span>
+                <span class="panel-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <p class="panel-cat rv" data-reveal style="--d:.05s">Voice &amp; Customer Engagement</p>
+              <h3 id="orbitdesk-title" class="rv" data-reveal style="--d:.1s">OrbitDesk<span class="dotp">.</span></h3>
+              <p class="panel-desc rv" data-reveal style="--d:.15s">Transform how your business communicates. From intelligent phone answering to connected customer engagement, we build voice and messaging solutions around your customers.</p>
+              <ul class="caps">
+                <li class="rv" data-reveal style="--d:.2s">AI voice assistants and virtual receptionists</li>
+                <li class="rv" data-reveal style="--d:.26s">Intelligent call management and phone automation</li>
+                <li class="rv" data-reveal style="--d:.32s">AI contact centres</li>
+                <li class="rv" data-reveal style="--d:.38s">WhatsApp, SMS and customer engagement</li>
+                <li class="mc rv" data-reveal style="--d:.44s"><span><b>Mission Control</b>: dashboard, reporting, approvals and auditing</span></li>
+              </ul>
+              <a class="panel-link rv" data-reveal style="--d:.5s" href="mailto:hello@digitalorbit.ca?subject=OrbitDesk%20enquiry">Built around your requirements <span class="arr" aria-hidden="true">&#8599;</span></a>
+            </div>
+            <div class="hs-visual" data-fx>
+              <div class="visual-card rv" data-reveal data-fx aria-hidden="true">
+                <svg viewBox="0 0 300 300" fill="none" data-fx>
+                  <circle cx="150" cy="150" r="52" stroke="#8DB8FF" stroke-width="1.2"/>
+                  <circle cx="150" cy="150" r="82" stroke="#367EE9" stroke-width="1" opacity=".55"/>
+                  <circle cx="150" cy="150" r="112" stroke="#7159E8" stroke-width="1" opacity=".35"/>
+                  <path d="M150 128 L156.5 143.5 L172 150 L156.5 156.5 L150 172 L143.5 156.5 L128 150 L143.5 143.5 Z" fill="#DCE9FF"/>
+                  <path d="M96 108 a76 76 0 0 1 20 -22" stroke="#8DB8FF" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M204 192 a76 76 0 0 1 -20 22" stroke="#8DB8FF" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+                  <circle cx="232" cy="150" r="4" fill="#8DB8FF"/>
+                  <circle cx="68" cy="150" r="3.4" fill="#B8CEEF" opacity=".8"/>
+                </svg>
+                <span class="visual-tag">ORBITDESK — VOICE &amp; MESSAGING</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 ORBIT STUDIO -->
+        <article class="hs-panel p3" aria-labelledby="orbitstudio-title">
+          <span class="hs-num" aria-hidden="true" data-fx>03</span>
+          <div class="hs-grid">
+            <div class="hs-text" data-fx>
+              <div class="panel-top rv" data-reveal>
+                <span class="panel-num">03</span>
+                <span class="panel-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4 L14.2 9.8 L20 12 L14.2 14.2 L12 20 L9.8 14.2 L4 12 L9.8 9.8 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <p class="panel-cat rv" data-reveal style="--d:.05s">Digital Media &amp; Creative</p>
+              <h3 id="orbitstudio-title" class="rv" data-reveal style="--d:.1s">OrbitStudio<span class="dotp">.</span></h3>
+              <p class="panel-desc rv" data-reveal style="--d:.15s">Bring your brand and ideas to life. We create digital content and media experiences that help businesses build their identity, reach audiences and stay visible.</p>
+              <ul class="caps">
+                <li class="rv" data-reveal style="--d:.18s">Branding, creative design and digital promotion</li>
+                <li class="rv" data-reveal style="--d:.23s">Video, short-form content and media production</li>
+                <li class="rv" data-reveal style="--d:.28s">AI-supported music, dubbing and voice-overs</li>
+                <li class="rv" data-reveal style="--d:.33s">Media editing and social media marketing</li>
+                <li class="rv" data-reveal style="--d:.38s">Business digital presence solutions</li>
+                <li class="mc rv" data-reveal style="--d:.44s"><span><b>Mission Control</b>: dashboard, reporting, approvals and auditing</span></li>
+              </ul>
+              <a class="panel-link rv" data-reveal style="--d:.5s" href="mailto:hello@digitalorbit.ca?subject=OrbitStudio%20enquiry">Built around your requirements <span class="arr" aria-hidden="true">&#8599;</span></a>
+            </div>
+            <div class="hs-visual" data-fx>
+              <div class="visual-card rv" data-reveal data-fx aria-hidden="true">
+                <svg viewBox="0 0 300 300" fill="none" data-fx>
+                  <rect x="62" y="84" width="176" height="118" rx="10" stroke="#367EE9" stroke-width="1.3"/>
+                  <path d="M132 118 L178 143 L132 168 Z" fill="#DCE9FF"/>
+                  <ellipse cx="150" cy="150" rx="136" ry="56" transform="rotate(-18 150 150)" stroke="#7159E8" stroke-width="1.1" opacity=".8"/>
+                  <path d="M226 52 L229.4 61.6 L239 65 L229.4 68.4 L226 78 L222.6 68.4 L213 65 L222.6 61.6 Z" fill="#B8CEEF"/>
+                  <circle cx="78" cy="238" r="3.4" fill="#8DB8FF" opacity=".8"/>
+                  <circle cx="238" cy="226" r="2.6" fill="#B8CEEF" opacity=".7"/>
+                </svg>
+                <span class="visual-tag">ORBITSTUDIO — MEDIA &amp; CREATIVE</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04 ORBIT FLOW -->
+        <article class="hs-panel p4 flip" aria-labelledby="orbitflow-title">
+          <span class="hs-num" aria-hidden="true" data-fx>04</span>
+          <div class="hs-grid">
+            <div class="hs-text" data-fx>
+              <div class="panel-top rv" data-reveal>
+                <span class="panel-num">04</span>
+                <span class="panel-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 12 a8 8 0 1 1 -2.3 -5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 3.5v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <p class="panel-cat rv" data-reveal style="--d:.05s">Automation &amp; Software</p>
+              <h3 id="orbitflow-title" class="rv" data-reveal style="--d:.1s">OrbitFlow<span class="dotp">.</span></h3>
+              <p class="panel-desc rv" data-reveal style="--d:.15s">Make business operations work better. We develop connected systems, automate everyday processes and build custom software around the way your organisation works.</p>
+              <ul class="caps">
+                <li class="rv" data-reveal style="--d:.18s">Business workflow and operations automation</li>
+                <li class="rv" data-reveal style="--d:.23s">CRM, ERP, HR, payroll and finance solutions</li>
+                <li class="rv" data-reveal style="--d:.28s">Custom websites, mobile apps and SaaS platforms</li>
+                <li class="rv" data-reveal style="--d:.33s">Enterprise portals and AI applications</li>
+                <li class="rv" data-reveal style="--d:.38s">Digital transformation consulting</li>
+                <li class="mc rv" data-reveal style="--d:.44s"><span><b>Mission Control</b>: dashboard, reporting, approvals and auditing</span></li>
+              </ul>
+              <a class="panel-link rv" data-reveal style="--d:.5s" href="mailto:hello@digitalorbit.ca?subject=OrbitFlow%20enquiry">Built around your requirements <span class="arr" aria-hidden="true">&#8599;</span></a>
+            </div>
+            <div class="hs-visual" data-fx>
+              <div class="visual-card rv" data-reveal data-fx aria-hidden="true">
+                <svg viewBox="0 0 300 300" fill="none" data-fx>
+                  <circle cx="88" cy="96" r="17" stroke="#8DB8FF" stroke-width="1.4"/>
+                  <circle cx="216" cy="96" r="17" stroke="#367EE9" stroke-width="1.4"/>
+                  <circle cx="152" cy="196" r="17" stroke="#7159E8" stroke-width="1.4"/>
+                  <path d="M105 96 H199 M97 110 L138 182 M207 110 L166 182" stroke="#8DB8FF" stroke-width="1.1" opacity=".55"/>
+                  <path d="M88 88 L92.5 93.5 L88 99 L83.5 93.5 Z" fill="#DCE9FF"/>
+                  <circle cx="216" cy="96" r="4.5" fill="#DCE9FF"/>
+                  <path d="M152 186 L156 192 L152 198 L148 192 Z" fill="#DCE9FF"/>
+                  <ellipse cx="152" cy="146" rx="132" ry="54" transform="rotate(14 152 146)" stroke="#367EE9" stroke-width="1" opacity=".3"/>
+                </svg>
+                <span class="visual-tag">ORBITFLOW — SYSTEMS &amp; SOFTWARE</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="hs-ui">
+        <p class="hs-count" aria-hidden="true"><span id="hsNow">01</span> / 04</p>
+        <nav class="hs-nav" id="hsNav" aria-label="Jump to a solution">
+          <button type="button" data-go="0" aria-current="true">OrbitSales</button>
+          <button type="button" data-go="1">OrbitDesk</button>
+          <button type="button" data-go="2">OrbitStudio</button>
+          <button type="button" data-go="3">OrbitFlow</button>
+        </nav>
+      </div>
+      <div class="hs-bar" aria-hidden="true"><i id="hsBar" data-fx></i></div>
+    </div>
+  </section>
+
+  <!-- ============ SMB: expanding card ============ -->
+  <section class="smb" id="smb">
+    <div class="smb-card" id="smbCard" data-fx>
+      <div class="wrap">
+        <p class="eyebrow rv" data-reveal>03 / Built for small &amp; medium businesses</p>
+        <div class="smb-grid">
+          <div class="smb-visual" aria-hidden="true">
+            <div id="smbBadge" data-fx>
+              <svg viewBox="0 0 300 300" fill="none">
+                <ellipse cx="150" cy="150" rx="132" ry="56" transform="rotate(-26 150 150)" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>
+                <ellipse cx="150" cy="150" rx="132" ry="56" transform="rotate(30 150 150)" stroke="#DCE9FF" stroke-opacity=".75" stroke-width="1.4"/>
+                <ellipse cx="150" cy="150" rx="86" ry="36" transform="rotate(-26 150 150)" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+                <path d="M150 124 L158 142 L176 150 L158 158 L150 176 L142 158 L124 150 L142 142 Z" fill="#fff"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h2 data-reveal>
+              <span class="ml"><span class="mi">Technology should</span></span>
+              <span class="ml" style="--d:.1s"><span class="mi">work for <span class="grad-text sweep">you.</span></span></span>
+            </h2>
+            <div class="smb-copy">
+              <p class="rv" data-reveal style="--d:.1s">Running a business is demanding. Your technology should make things easier, not add another layer of complexity.</p>
+              <p class="rv" data-reveal style="--d:.2s">Whether you&rsquo;re a growing professional practice, a local service business, a retailer or an ambitious small enterprise, we help you identify where technology can save time, improve customer experiences and support growth.</p>
+              <p class="rv" data-reveal style="--d:.3s">No unnecessary complexity. No off-the-shelf solution forced into your business. Just a practical approach built around what you actually need.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW WE WORK: sticky stacked cards ============ -->
+  <section class="how" id="how-we-work">
+    <div class="wrap">
+      <p class="eyebrow rv" data-reveal>04 / How we work</p>
+      <h2 data-reveal>
+        <span class="ml"><span class="mi">From first conversation</span></span>
+        <span class="ml" style="--d:.12s"><span class="mi">to <span class="grad-text sweep">impact.</span></span></span>
+      </h2>
+      <p class="side rv" data-reveal style="--d:.2s">A straightforward, collaborative process. You stay involved throughout, so the solution evolves with your feedback and business needs.</p>
+
+      <div class="stack" id="stack">
+        <div class="rail" aria-hidden="true">
+          <span class="rail-line"><span class="rail-fill" id="railFill" data-fx></span></span>
+          <div class="rail-nodes"><span class="rail-node">01</span><span class="rail-node">02</span><span class="rail-node">03</span><span class="rail-node">04</span></div>
+        </div>
+        <div class="cards">
+          <article class="scard" style="--i:0" data-fx>
+            <span class="dim" aria-hidden="true"></span>
+            <div class="s-left"><span class="s-num">01</span><p class="step-when">90 minutes</p></div>
+            <div class="s-right"><h3>Discovery call</h3><p>We learn about your business, challenges, goals and existing systems. Together, we identify where AI, automation or custom software can make a practical difference.</p></div>
+          </article>
+          <article class="scard" style="--i:1" data-fx>
+            <span class="dim" aria-hidden="true"></span>
+            <div class="s-left"><span class="s-num">02</span><p class="step-when">Typically 1&ndash;2 weeks</p></div>
+            <div class="s-right"><h3>Design &amp; implementation</h3><p>We shape the solution, agree on the approach and begin building. You stay involved through continuous feedback, reviews and iterations as the solution takes shape.</p></div>
+          </article>
+          <article class="scard" style="--i:2" data-fx>
+            <span class="dim" aria-hidden="true"></span>
+            <div class="s-left"><span class="s-num">03</span><p class="step-when">Ready for your business</p></div>
+            <div class="s-right"><h3>Launch</h3><p>We deploy your AI agents, automation workflows or software, help you get started and make sure the solution fits into your day-to-day operations.</p></div>
+          </article>
+          <article class="scard" style="--i:3" data-fx>
+            <span class="dim" aria-hidden="true"></span>
+            <div class="s-left"><span class="s-num">04</span><p class="step-when">Ongoing</p></div>
+            <div class="s-right"><h3>Monitor &amp; improve</h3><p>We monitor performance, gather feedback and identify opportunities to refine, improve and expand your solution as your business evolves.</p></div>
+          </article>
+        </div>
+      </div>
+
+      <p class="how-note rv" data-reveal>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12 a8 8 0 1 1 -2.3 -5.6" stroke="#8DB8FF" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5v4h-4" stroke="#8DB8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Feedback and iteration are part of the journey, not an afterthought.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ (search-friendly). The same questions and answers are also in the FAQPage JSON-LD in the <head>: edit both together. ============ -->
+  <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <div class="wrap">
+      <div class="faq-grid">
+        <div class="faq-intro">
+          <p class="eyebrow rv" data-reveal>05 / Questions</p>
+          <h2 id="faqTitle" data-reveal>
+            <span class="ml"><span class="mi">Frequently</span></span>
+            <span class="ml" style="--d:.08s"><span class="mi">asked</span></span>
+            <span class="ml" style="--d:.16s"><span class="mi"><span class="grad-text sweep">questions.</span></span></span>
+          </h2>
+          <p class="side rv" data-reveal style="--d:.2s">Straight answers about our solutions, how we work and how to get started. Can&rsquo;t find yours? <a href="mailto:hello@digitalorbit.ca?subject=Question">Ask us directly</a>.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item rv" data-reveal name="faq" open style="--d:0.00s">
+            <summary><span class="faq-q">What does Digital Orbit do?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Digital Orbit helps small and medium-sized businesses use AI, automation, creative services, and custom software to improve customer communication, marketing, and day-to-day operations. Its four products are OrbitSales, OrbitDesk, OrbitStudio, and OrbitFlow, coordinated through Mission Control. Each product is customized for the client’s industry and firm so it matches their business needs, services, terminology, and processes.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.03s">
+            <summary><span class="faq-q">What types of businesses does Digital Orbit work with?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Digital Orbit works with small and medium-sized local businesses, including healthcare and dental practices, home-service companies, legal and professional firms, automotive and veterinary businesses, retailers, and other service-based businesses that want to improve how they attract, serve, and follow up with customers.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.06s">
+            <summary><span class="faq-q">What does each of Digital Orbit’s products do?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>OrbitSales supports lead generation, outbound sales, follow-up, and pipeline activity. OrbitDesk provides AI voice receptionists and phone, messaging, and customer-engagement solutions. OrbitStudio covers branding, websites, video, social media, and digital presence. OrbitFlow automates business workflows and builds connected systems and custom software. Mission Control sits on top of the four products, bringing visibility, coordination, and approvals together.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.00s">
+            <summary><span class="faq-q">Will Digital Orbit’s AI agents take actions independently?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>The AI agents handle repetitive, time-consuming work such as answering routine enquiries, collecting information, preparing drafts, organizing follow-ups, and updating records. A human remains in the loop for decisions that affect the business process, customer commitments, pricing, or external communication. The level of independence is configured around the client’s rules and approval requirements.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.03s">
+            <summary><span class="faq-q">How does human-in-the-loop control work in practice?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>For example, OrbitSales can research a prospect, identify a relevant business signal, and prepare a personalized outreach draft. Before anything is sent, the owner or sales lead reviews it in Mission Control and approves, edits, or rejects it. The AI does the legwork, while the human keeps control of the decision.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.06s">
+            <summary><span class="faq-q">Can Digital Orbit connect with the software and systems my business already uses?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Yes, where the existing system provides a suitable integration method, such as an API, webhook, calendar connection, or approved data access. Digital Orbit first reviews the current workflow and confirms what can be connected safely before recommending an implementation approach.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.00s">
+            <summary><span class="faq-q">How long does a typical Digital Orbit project take?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Timelines depend on the scope and the systems involved. A focused first implementation typically takes about one to two weeks after discovery and agreement on the approach. Larger custom software, multi-system integrations, and phased rollouts are scheduled separately.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.03s">
+            <summary><span class="faq-q">How much does it cost to work with Digital Orbit?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Pricing depends on the product, scope, integrations, and level of ongoing support required. Digital Orbit starts by understanding the business problem and current workflow, then provides a scoped recommendation and quote before implementation begins.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.06s">
+            <summary><span class="faq-q">Does Digital Orbit work with businesses in Orangeville, Caledon, and Brampton?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Yes. Digital Orbit works with businesses in Orangeville, Caledon, Brampton, and the surrounding Dufferin County area. It focuses on practical AI, automation, creative, and software solutions designed around how each local business operates.</p></div>
+          </details>
+          <details class="faq-item rv" data-reveal name="faq" style="--d:0.00s">
+            <summary><span class="faq-q">How do I get started with Digital Orbit?</span><span class="faq-ic" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>Start with a discovery conversation about your business, current systems, and the problem you want to solve. Digital Orbit will identify the most practical first step, explain the recommended product or service, and outline the scope, timeline, and next actions.</p></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <div class="contact-deco" id="contactDeco" aria-hidden="true" data-fx>
+      <svg viewBox="-500 -500 1000 1000" fill="none" focusable="false">
+        <ellipse rx="460" ry="150" transform="rotate(-18)" stroke="rgba(113,89,232,.4)" stroke-width="1.2"/>
+        <ellipse rx="460" ry="150" transform="rotate(18)" stroke="rgba(54,126,233,.4)" stroke-width="1.2"/>
+        <ellipse rx="300" ry="96" transform="rotate(-18)" stroke="rgba(141,184,255,.18)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="wrap">
+      <p class="eyebrow rv" data-reveal>06 / Let&rsquo;s start a conversation</p>
+      <h2 data-reveal>
+        <span class="ml"><span class="mi">Let&rsquo;s take your</span></span>
+        <span class="ml" style="--d:.12s"><span class="mi"><span class="grad-text sweep">business to orbit.</span></span></span>
+      </h2>
+      <p class="lede rv" data-reveal style="--d:.1s">Tell us about a business challenge, an idea you&rsquo;d like to explore or a process you&rsquo;d love to improve. Let&rsquo;s discover what we can build together.</p>
+      <div class="rv" data-reveal style="--d:.2s">
+        <a class="btn-primary magnetic" href="mailto:hello@digitalorbit.ca?subject=Discovery%20conversation" data-fx>Book a discovery conversation <span aria-hidden="true">&#8599;</span></a>
+        <p class="fine">Start with a 90-minute discovery call.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<div class="foot-spacer" aria-hidden="true"></div>
+
+<!-- Footer sits fixed underneath the page and is revealed as the contact section slides away -->
+<footer id="siteFooter">
+  <div class="fw" id="fw" aria-hidden="true"><span id="fwT" data-fx>DIGITAL&nbsp;ORBIT</span></div>
+  <div class="wrap footer-inner">
+    <a class="brand" href="#home" aria-label="Digital Orbit — back to top">
+      <svg class="mark" width="34" height="24" viewBox="0 0 48 34" fill="none" aria-hidden="true">
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(-24 24 17)" stroke="#367EE9" stroke-width="1.6"/>
+        <ellipse cx="24" cy="17" rx="22" ry="9.5" transform="rotate(24 24 17)" stroke="#7159E8" stroke-width="1.6"/>
+        <path d="M24 10.5 L26.2 14.8 L30.5 17 L26.2 19.2 L24 23.5 L21.8 19.2 L17.5 17 L21.8 14.8 Z" fill="#DCE9FF"/>
+      </svg>
+      <span class="wordmark">DIGITAL&nbsp;ORBIT</span>
+    </a>
+    <p class="footer-mid">Your business. In AI orbit.</p>
+    <p class="footer-right">&copy; 2026 Digital Orbit. All rights reserved.<span class="foot-links"><a id="privacyLink" href="#" hidden>Privacy policy</a><button type="button" id="analyticsSettings" hidden>Analytics settings</button></span></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var html=document.documentElement;
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function c01(v){return v<0?0:(v>1?1:v);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function map(v,a,b){return c01((v-a)/(b-a));}
+function eOut(t){return 1-Math.pow(1-t,3);}
+function eIO(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+function damp(c,t,l,dt){return c+(t-c)*(1-Math.exp(-l*dt));} /* frame-rate independent smoothing */
+function f(v,n){return v.toFixed(n==null?2:n);}
+
+/* ---- always on: mobile menu, header state, scroll cue ---- */
+var header=$('#siteHeader'),cue=$('#scrollCue'),menuBtn=$('#menuBtn'),mobileNav=$('#mobileNav');
+if(menuBtn&&mobileNav){
+  /* the open menu gets a solid header, closes on a link, Escape, an outside tap, or when the window grows past the menu breakpoint */
+  var setMenu=function(open,focusBtn){
+    mobileNav.classList.toggle('open',open);header.classList.toggle('menu-open',open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(!open&&focusBtn)menuBtn.focus();
+  };
+  var menuOpen=function(){return mobileNav.classList.contains('open');};
+  menuBtn.addEventListener('click',function(){setMenu(!menuOpen());});
+  mobileNav.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a'):null;if(a)setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuOpen())setMenu(false,true);});
+  document.addEventListener('click',function(e){if(menuOpen()&&!header.contains(e.target))setMenu(false);});
+  var menuMQ=window.matchMedia?window.matchMedia('(max-width:1000px)'):null;
+  if(menuMQ){var onMQ=function(){if(!menuMQ.matches)setMenu(false);};if(menuMQ.addEventListener)menuMQ.addEventListener('change',onMQ);else if(menuMQ.addListener)menuMQ.addListener(onMQ);}
+}
+function chrome(){var y=window.pageYOffset;header.classList.toggle('scrolled',y>24);if(cue)cue.classList.toggle('gone',y>60);}
+chrome();window.addEventListener('scroll',chrome,{passive:true});
+
+var dead=false;
+function fail(err){
+  dead=true;
+  if(err)console.error('[digital-orbit] motion disabled, showing the static page:',err);
+  html.classList.remove('fx');html.classList.add('no-anim');
+  var hs=$('#services');if(hs)hs.style.height='';
+}
+if(!html.classList.contains('fx'))return; /* reduced motion or no scripting: plain page */
+try{init();}catch(err){fail(err);}
+
+function init(){
+  if(!('IntersectionObserver' in window))throw new Error('IntersectionObserver unavailable');
+  var fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var S={y:window.pageYOffset,vw:innerWidth,vh:innerHeight,narrow:innerWidth<=900,docH:0,vel:0,t:0,mx:0,my:0,tmx:0,tmy:0,px:-999,py:-999,act:0};
+  var lastY=S.y;
+
+  /* ---- one-shot reveals: masked heading lines + fade-ups ---- */
+  var io=new IntersectionObserver(function(list){list.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+  $$('[data-reveal]').forEach(function(el){io.observe(el);});
+
+  /* ---- word-by-word groups (opacity scrubbed by scroll) + gradient sweeps ---- */
+  function splitWords(el){
+    var text=el.textContent.replace(/\s+/g,' ').trim(),out=[];el.textContent='';
+    text.split(' ').forEach(function(w,i,a){var s=document.createElement('span');s.className='wd';s.textContent=w;el.appendChild(s);out.push(s);if(i<a.length-1)el.appendChild(document.createTextNode(' '));});
+    return out;
+  }
+  var wg=$$('[data-words]').map(function(el){return {el:el,words:splitWords(el),top:0,h:0,start:parseFloat(el.getAttribute('data-ws')||'.86'),span:parseFloat(el.getAttribute('data-wspan')||'.3'),last:-1};});
+  var sweeps=$$('.grad-text.sweep').map(function(el){return {el:el,host:el.closest('.ml')||el,top:0,h:0,last:-1};});
+  function updateWords(){
+    for(var g=0;g<wg.length;g++){
+      var G=wg[g],top=G.top-S.y,t=c01((S.vh*G.start-top)/(G.h+S.vh*G.span));
+      if(Math.abs(t-G.last)<.003)continue;G.last=t;
+      var n=G.words.length,win=3.2;
+      for(var i=0;i<n;i++)G.words[i].style.opacity=f(.16+.84*c01((t*(n+win)-i)/win),3);
+    }
+  }
+  function updateSweeps(){
+    for(var i=0;i<sweeps.length;i++){
+      var s=sweeps[i],p=eOut(c01((S.vh*.95-(s.top-S.y))/(S.vh*.57)));
+      if(Math.abs(p-s.last)<.004)continue;s.last=p;
+      s.el.style.backgroundPosition=f((1-p)*100,1)+'% 50%';
+    }
+  }
+
+  /* ---- hero: kinetic words, ring expansion, star ignition, portal wipe ---- */
+  var hero=$('#hero'),stage=$('#heroStage'),words=$$('.hl .w'),eyebrow=$('#heroEyebrow'),lower=$('#heroLower'),strip=$('#heroStrip'),glow=$('#heroGlow'),orbit=$('#heroOrbit'),ringsRoot=$('#ringsRoot'),star=$('#heroStar'),portal=$('#portal'),pring=$('#portalRing');
+  var rgs=$$('#ringsRoot .rg').map(function(g){return {g:g,s:g.querySelector('.sat'),rx:+g.getAttribute('data-rx'),ry:+g.getAttribute('data-ry'),tilt:+g.getAttribute('data-tilt'),spin:+g.getAttribute('data-spin'),ph:+g.getAttribute('data-sat'),ss:+g.getAttribute('data-ss')};});
+  var H={top:0,h:0,sh:0,p:0};
+  /* [dx vw, dy vh, scale delta] per word — desktop (two lines) and narrow (one word per line) */
+  var WCFG=[[[-44,-5,.06],[30,-10,.05],[-28,6,.05],[46,11,.07]],[[-62,-3,.04],[56,-2,.04],[-56,3,.04],[62,4,.04]]];
+  setTimeout(function(){stage.classList.add('intro-done');},1800);
+  function updateHero(dt){
+    var target=c01((S.y-H.top)/Math.max(1,H.h-H.sh));
+    if(H.p>=.9995&&target>=.9995)return false;
+    H.p=damp(H.p,target,9,dt);if(Math.abs(H.p-target)<.0005)H.p=target;
+    var p=H.p,vw=S.vw,vh=S.vh,W=WCFG[S.narrow?1:0],i;
+    var fe=1-map(p,.02,.18),fl=1-map(p,0,.24);
+    eyebrow.style.opacity=f(fe,3);eyebrow.style.transform='translate3d(0,'+f(-44*map(p,0,.2),1)+'px,0)';eyebrow.style.visibility=fe<.02?'hidden':'';
+    lower.style.opacity=f(fl,3);lower.style.transform='translate3d(0,'+f(-64*map(p,0,.26),1)+'px,0)';lower.style.visibility=fl<.02?'hidden':'';
+    strip.style.opacity=f(1-map(p,0,.18),3);
+    var e=eIO(map(p,0,.64)),fo=1-map(p,.3,.62);
+    for(i=0;i<words.length;i++){var c=W[i];words[i].style.transform='translate3d('+f(c[0]*vw/100*e,1)+'px,'+f(c[1]*vh/100*e,1)+'px,0) scale('+f(1+c[2]*e,3)+')';words[i].style.opacity=f(fo,3);}
+    /* rings: scale/rotate inside the SVG so non-scaling strokes stay hairline */
+    var s=1+3.2*p*p;
+    ringsRoot.setAttribute('transform','rotate('+f(p*38,2)+') scale('+f(s,3)+')');
+    for(i=0;i<rgs.length;i++){
+      var r=rgs[i],ph=r.ph+r.ss*(S.t*.14+p*5.2);
+      r.g.setAttribute('transform','rotate('+f(r.tilt+r.spin*p,2)+')');
+      r.s.setAttribute('cx',f(r.rx*Math.cos(ph),1));r.s.setAttribute('cy',f(r.ry*Math.sin(ph),1));r.s.setAttribute('r',f(4.4/s,2));
+    }
+    orbit.style.transform='rotateX('+f(-S.my*4,2)+'deg) rotateY('+f(S.mx*6,2)+'deg)';
+    var se=eOut(map(p,.16,.46)),sg=1+.5*map(p,.46,.84),sf=1-map(p,.88,.99);
+    star.style.transform='translate(-50%,-50%) scale('+f(se*sg*(.4+.6*sf),3)+') rotate('+f(p*220,1)+'deg)';
+    star.style.opacity=f(sf,3);
+    glow.style.opacity=f(.4+.6*map(p,.18,.6),3);
+    /* portal: circle grows from the star and fills the stage with the About colour */
+    var cy=H.sh*.54,rMax=Math.hypot(vw/2,Math.max(cy,H.sh-cy))*1.04,pt=map(p,.5,.97),rad=rMax*Math.pow(pt,2.2);
+    portal.style.clipPath='circle('+f(rad,1)+'px at 50% '+f(cy,1)+'px)';
+    pring.style.opacity=(pt>0&&pt<1)?f(Math.min(1,pt*8)*(1-map(pt,.82,1)),3):'0';
+    pring.style.transform='scale('+f(rad/482,4)+')';
+    return true;
+  }
+
+  /* ---- marquee: base drift + scroll-velocity boost and skew ---- */
+  var mqEl=$('#marquee'),mq={top:0,h:0,rows:$$('.mq-row',mqEl).map(function(el,i){return {el:el,dir:i%2?1:-1,pos:i*140,gw:1};})};
+  function updateMarquee(dt){
+    var top=mq.top-S.y;if(top>S.vh+40||top+mq.h<-40)return false;
+    var boost=Math.min(1600,Math.abs(S.vel))*.4,sk=clamp(-S.vel*.004,-9,9);
+    for(var i=0;i<mq.rows.length;i++){
+      var r=mq.rows[i];r.pos+=(60+boost)*dt;
+      var gw=r.gw||1,m=r.pos%gw;
+      r.el.style.transform='translate3d('+f(r.dir<0?-m:m-gw,1)+'px,0,0) skewX('+f(sk,2)+'deg)';
+    }
+    return true;
+  }
+
+  /* ---- services: pinned horizontal scroll, inner parallax, tint crossfade, counter, progress bar ---- */
+  var hs=$('#services'),hsStage=$('#hsStage'),hsTrack=$('#hsTrack'),hsBgs=$$('#hsBg i'),hsBar=$('#hsBar'),hsNow=$('#hsNow'),hsBtns=$$('#hsNav button');
+  var panels=$$('.hs-panel',hsTrack).map(function(p){return {el:p,num:p.querySelector('.hs-num'),text:p.querySelector('.hs-text'),lines:$$('.hs-text .rv',p),vis:p.querySelector('.hs-visual'),card:p.querySelector('.visual-card'),svg:p.querySelector('.visual-card svg')};});
+  var HS={top:0,h:0,D:1,W:1,a:0,drawn:-9,idx:-1};
+  function dwell(t){var i=Math.min(2,Math.floor(t)),fr=t-i;return i+eIO(c01((fr-.1)/.8));} /* short hold on every panel */
+  function drawHS(a){
+    var W=HS.W,k,i,p,d,ad,r;
+    hsTrack.style.transform='translate3d('+f(-a*W,1)+'px,0,0)';
+    for(k=1;k<hsBgs.length;k++)hsBgs[k].style.opacity=f(c01(a-(k-1)),3); /* layered crossfade: no base colour bleeding through */
+    hsBar.style.transform='scaleX('+f(a/3,4)+')';
+    var idx=Math.round(a);
+    if(idx!==HS.idx){HS.idx=idx;hsNow.textContent='0'+(idx+1);for(k=0;k<hsBtns.length;k++)hsBtns[k].setAttribute('aria-current',k===idx?'true':'false');}
+    for(i=0;i<panels.length;i++){
+      p=panels[i];d=i-a;ad=Math.abs(d);
+      if(ad>1.7)continue;
+      p.num.style.transform='translate3d('+f(d*W*-.42,1)+'px,0,0)';
+      p.text.style.transform='translate3d('+f(d*W*.1,1)+'px,0,0)';
+      p.text.style.opacity=f(c01(1.3-1.15*ad),3);
+      for(k=0;k<p.lines.length;k++)p.lines[k].style.transform='translate3d('+f(d*W*(.02+.007*k),1)+'px,0,0)';
+      p.vis.style.transform='translate3d('+f(d*W*-.08,1)+'px,0,0)';
+      r=c01((.95-ad)/.7);
+      p.card.style.clipPath=r>=.999?'none':'inset(0 '+f(d>0?(1-r)*100:0,2)+'% 0 '+f(d<0?(1-r)*100:0,2)+'% round 14px)';
+      p.svg.style.transform='translate3d('+f(d*W*.05,1)+'px,0,0) rotate('+f(d*16,2)+'deg) scale('+f(.9+.1*r,3)+')';
+    }
+  }
+  function clearHS(){
+    hsTrack.style.transform='';hsBar.style.transform='';
+    hsBgs.forEach(function(b){b.style.opacity='';});
+    panels.forEach(function(p){
+      p.num.style.transform='';p.text.style.transform='';p.text.style.opacity='';p.vis.style.transform='';p.card.style.clipPath='';p.svg.style.transform='';
+      p.lines.forEach(function(l){l.style.transform='';});
+    });
+    HS.drawn=-9;
+  }
+  function updateHS(dt){
+    if(S.narrow)return false;
+    var vis=HS.top-S.y<S.vh&&HS.top+HS.h-S.y>0,tgt=dwell(c01((S.y-HS.top)/(HS.D*3))*3);
+    if(!vis){HS.a=tgt;HS.drawn=-9;return false;} /* off-screen: stay on target, draw nothing */
+    HS.a=damp(HS.a,tgt,10,dt);
+    var done=Math.abs(HS.a-tgt)<.0008;if(done)HS.a=tgt;
+    if(Math.abs(HS.a-HS.drawn)>1e-4){HS.drawn=HS.a;drawHS(HS.a);}
+    return !done;
+  }
+  hsBtns.forEach(function(b){b.addEventListener('click',function(){window.scrollTo({top:Math.round(HS.top+(+b.getAttribute('data-go'))*HS.D),behavior:'smooth'});});});
+  /* keyboard users: focusing something in an off-screen panel must not slide the clipped stage sideways */
+  hsStage.addEventListener('scroll',function(){if(hsStage.scrollLeft)hsStage.scrollLeft=0;},{passive:true});
+  hsStage.addEventListener('focusin',function(e){
+    if(S.narrow)return;
+    var pn=e.target.closest?e.target.closest('.hs-panel'):null,i;if(!pn)return;
+    for(i=0;i<panels.length;i++)if(panels[i].el===pn)break;
+    if(i>=panels.length)return;
+    /* line the track up with that panel straight away, so the browser has nothing left to scroll into view */
+    hsStage.scrollLeft=0;HS.a=i;HS.drawn=i;drawHS(i);
+    var ty=Math.round(HS.top+i*HS.D);
+    if(Math.abs(window.pageYOffset-ty)>2){try{window.scrollTo({top:ty,behavior:'instant'});}catch(err){window.scrollTo(0,ty);}}
+  });
+
+  /* ---- SMB: gradient card expands to full bleed on entry and contracts on exit ---- */
+  var smbCard=$('#smbCard'),smbBadge=$('#smbBadge'),SM={top:0,h:0};
+  function updateSMB(){
+    var T=SM.top-S.y,B=T+SM.h,vh=S.vh,vw=S.vw;
+    if(T>vh+80||B<-80)return;
+    var ein=eIO(c01((vh*.98-T)/(vh*.98))),eout=1-eIO(c01((vh*1.02-B)/(vh*.6))),e=Math.min(ein,eout);
+    var mv=S.narrow?vh*.03:vh*.07,mh=S.narrow?vw*.035:vw*.04,rd=S.narrow?26:40;
+    smbCard.style.clipPath=e>=.999?'none':'inset('+f(mv*(1-e),1)+'px '+f(mh*(1-e),1)+'px '+f(mv*(1-e),1)+'px '+f(mh*(1-e),1)+'px round '+f(rd*(1-e),1)+'px)';
+    smbBadge.style.transform='rotate('+f((S.y-SM.top)*.1,2)+'deg) scale('+f(.78+.22*e,3)+')';
+  }
+
+  /* ---- How we work: sticky stacked cards — earlier cards scale back and dim as the next one lands ---- */
+  var stackEl=$('#stack'),cardsEl=$('.cards',stackEl),railFill=$('#railFill'),nodes=$$('.rail-node');
+  var scards=$$('.scard',cardsEl).map(function(el){return {el:el,dim:el.querySelector('.dim'),h:0,nat:0,stuck:0,sc:-1,dm:-1};});
+  var ST={top:0,h:0,fill:-1,on:[]};
+  function updateStack(){
+    var tv=ST.top-S.y;if(tv>S.vh+60||tv+ST.h<-60)return;
+    var n=scards.length,A=[],i,k,c,nt,start,depth,sc,dm,fill=0,on;
+    for(i=0;i<n;i++){
+      c=scards[i];nt=c.nat-S.y;
+      start=i?scards[i-1].stuck+scards[i-1].h:S.vh*.85; /* an arriving card starts covering the previous one at that card's lower edge */
+      A[i]=c01((start-nt)/Math.max(1,start-c.stuck));
+    }
+    for(i=0;i<n;i++){
+      c=scards[i];depth=0;for(k=i+1;k<n;k++)depth+=A[k];
+      sc=1-.045*depth;dm=Math.min(.6,.2*depth);
+      if(Math.abs(sc-c.sc)>.0008){c.sc=sc;c.el.style.transform='scale('+f(sc,4)+')';}
+      if(Math.abs(dm-c.dm)>.003){c.dm=dm;c.dim.style.opacity=f(dm,3);}
+      if(i)fill+=A[i];
+      on=i===0?A[0]>=.6:A[i]>=.5;
+      if(on!==ST.on[i]){ST.on[i]=on;if(nodes[i])nodes[i].classList.toggle('on',on);}
+    }
+    fill=c01(fill/Math.max(1,n-1));
+    if(Math.abs(fill-ST.fill)>.001){ST.fill=fill;railFill.style.transform='scaleY('+f(fill,4)+')';}
+  }
+
+  /* ---- curtain footer: fixed underneath the page, wordmark fitted to the width, revealed as the page slides away ---- */
+  var foot=$('#siteFooter'),fw=$('#fw'),fwT=$('#fwT'),FT={h:0,max:0,r:0};
+  function fitFooter(){
+    fwT.style.fontSize='100px';
+    var w=fwT.getBoundingClientRect().width||1;
+    fwT.style.fontSize=f(Math.min(100*S.vw*.94/w,S.vh*.36,560),1)+'px';
+    FT.h=foot.offsetHeight;
+    html.style.setProperty('--footer-h',FT.h+'px');
+  }
+  function updateFooter(){
+    var rem=FT.max-S.y;
+    if(rem>FT.h+60){FT.r=0;return;}
+    FT.r=c01(1-rem/Math.max(1,FT.h));
+    fwT.style.transform='translate3d(0,'+f((1-eOut(FT.r))*40,1)+'px,0)';
+  }
+  /* keyboard users who tab into the footer must see it: bring the page to its end */
+  foot.addEventListener('focusin',function(){if(FT.max-window.pageYOffset>2){try{window.scrollTo({top:FT.max,behavior:'instant'});}catch(err){window.scrollTo(0,FT.max);}}});
+
+  /* ---- extra delight 1: scroll-progress orbit indicator (ring = progress, the star turns with the page) ---- */
+  var ind=$('#orbitInd'),indProg=$('#indProg'),indHead=$('#indHead'),indStar=$('#indStar');
+  function updateIndicator(){
+    var p=c01(S.y/Math.max(1,FT.max)),th=-Math.PI/2+p*Math.PI*2;
+    indProg.setAttribute('stroke-dashoffset',f(150.8*(1-p),2));
+    indHead.setAttribute('cx',f(28+24*Math.cos(th),2));indHead.setAttribute('cy',f(28+24*Math.sin(th),2));
+    indStar.setAttribute('transform','rotate('+f(p*720,1)+' 28 28)');
+    var op=c01((S.y-120)/220)*(1-c01((FT.r-.05)/.25));
+    ind.style.opacity=f(op,3);ind.style.visibility=op<.02?'hidden':'';
+  }
+
+  /* ---- background ring decoration drifts and turns with the scroll ---- */
+  var aboutEl=$('#about'),aboutDeco=$('#aboutDeco'),contactEl=$('#contact'),contactDeco=$('#contactDeco'),DC={abTop:0,abH:0,ctTop:0,ctH:0};
+  function updateDecos(){
+    var a=DC.abTop-S.y,c=DC.ctTop-S.y;
+    if(a<S.vh&&a+DC.abH>0)aboutDeco.style.transform='translate3d(0,'+f((S.y+S.vh*.5-(DC.abTop+DC.abH*.5))*.16,1)+'px,0) rotate('+f((S.y-DC.abTop)*.014,2)+'deg)';
+    if(c<S.vh&&c+DC.ctH>0)contactDeco.style.transform='rotate('+f((S.y-DC.ctTop)*.012,2)+'deg)';
+  }
+
+  /* ---- extra delight 2: magnetic buttons (fine pointers only) ---- */
+  var mags=$$('.magnetic').map(function(el,i){return {el:el,hero:i===0,x:0,y:0,tx:0,ty:0,wx:null};});
+  function magRead(){ /* reads only — runs before any write in the frame */
+    if(!fine)return;
+    for(var i=0;i<mags.length;i++){
+      var m=mags[i];m.tx=0;m.ty=0;
+      if(S.px<-500||(m.hero&&H.p>.22))continue;
+      var r=m.el.getBoundingClientRect(),cx=r.left+r.width/2-m.x,cy=r.top+r.height/2-m.y,dx=S.px-cx,dy=S.py-cy,R=Math.max(r.width,r.height)*.8+70;
+      if(Math.hypot(dx,dy)<R){m.tx=clamp(dx*.28,-16,16);m.ty=clamp(dy*.34,-12,12);}
+    }
+  }
+  function magWrite(dt){
+    var keep=false;
+    if(!fine)return false;
+    for(var i=0;i<mags.length;i++){
+      var m=mags[i];
+      m.x=damp(m.x,m.tx,9,dt);m.y=damp(m.y,m.ty,9,dt);
+      if(Math.abs(m.x)<.04&&m.tx===0)m.x=0;
+      if(Math.abs(m.y)<.04&&m.ty===0)m.y=0;
+      var key=f(m.x,2)+','+f(m.y,2);
+      if(key!==m.wx){m.wx=key;m.el.style.transform=(m.x||m.y)?'translate3d('+f(m.x,2)+'px,'+f(m.y,2)+'px,0)':'';}
+      if(m.x!==0||m.y!==0)keep=true;
+    }
+    return keep;
+  }
+
+  /* ---- layout metrics: cached here, never read inside the frame loop ---- */
+  var mainEl=$('main');
+  function absTop(el,y){return el.getBoundingClientRect().top+y;}
+  function measure(){if(dead)return;try{measureNow();}catch(err){fail(err);}}
+  function measureNow(){
+    var y=window.pageYOffset,was=S.narrow;
+    S.vw=html.clientWidth;S.vh=window.innerHeight;S.narrow=S.vw<=900;
+    if(S.ready&&S.narrow&&!was)clearHS();
+    /* the pinned services stage sets its own scroll length, so write it before reading what sits below it */
+    HS.W=S.vw;HS.D=Math.round(Math.min(Math.max(S.vh*1.25,S.vw*.8),S.vh*1.7)); /* capped so ultra-wide screens do not get an endless pin */
+    if(S.narrow)hs.style.height='';else hs.style.height=(hsStage.offsetHeight+HS.D*3)+'px';
+    H.top=absTop(hero,y);H.h=hero.offsetHeight;H.sh=stage.offsetHeight;
+    wg.forEach(function(g){var r=g.el.getBoundingClientRect();g.top=r.top+y;g.h=r.height;g.last=-1;});
+    sweeps.forEach(function(s){var r=s.host.getBoundingClientRect();s.top=r.top+y;s.h=r.height;s.last=-1;});
+    mq.top=absTop(mqEl,y);mq.h=mqEl.offsetHeight;
+    mq.rows.forEach(function(r){var t=r.el.style.transform;r.el.style.transform='none';r.gw=r.el.firstElementChild.getBoundingClientRect().width||1;r.el.style.transform=t;});
+    HS.top=absTop(hs,y);HS.h=hs.offsetHeight;
+    SM.top=absTop(smbCard,y);SM.h=smbCard.offsetHeight;
+    ST.top=absTop(stackEl,y);ST.h=stackEl.offsetHeight;
+    var acc=absTop(cardsEl,y),gap=parseFloat(getComputedStyle(cardsEl).rowGap)||0;
+    scards.forEach(function(c){c.h=c.el.offsetHeight;c.nat=acc;acc+=c.h+gap;c.stuck=parseFloat(getComputedStyle(c.el).top)||0;c.sc=-1;c.dm=-1;});
+    ST.fill=-1;ST.on=[];
+    DC.abTop=absTop(aboutEl,y);DC.abH=aboutEl.offsetHeight;DC.ctTop=absTop(contactEl,y);DC.ctH=contactEl.offsetHeight;
+    fitFooter();
+    FT.max=Math.max(0,Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)-S.vh);
+    S.docH=FT.max+S.vh;
+    if(!S.ready){ /* first pass: start on the scroll position instead of easing in from zero */
+      H.p=c01((y-H.top)/Math.max(1,H.h-H.sh));
+      HS.a=dwell(c01((y-HS.top)/(HS.D*3))*3);
+      S.ready=true;
+    }
+    HS.drawn=-9;
+    wake();
+  }
+
+  /* ---- the single rAF loop: sleeps when nothing is moving, wakes on scroll / pointer / resize ---- */
+  var raf=0,lastT=0,dirty=true;
+  function wake(){dirty=true;if(!raf&&!dead)raf=requestAnimationFrame(tick);}
+  function tick(now){
+    raf=0;
+    if(dead)return;
+    try{
+      var dt=lastT?Math.min(.05,(now-lastT)/1000):.016;if(dt<=0)dt=.016;lastT=now;
+      var y=window.pageYOffset,moved=dirty||y!==S.y,keep=false;
+      magRead(); /* reads first */
+      S.vel=damp(S.vel,(y-S.y)/dt,10,dt);if(Math.abs(S.vel)<.5)S.vel=0;
+      S.y=y;S.t+=dt;dirty=false;
+      S.mx=damp(S.mx,S.tmx,5,dt);S.my=damp(S.my,S.tmy,5,dt);
+      keep=updateHero(dt)||keep;
+      keep=updateMarquee(dt)||keep;
+      if(moved){updateWords();updateSweeps();updateSMB();updateStack();updateFooter();updateIndicator();updateDecos();}
+      keep=updateHS(dt)||keep;
+      keep=magWrite(dt)||keep;
+      if(keep||S.vel!==0||Math.abs(S.mx-S.tmx)>.002||Math.abs(S.my-S.tmy)>.002)raf=requestAnimationFrame(tick);
+      else lastT=0;
+    }catch(err){fail(err);}
+  }
+
+  window.addEventListener('scroll',wake,{passive:true});
+  if(fine){
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch')return;
+      S.px=e.clientX;S.py=e.clientY;S.tmx=(e.clientX/S.vw-.5)*2;S.tmy=(e.clientY/S.vh-.5)*2;wake();
+    },{passive:true});
+    document.addEventListener('mouseleave',function(){S.px=S.py=-999;S.tmx=S.tmy=0;wake();});
+  }
+  var rt=0;
+  function onResize(){if(dead)return;clearTimeout(rt);rt=setTimeout(measure,120);}
+  window.addEventListener('resize',onResize);
+  window.addEventListener('orientationchange',onResize);
+  window.addEventListener('load',measure);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+  if('ResizeObserver' in window){
+    var lastBodyH=0,ro=new ResizeObserver(function(){var h=document.body.offsetHeight;if(Math.abs(h-lastBodyH)>1){lastBodyH=h;onResize();}});
+    ro.observe(document.body);
+  }
+  measure();
+}
+})();
+</script>
+
+<script>
+/* ================================================================
+   ANALYTICS: Google Analytics 4, consent first. Nothing from Google is requested until a visitor presses "Accept analytics".
+   TO SWITCH ON
+     1. put your GA4 Measurement ID in GA_ID (it looks like G-AB12CD34EF)
+     2. put the full address of your privacy / cookie policy in PRIVACY_URL
+     3. have your DPO or Legal approve the banner wording and the GA4 data-retention and Google-signals settings
+   While GA_ID is still the placeholder no banner appears and nothing is loaded.
+   To preview the banner before you have an ID, add ?consent-preview to the page address (nothing is stored or sent in that mode).
+   ================================================================ */
+(function(){
+'use strict';
+var GA_ID='G-XXXXXXXXXX';   /* your GA4 Measurement ID */
+var PRIVACY_URL='';         /* full address of your privacy / cookie policy */
+var CONSENT_DAYS=180;       /* ask again after this many days */
+var KEY='do-analytics-consent';
+
+var live=/^G-[A-Z0-9]{6,12}$/.test(GA_ID)&&GA_ID!=='G-XXXXXXXXXX';
+var preview=/[?&]consent-preview(?:[=&]|$)/.test(location.search);
+var privacy=document.getElementById('privacyLink');
+if(privacy&&PRIVACY_URL){privacy.href=PRIVACY_URL;privacy.hidden=false;}
+if(!live&&!preview)return;
+
+var settings=document.getElementById('analyticsSettings');
+var mem=null,loaded=false,bar=null,opener=null;
+
+function read(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){}
+  raw=raw||mem;
+  if(!raw)return null;
+  try{var o=JSON.parse(raw);if(o&&(o.c==='granted'||o.c==='denied')&&Date.now()-o.t<CONSENT_DAYS*864e5)return o.c;}catch(e){}
+  return null;
+}
+function write(c){
+  var raw=JSON.stringify({c:c,t:Date.now()});
+  mem=raw;
+  if(live){try{localStorage.setItem(KEY,raw);}catch(e){}}
+}
+
+/* Google's tag is added to the page only now, after an explicit yes */
+function grant(){
+  if(!live)return;
+  window['ga-disable-'+GA_ID]=false;
+  if(loaded){window.gtag('consent','update',{analytics_storage:'granted'});return;}
+  loaded=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments);};
+  window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  window.gtag('js',new Date());
+  window.gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  var s=document.createElement('script');
+  s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+  document.head.appendChild(s);
+}
+function clearCookies(){
+  var names=document.cookie.split(';').map(function(c){return c.split('=')[0].trim();}).filter(function(n){return n==='_ga'||n.indexOf('_ga_')===0||n==='_gid'||n.indexOf('_gat')===0;});
+  var parts=location.hostname.split('.'),scopes=[''],i;
+  for(i=0;i<parts.length-1;i++)scopes.push('; domain=.'+parts.slice(i).join('.'));
+  names.forEach(function(n){scopes.forEach(function(d){document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d;});});
+}
+function stop(){
+  if(!live)return;
+  window['ga-disable-'+GA_ID]=true;
+  if(loaded){try{window.gtag('consent','update',{analytics_storage:'denied'});}catch(e){}}
+  clearCookies();
+}
+
+function choose(c){
+  write(c);
+  if(c==='granted')grant();else stop();
+  if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);
+  bar=null;
+  if(opener&&opener.focus)opener.focus();
+  opener=null;
+}
+function show(){
+  if(bar)return;
+  bar=document.createElement('section');
+  bar.className='ck';
+  bar.setAttribute('role','dialog');bar.setAttribute('aria-modal','false');
+  bar.setAttribute('aria-labelledby','ckT');bar.setAttribute('aria-describedby','ckD');
+  var t=document.createElement('p');t.className='ck-t';t.id='ckT';t.textContent='Analytics cookies';
+  var d=document.createElement('p');d.className='ck-d';d.id='ckD';
+  d.appendChild(document.createTextNode('May we use Google Analytics to see how this site is used? It sets cookies only if you say yes, and the site works the same either way. '));
+  if(PRIVACY_URL){var a=document.createElement('a');a.href=PRIVACY_URL;a.textContent='Privacy policy';d.appendChild(a);}
+  var row=document.createElement('div');row.className='ck-btns';
+  [['granted','Accept analytics'],['denied','Decline']].forEach(function(p){var b=document.createElement('button');b.type='button';b.setAttribute('data-ck',p[0]);b.textContent=p[1];row.appendChild(b);});
+  bar.appendChild(t);bar.appendChild(d);bar.appendChild(row);
+  bar.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button[data-ck]'):null;if(b)choose(b.getAttribute('data-ck'));});
+  document.body.insertBefore(bar,document.body.firstChild); /* first in the tab order, so keyboard users meet it straight away */
+}
+
+if(settings){
+  settings.hidden=false;
+  settings.addEventListener('click',function(){opener=settings;show();var first=bar&&bar.querySelector('button');if(first)first.focus();});
+}
+
+/* one custom event, no personal data: which section a mailto link was clicked in */
+document.addEventListener('click',function(e){
+  if(!loaded||window['ga-disable-'+GA_ID])return;
+  var a=e.target.closest?e.target.closest('a[href^="mailto:"]'):null;
+  if(!a)return;
+  var host=a.closest('section,header,footer');
+  window.gtag('event','contact_click',{method:'email',link_section:(host&&host.id)||'page'});
+},true);
+
+/* a stored "yes" starts analytics; a stored "no" does nothing; no answer shows the banner, unless the browser sends Global Privacy Control, which counts as "no" */
+var gpc=false;try{gpc=navigator.globalPrivacyControl===true;}catch(e){}
+var saved=read();
+if(saved==='granted')grant();
+else if(saved===null&&!gpc)show();
+})();
+</script>
+</body>
+</html>

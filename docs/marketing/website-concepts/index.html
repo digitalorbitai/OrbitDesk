@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orbit Motion Concepts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Three scroll-animation concepts for the Digital Orbit homepage.">
+<meta name="description" content="Three scroll-animation concepts for the Digital Orbit homepage, and the final page built from Concept C.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -62,6 +62,9 @@
   .tag{margin-top:8px;color:#D3DEF2;max-width:60ch}
   .open{flex:none;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:linear-gradient(100deg,var(--btn-a),var(--btn-b));color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 28px rgba(60,80,230,.28);transition:transform .25s ease,box-shadow .25s ease}
   .open:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 12px 34px rgba(60,80,230,.4)}
+  .lead b{color:#fff;font-weight:600}
+  .concept.final-card{border-color:rgba(141,184,255,.42);background:linear-gradient(180deg,rgba(54,126,233,.13),rgba(113,89,232,.07) 55%,rgba(14,26,50,0) 100%),var(--sheet)}
+  .chosen{display:inline-block;margin-left:10px;padding:3px 11px;border-radius:999px;vertical-align:middle;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(100deg,var(--btn-a),var(--btn-b))}
 
   .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
   .frame{margin:0;min-width:0}
@@ -132,12 +135,12 @@
 <main>
   <section class="intro">
     <div class="wrap">
-      <p class="eyebrow">Homepage motion &middot; three concepts</p>
+      <p class="eyebrow">Homepage motion &middot; Concept C is final</p>
       <h1>Three ways to make the homepage <span class="grad">move</span></h1>
-      <p class="lead">Each concept keeps your page recognisable: the same navy and blue palette, Inter, header, section order and wording. What changes is how the page responds to scrolling. The pinned stories and scroll-driven scenes follow the pattern you liked on dccakes.ca, rebuilt around Digital Orbit&rsquo;s own orbit idea. Open one and scroll slowly, then compare.</p>
+      <p class="lead">Each concept keeps your page recognisable: the same navy and blue palette, Inter, header, section order and wording. What changes is how the page responds to scrolling. The pinned stories and scroll-driven scenes follow the pattern you liked on dccakes.ca, rebuilt around Digital Orbit&rsquo;s own orbit idea. Open one and scroll slowly, then compare. <b>Concept C has been chosen</b> and built out as the final page, shown first below. A and B stay as the review record.</p>
       <ol class="how">
         <li><b>Scroll slowly through the first screen.</b>That is where the three concepts differ most.</li>
-        <li><b>Use the A, B, C pill to switch.</b>It sits at the bottom left of every concept. It is for review only and comes out before launch.</li>
+        <li><b>Use the A, B, C pill to switch.</b>It sits at the bottom left of every concept, and shrinks to one letter on short laptop screens until you hover it. It is for review only and is not in the final page.</li>
         <li><b>Try a narrow window or a phone.</b>Pinned stages switch off at 900px and below, and the page becomes an ordinary scroll.</li>
         <li><b>Turn on Reduce motion in your system settings.</b>Every concept then shows a static, fully readable page.</li>
       </ol>
@@ -145,6 +148,46 @@
   </section>
 
   <section class="concepts wrap" aria-label="Concepts">
+
+    <!-- ===== FINAL ===== -->
+    <article class="concept final-card" id="final">
+      <div class="c-head">
+        <div class="c-id">
+          <span class="badge" aria-hidden="true">&#10003;</span>
+          <div>
+            <h2>The final page <span class="chosen">Concept C</span></h2>
+            <p class="tag">Concept C with your corrections applied, the review pill removed and a pass for phones and short screens. Open it and scroll slowly.</p>
+          </div>
+        </div>
+        <a class="open" href="digital-orbit-homepage.html">Open the final page <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="strip">
+        <figure class="frame"><img src="previews/final-1.jpg" width="720" height="450" loading="lazy" alt="The final page at the top: Your business. In AI orbit. in very large type over thin orbit rings, with the main menu and a Let's talk button above."><figcaption><b>0%</b><span>Arrive: the new tagline at full size</span></figcaption></figure>
+        <figure class="frame"><img src="previews/final-2.jpg" width="720" height="450" loading="lazy" alt="The OrbitSales panel on desktop: an AI and Personal Agents heading, a description about automating the sales flow, four capability ticks, a Mission Control line and an orbit illustration."><figcaption><b>30%</b><span>OrbitSales: the sales-flow description</span></figcaption></figure>
+        <figure class="frame"><img src="previews/final-3.jpg" width="720" height="450" loading="lazy" alt="The FAQ section: the heading Frequently asked questions on the left and a list of questions on the right, with the first answer open."><figcaption><b>89%</b><span>FAQs: one answer open at a time</span></figcaption></figure>
+        <figure class="frame"><img src="previews/final-4.jpg" width="720" height="450" loading="lazy" alt="Three phone screens: the open menu with a Let's talk button, the OrbitSales card without a picture but with its sales-flow description and a Mission Control line, and the FAQ section."><figcaption><b>Phone</b><span>Open menu, text-only product card, FAQs</span></figcaption></figure>
+      </div>
+      <p class="scrollnote">Frames are captured at the share of the page already scrolled. The last frame shows three phone screens side by side.</p>
+      <div class="c-body">
+        <div>
+          <h3>What changed from concept C</h3>
+          <ul class="moves">
+            <li><b>Tagline and headings.</b> &ldquo;Your business. In AI orbit.&rdquo; in the hero and the footer, &ldquo;Built for your small business.&rdquo; in About, and &ldquo;Let&rsquo;s take your business to orbit.&rdquo; to close the page.</li>
+            <li><b>Products.</b> OrbitSales, OrbitDesk, OrbitStudio and OrbitFlow throughout. OrbitSales now opens with a description of what it is for, automating your sales flow (<span style="white-space:nowrap">05-12-2026</span>); its heading line, picture label and four ticks still read &ldquo;AI &amp; Personal Agents&rdquo; and carry the agent wording that sat under OrbitAI. Every product list now ends with <b>Mission Control</b>: dashboard, reporting, approvals and auditing. On phones and tablets the product cards are text only.</li>
+            <li><b>Mobile menu.</b> The header holds the logo and a Menu button, and &ldquo;Let&rsquo;s talk&rdquo; moves into the opened menu. The menu closes on Escape, a tap outside or a link, and scrolls on short screens.</li>
+            <li><b>FAQs.</b> Ten questions in a new section, using the wording you supplied on <span style="white-space:nowrap">03-12-2026</span>, with matching FAQPage structured data for search.</li>
+            <li><b>Analytics.</b> Google Analytics 4 that loads only after a visitor accepts, and a Search Console verification slot. Both wait for your IDs, so nothing loads yet.</li>
+            <li><b>Comfort.</b> The headline and main button now fit every phone and short screen tested, notched phones get safe-area padding, and the step cards go compact on a phone turned sideways.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Still needed from you</h3>
+          <p>Your GA4 Measurement ID, the address of your privacy policy and a Search Console verification method (each step is in the README beside these files). Marketing should confirm the timeline and service-area claims in the FAQs.</p>
+          <p>One thing to settle: OrbitSales now has its sales-flow description, but its heading line, picture label and four ticks still read AI &amp; Personal Agents. Say whether they should follow the sales flow too, for example with ticks taken from your FAQ wording and one line kept for AI agents. Websites also differ: the FAQ puts them under OrbitStudio, the OrbitFlow panel lists them.</p>
+          <p class="watch"><b>Not added:</b> fictional success stories or numbers. Invented results on a live site can mislead visitors and are a question for Legal. Real, consented stories, or clearly labelled scenarios without figures, can slot in once you decide.</p>
+        </div>
+      </div>
+    </article>
 
     <!-- ===== A ===== -->
     <article class="concept" id="a">
@@ -226,7 +269,7 @@
         <div class="c-id">
           <span class="badge" aria-hidden="true">C</span>
           <div>
-            <h2>Editorial Cinematic</h2>
+            <h2>Editorial Cinematic <span class="chosen">Selected</span></h2>
             <p class="tag">Large type, masked reveals and a story that slides sideways. Typography does most of the moving.</p>
           </div>
         </div>
@@ -321,7 +364,7 @@
         <div>
           <h3>Needs an owner</h3>
           <ul class="plain">
-            <li><b>Remove the review pill.</b> The A, B, C switcher is scaffolding. Delete the <code>concept-switcher</code> element and its styles from the one you choose.</li>
+            <li><b>Review pill.</b> The A, B, C switcher is already out of the final page. It stays in the three concept files, which are the review record.</li>
             <li><b>AI disclosure (Legal, DPO).</b> Concept B&rsquo;s console is a scripted illustration and says so. If it is ever wired to a live agent, visitors must be told they are dealing with AI. That is an input for Legal and the DPO.</li>
             <li><b>Wording and claims (Marketing).</b> No statistics, client names or testimonials were added. Concept B&rsquo;s example challenges and status labels are new copy and need approval.</li>
             <li><b>Fonts (DPO).</b> Self-host Inter before launch rather than calling Google&rsquo;s servers.</li>
@@ -334,7 +377,7 @@
 </main>
 
 <footer>
-  <div class="wrap">Source files and build notes are in <code>docs/marketing/website-concepts</code>. Nothing here has been committed to the repository or put on the live site.</div>
+  <div class="wrap">Source files and build notes are in <code>docs/marketing/website-concepts</code>. These are prototypes: nothing here is connected to the live site.</div>
 </footer>
 
 </body>

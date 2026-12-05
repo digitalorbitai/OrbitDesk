@@ -344,6 +344,16 @@ html.no-anim .res{opacity:1;transform:none}
 .concept-switcher a{color:#B8CEEF;padding:10px 12px;border-radius:999px;min-width:36px;text-align:center}
 .concept-switcher a:hover{color:#fff;background:rgba(141,184,255,.14)}
 .concept-switcher a[aria-current="page"]{background:linear-gradient(100deg,#367EE9,#7159E8);color:#fff}
+/* short laptop screens: collapse the review pill to the current letter so it never sits over copy or buttons; it opens on hover or keyboard focus. The agent switch gets smaller for the same reason. */
+@media (min-width:901px) and (max-height:800px) and (hover:hover) and (pointer:fine){
+.concept-switcher{bottom:8px;left:8px;padding:3px;gap:0}
+.concept-switcher a{display:none;padding:7px 10px;min-width:30px}
+.concept-switcher a[aria-current="page"]{display:block;padding:7px 11px;min-width:0}
+.concept-switcher:hover,.concept-switcher:focus-within{gap:2px}
+.concept-switcher:hover a,.concept-switcher:focus-within a{display:block;min-width:30px}
+.concept-switcher:hover a[aria-current="page"],.concept-switcher:focus-within a[aria-current="page"]{padding:7px 10px;min-width:30px}
+.agent-toggle{right:8px;bottom:8px;min-height:32px;padding:0 12px 0 8px}
+}
 
 /* ---------- Responsive ---------- */
 @media (min-width:901px){.loop{display:block}}
