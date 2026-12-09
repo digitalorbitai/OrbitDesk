@@ -34,6 +34,11 @@ class DemoTest(unittest.TestCase):
         with self.assertRaises(ValueError): app.book_demo({"starts_at": slot}, self.db)
         remaining = [s["starts_at"] for s in app.check_availability({"date": "2026-12-14"}, self.db)["available_slots"]]
         self.assertNotIn(slot, remaining)
+    def test_dummy_booking_date_time_fallback(self):
+        booked = app.book_demo({"date": "2026-12-14", "time": "2:00 PM",
+                                "name": "Sam", "phone": "9055550100"}, self.db)
+        self.assertEqual(booked["status"], "demo_booked")
+        self.assertIn("2026-12-14T14:00:00", booked["starts_at"])
     def test_end_of_call_and_dashboard_filter(self):
         lead = self.lead()
         out = app.store_end_of_call({"message": {"call": {"customer": {"number": "+19055550100"}},

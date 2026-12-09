@@ -152,9 +152,23 @@ def check_availability(params, path=None):
 
 def book_demo(params, path=None):
     starts = params.get("starts_at") or params.get("start_time") or params.get("slot")
-    if not starts:
-        raise ValueError("starts_at is required")
-    dt = datetime.fromisoformat(str(starts).replace("Z", "+00:00"))
+    if not starts and params.get("date") and params.get("time"):
+        # Fallback for callers/tools that send date + time instead of starts_at.
+        day = date.fromisoformat(str(params["date"]).strip())
+        t = str(params["time"]).strip().upper().replace(".", "")
+        parsed = None
+        for fmt in ("%H:%M", "%H:%M:%S", "%I:%M %p", "%I %p", "%I:%M%p", "%I%p"):
+            try:
+                parsed = datetime.strptime(t, fmt); break
+            except ValueError:
+                continue
+        if parsed is None:
+            raise ValueError("time must be like 10:00 or 2:00 PM")
+        dt = datetime(day.year, day.month, day.day, parsed.hour, parsed.minute, tzinfo=TZ)
+    elif starts:
+        dt = datetime.fromisoformat(str(starts).replace("Z", "+00:00"))
+    else:
+        raise ValueError("starts_at is required (or date and time)")
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=TZ)
     dt = dt.astimezone(TZ)
@@ -165,7 +179,7 @@ def book_demo(params, path=None):
             raise ValueError("slot already booked")
         cur = conn.execute(
             "INSERT INTO bookings(lead_id,caller_phone,service,starts_at,created_at) VALUES(?,?,?,?,?)",
-            (params.get("lead_id") or None, params.get("caller_phone"),
+            (params.get("lead_id") or None, params.get("caller_phone") or params.get("phone"),
              params.get("service", "Demo appointment"), dt.isoformat(), now_iso()))
         bid = cur.lastrowid
     return {"booking_id": bid, "starts_at": dt.isoformat(), "timezone": "America/Toronto",
