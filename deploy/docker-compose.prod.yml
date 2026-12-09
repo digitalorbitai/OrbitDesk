@@ -31,7 +31,7 @@ services:
       PORT: "8091"
       DATABASE_PATH: /data/orbitdesk_demo.db
       DEMO_PHONE_NUMBER: ${DEMO_PHONE_NUMBER:-+13653979662}
-      VAPI_ASSISTANT_ID: ${VAPI_ASSISTANT_ID:-6b9570a6-4c72-4852-9c5f-7c00776d73ae}
+      VAPI_ASSISTANT_ID: ${DEMO_VAPI_ASSISTANT_ID:-6b9570a6-4c72-4852-9c5f-7c00776d73ae}
       # Fail closed: Mission Control leads must never be publicly readable.
       ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in deploy/.env (openssl rand -hex 32)}
     volumes:
