@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getMe, hasStoredSession, login, setLoginNotice } from "@/lib/api-client";
 import {
@@ -163,23 +162,7 @@ function LoginForm() {
         className="pointer-events-none absolute left-[34%] top-24 h-2 w-2 rounded-full bg-[#7159E8] shadow-[0_0_24px_8px_rgba(113,89,232,0.45)]"
       />
 
-      <header className="relative z-20 mx-auto flex h-[84px] w-full max-w-[1500px] items-center justify-between px-6 sm:px-10 lg:px-14">
-        <Link href="/" className="flex items-center gap-3" aria-label="Digital Orbit orbitDesk home">
-          <OrbitMark />
-          <span className="text-sm font-bold uppercase tracking-[0.25em] text-[#B8CEEF]">
-            Digital Orbit
-          </span>
-          <span className="text-lg font-semibold text-white">orbitDesk</span>
-        </Link>
-        <Link
-          href="/demo"
-          className="rounded-[10px] bg-gradient-to-r from-[#2D6FE0] to-[#6247DC] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#367EE9]/30 transition hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-[#8DB8FF]"
-        >
-          Try the demo ↗
-        </Link>
-      </header>
-
-      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-84px)] w-full max-w-[1500px] lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-[1500px] lg:grid-cols-[1.15fr_0.85fr]">
         <section className="relative flex flex-col overflow-hidden px-6 pb-10 pt-8 sm:px-10 lg:px-14 lg:pb-8 lg:pt-12">
           <svg
             aria-hidden="true"
