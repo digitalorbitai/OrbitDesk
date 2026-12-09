@@ -47,7 +47,6 @@ CREATE TABLE IF NOT EXISTS calls(
  demo_number TEXT, source TEXT, summary TEXT, transcript TEXT,
  booking_json TEXT, raw_json TEXT, created_at TEXT NOT NULL,
  vapi_call_id TEXT, notified_at TEXT);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_calls_vapi_id ON calls(vapi_call_id) WHERE vapi_call_id IS NOT NULL;
 """
 
 def now_iso():
