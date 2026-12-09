@@ -4,7 +4,8 @@
 desk.digitalorbit.ca/demo intended. No secrets in code; config via env.
 SQLite locally; schema mirrors a straightforward Postgres port (see schema.sql).
 """
-import hmac, html, json, os, re, sqlite3, time
+import hmac, html, json, os, re, smtplib, sqlite3, sys, threading, time
+from email.message import EmailMessage
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,13 @@ VAPI_ASSISTANT_ID = os.environ.get("VAPI_ASSISTANT_ID", "REPLACE_WITH_VAPI_ASSIS
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 ADMIN_COOKIE = "orbitdesk_admin"
 SOURCE = "desk.digitalorbit.ca/demo"
+NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "hello@digitalorbit.ca")
+SMTP_HOST = os.environ.get("SMTP_HOST", "")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "465"))
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASS = os.environ.get("SMTP_PASS", "")
+SMTP_FROM = os.environ.get("SMTP_FROM", "") or SMTP_USER or NOTIFY_EMAIL
+LEADS_URL = "https://desk.digitalorbit.ca/mission-control/leads"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS leads(
@@ -37,7 +45,9 @@ CREATE TABLE IF NOT EXISTS bookings(
 CREATE TABLE IF NOT EXISTS calls(
  id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER, caller_phone TEXT,
  demo_number TEXT, source TEXT, summary TEXT, transcript TEXT,
- booking_json TEXT, raw_json TEXT, created_at TEXT NOT NULL);
+ booking_json TEXT, raw_json TEXT, created_at TEXT NOT NULL,
+ vapi_call_id TEXT, notified_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_calls_vapi_id ON calls(vapi_call_id) WHERE vapi_call_id IS NOT NULL;
 """
 
 def now_iso():
@@ -47,6 +57,12 @@ def db(path=None):
     conn = sqlite3.connect(path or DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(calls)")}
+    for col in ("vapi_call_id", "notified_at"):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE calls ADD COLUMN {col} TEXT")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_calls_vapi_id "
+                 "ON calls(vapi_call_id) WHERE vapi_call_id IS NOT NULL")
     return conn
 
 def normalize_phone(raw):
@@ -187,6 +203,72 @@ def book_demo(params, path=None):
             "status": "demo_booked", "demo_only": True,
             "label": dt.strftime("%A, %B %-d at %-I:%M %p %Z")}
 
+def send_email(subject, body, to=None):
+    """Reusable notification sender. Returns True if sent, False if SMTP
+    is not configured. Raises on SMTP errors (caller logs + swallows)."""
+    if not (SMTP_HOST and SMTP_USER and SMTP_PASS):
+        print("notify: SMTP not configured (set SMTP_HOST/SMTP_USER/SMTP_PASS); "
+              f"skipping email '{subject}'", file=sys.stderr, flush=True)
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = SMTP_FROM
+    msg["To"] = to or NOTIFY_EMAIL
+    msg.set_content(body)
+    if SMTP_PORT == 465:
+        server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15)
+    else:
+        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15)
+        if SMTP_PORT == 587:
+            server.starttls()
+    with server:
+        server.login(SMTP_USER, SMTP_PASS)
+        server.send_message(msg)
+    return True
+
+def _fmt_duration(seconds):
+    try:
+        seconds = int(float(seconds))
+    except (TypeError, ValueError):
+        return None
+    m, sec = divmod(seconds, 60)
+    return f"{m} min {sec} sec" if m else f"{sec} sec"
+
+def notify_call(call_row_id, caller, lead, summary, booking, duration_s, path=None):
+    """Email NOTIFY_EMAIL about a demo call. Never raises."""
+    try:
+        when = datetime.now(TZ).strftime("%A, %B %-d, %Y at %-I:%M %p %Z")
+        lines = [f"A call just came in to the orbitDesk demo number {DEMO_PHONE_NUMBER}.", "",
+                 f"Caller: {caller or 'unknown'}",
+                 f"Time (Toronto): {when}"]
+        dur = _fmt_duration(duration_s)
+        if dur:
+            lines.append(f"Duration: {dur}")
+        if lead:
+            lines += ["", "Matched demo lead:",
+                      f"  Name: {lead['name']}",
+                      f"  Business: {lead['business_name']}",
+                      f"  Email: {lead['email']}",
+                      f"  Phone: {lead['phone_e164']}"]
+        else:
+            lines += ["", "No matching demo lead (caller had not filled the demo form)."]
+        if booking:
+            lines += ["", f"Demo booking: {json.dumps(booking)}"]
+        if summary:
+            lines += ["", "Call summary:", str(summary)]
+        lines += ["", f"View leads: {LEADS_URL}"]
+        who = lead["business_name"] if lead else (caller or "unknown caller")
+        if send_email(f"orbitDesk demo call — {who}", "\n".join(lines)):
+            with db(path) as conn:
+                conn.execute("UPDATE calls SET notified_at=? WHERE id=?",
+                             (now_iso(), call_row_id))
+            print(f"notify: emailed {NOTIFY_EMAIL} for call row {call_row_id}",
+                  file=sys.stderr, flush=True)
+    except Exception as e:  # notification must never break the webhook
+        print(f"notify: failed for call row {call_row_id}: {e!r}",
+              file=sys.stderr, flush=True)
+
+
 def store_end_of_call(payload, path=None):
     msg = payload.get("message", payload) if isinstance(payload, dict) else {}
     caller = extract_caller(payload)
@@ -195,15 +277,35 @@ def store_end_of_call(payload, path=None):
     summary = msg.get("summary") or analysis.get("summary") or payload.get("summary", "")
     transcript = msg.get("transcript") or payload.get("transcript", "")
     booking = msg.get("booking") or payload.get("booking")
+    call_obj = msg.get("call") if isinstance(msg.get("call"), dict) else {}
+    vapi_call_id = (call_obj.get("id") or msg.get("callId")
+                    or payload.get("callId") or payload.get("call_id"))
+    duration_s = (msg.get("durationSeconds") or msg.get("duration_seconds")
+                  or call_obj.get("durationSeconds"))
+    caller_e164 = None
+    if caller:
+        try:
+            caller_e164 = normalize_phone(caller)
+        except ValueError:
+            caller_e164 = str(caller)
     with db(path) as conn:
+        if vapi_call_id:
+            existing = conn.execute(
+                "SELECT id FROM calls WHERE vapi_call_id=?", (str(vapi_call_id),)).fetchone()
+            if existing:  # webhook retry — already stored + notified
+                return {"stored": True, "call_id": existing[0],
+                        "lead_id": lead["id"] if lead else None, "duplicate": True}
         cur = conn.execute(
-            "INSERT INTO calls(lead_id,caller_phone,demo_number,source,summary,transcript,booking_json,raw_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
-            (lead["id"] if lead else None,
-             normalize_phone(caller) if caller else None,
+            "INSERT INTO calls(lead_id,caller_phone,demo_number,source,summary,transcript,booking_json,raw_json,created_at,vapi_call_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (lead["id"] if lead else None, caller_e164,
              DEMO_PHONE_NUMBER, SOURCE, summary, transcript,
              json.dumps(booking) if booking else None,
-             json.dumps(payload)[:200000], now_iso()))
+             json.dumps(payload)[:200000], now_iso(),
+             str(vapi_call_id) if vapi_call_id else None))
         cid = cur.lastrowid
+    # Notify in background so a slow/failing SMTP server can't break the webhook.
+    threading.Thread(target=notify_call, daemon=True,
+                     args=(cid, caller_e164, lead, summary, booking, duration_s, path)).start()
     return {"stored": True, "call_id": cid, "lead_id": lead["id"] if lead else None}
 
 def list_leads(demo_number=None, source=None, path=None):
