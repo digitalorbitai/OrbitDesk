@@ -4,12 +4,12 @@
 desk.digitalorbit.ca/demo intended. No secrets in code; config via env.
 SQLite locally; schema mirrors a straightforward Postgres port (see schema.sql).
 """
-import html, json, os, re, sqlite3, time
+import hmac, html, json, os, re, sqlite3, time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urlencode
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
@@ -18,6 +18,7 @@ DB_PATH = os.environ.get("DATABASE_PATH", str(ROOT / "orbitdesk_demo.db"))
 DEMO_PHONE_NUMBER = os.environ.get("DEMO_PHONE_NUMBER", "+1-XXX-XXX-XXXX")
 VAPI_ASSISTANT_ID = os.environ.get("VAPI_ASSISTANT_ID", "REPLACE_WITH_VAPI_ASSISTANT_ID")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+ADMIN_COOKIE = "orbitdesk_admin"
 SOURCE = "desk.digitalorbit.ca/demo"
 
 SCHEMA = """
@@ -277,25 +278,57 @@ def dashboard_page(leads):
 <th>Email</th><th>Phone</th><th>Calls</th><th>Last call</th></tr>{rows or '<tr><td colspan=7>No leads yet.</td></tr>'}
 </table></div></div></body></html>"""
 
+def login_page(error=False):
+    msg = '<p style="color:#ff9c9c">That token was not accepted. Try again.</p>' if error else ""
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission Control — sign in</title><style>{PAGE_CSS}</style></head><body>
+<div class="wrap"><p class="muted">Mission Control · orbitDesk</p>
+<h1>Demo leads</h1>
+<p class="muted">Enter the admin token once — this browser will stay signed in for 30 days.</p>
+<div class="card"><form method="post" action="/mission-control/leads">
+<label>Admin token<input name="token" type="password" required autocomplete="current-password" autofocus></label>
+{msg}<button>Sign in</button></form></div></div></body></html>"""
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def send_body(self, code, body, ctype="application/json"):
+    def send_body(self, code, body, ctype="application/json", headers=None):
         data = body.encode() if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers(); self.wfile.write(data)
+    def admin_cookie_header(self):
+        return (f"{ADMIN_COOKIE}={ADMIN_TOKEN}; Max-Age={30*24*3600}; "
+                "Path=/; HttpOnly; Secure; SameSite=Lax")
+    def redirect_leads(self, qs=None):
+        keep = {k: v[0] for k, v in (qs or {}).items() if k != "token" and v}
+        loc = "/mission-control/leads" + ("?" + urlencode(keep) if keep else "")
+        self.send_body(303, "", "text/plain",
+                       {"Location": loc, "Set-Cookie": self.admin_cookie_header()})
     def send_json(self, code, obj): self.send_body(code, json.dumps(obj))
     def read_json(self):
         length = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(min(length, 1_000_000)) if length else b"{}"
         try: return json.loads(raw or b"{}")
         except json.JSONDecodeError: return {}
+    def token_ok(self, value):
+        return bool(ADMIN_TOKEN and value
+                    and hmac.compare_digest(str(value), ADMIN_TOKEN))
+    def cookie_token(self):
+        for part in self.headers.get("Cookie", "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == ADMIN_COOKIE:
+                return value
+        return ""
     def admin_ok(self, qs):
         if not ADMIN_TOKEN: return True
-        return (self.headers.get("X-Admin-Token") == ADMIN_TOKEN
-                or qs.get("token", [""])[0] == ADMIN_TOKEN)
+        return (self.token_ok(self.headers.get("X-Admin-Token"))
+                or self.token_ok(qs.get("token", [""])[0])
+                or self.token_ok(self.cookie_token()))
     def do_GET(self):
         u = urlparse(self.path); qs = parse_qs(u.query)
         if u.path in ("/", "/demo"):
@@ -307,7 +340,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"leads": list_leads(qs.get("demo_number", [None])[0],
                                                      qs.get("source", [None])[0])})
         elif u.path == "/mission-control/leads":
-            if not self.admin_ok(qs): return self.send_body(401, "Unauthorized", "text/plain")
+            if ADMIN_TOKEN and self.token_ok(qs.get("token", [""])[0]):
+                return self.redirect_leads(qs)
+            if not self.admin_ok(qs):
+                return self.send_body(401, login_page(), "text/html; charset=utf-8")
             self.send_body(200, dashboard_page(list_leads(
                 qs.get("demo_number", [None])[0], qs.get("source", [None])[0])),
                 "text/html; charset=utf-8")
@@ -316,7 +352,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path); ip = (self.headers.get("X-Forwarded-For","").split(",")[0].strip() or self.client_address[0])
         try:
-            if u.path == "/api/leads":
+            if u.path == "/mission-control/leads":
+                if rate_limited(f"admin-login:{ip}", 20, 3600):
+                    return self.send_body(429, login_page(True), "text/html; charset=utf-8")
+                length = int(self.headers.get("Content-Length", 0))
+                raw = self.rfile.read(min(length, 100_000)).decode("utf-8", "replace") if length else ""
+                token = parse_qs(raw).get("token", [""])[0]
+                if not ADMIN_TOKEN or self.token_ok(token):
+                    return self.redirect_leads()
+                return self.send_body(401, login_page(True), "text/html; charset=utf-8")
+            elif u.path == "/api/leads":
                 if rate_limited(f"lead:{ip}", 10, 3600):
                     return self.send_json(429, {"error": "too many submissions, try later"})
                 self.send_json(201, create_lead(self.read_json()))
