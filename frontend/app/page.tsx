@@ -139,12 +139,20 @@ export default function Home() {
             <a href="#how" className="inline-flex min-h-[44px] items-center px-0.5 py-2.5 text-[15px] font-medium text-[#F1F5FC] transition hover:text-white hover:brightness-110">How the demo works</a>
             <Link href="/demo" className="inline-flex min-h-[44px] items-center px-0.5 py-2.5 text-[15px] font-medium text-[#F1F5FC] transition hover:text-white hover:brightness-110">Demo</Link>
           </nav>
-          <Link
-            href="/login"
-            className="inline-flex min-h-[46px] flex-none items-center gap-[9px] rounded-full border border-[rgba(141,184,255,.55)] px-[22px] py-[11px] text-[15px] font-semibold text-white transition hover:border-[#8DB8FF] hover:brightness-125"
-          >
-            Sign in <span aria-hidden="true" className="text-sm leading-none">&#8599;</span>
-          </Link>
+          <div className="flex flex-none items-center gap-3">
+            <Link
+              href="/demo"
+              className="inline-flex min-h-[46px] items-center gap-[9px] rounded-[10px] bg-[linear-gradient(100deg,#2D6FE0,#6247DC)] px-[22px] py-[11px] text-[15px] font-bold text-white shadow-[0_12px_34px_rgba(54,126,233,.28)] transition hover:scale-[1.04] hover:brightness-110"
+            >
+              Try the demo <span aria-hidden="true" className="text-sm leading-none">&#8599;</span>
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex min-h-[46px] items-center gap-[9px] rounded-full border border-[rgba(141,184,255,.55)] px-[22px] py-[11px] text-[15px] font-semibold text-white transition hover:border-[#8DB8FF] hover:brightness-125"
+            >
+              Sign in <span aria-hidden="true" className="text-sm leading-none">&#8599;</span>
+            </Link>
+          </div>
         </div>
       </header>
 
