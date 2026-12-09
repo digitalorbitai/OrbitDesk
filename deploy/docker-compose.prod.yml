@@ -1,7 +1,9 @@
-# For the Droplet when the images were built on another machine (see
-# docs/DEPLOY_DROPLET.md, "Build on your laptop"). Nothing is built here.
+# Production stack for desk.digitalorbit.ca (see ../DEPLOYMENT.md).
+# backend/frontend images are built on another machine and loaded here
+# (docs/DEPLOY_DROPLET.md, "Build on your laptop"); the demo service is built
+# from this repo checkout (../orbitdesk-demo), so run from a full clone.
 # Needs, in this folder: this file, Caddyfile and .env.
-#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml up -d --build
 # The running version is APP_VERSION from .env (default "latest"); change it to
 # upgrade or roll back (see docs/DEPLOY_QUICKSTART.md, "Upgrade to a new version").
 services:
@@ -19,6 +21,31 @@ services:
     image: dental-frontend:${APP_VERSION:-latest}
     restart: unless-stopped
 
+  # orbitDesk demo app: /demo form, Vapi webhooks/tools, Mission Control leads.
+  demo:
+    build: ../orbitdesk-demo
+    image: orbitdesk-demo:${APP_VERSION:-latest}
+    env_file: .env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8091"
+      DATABASE_PATH: /data/orbitdesk_demo.db
+      DEMO_PHONE_NUMBER: ${DEMO_PHONE_NUMBER:-+13653979662}
+      VAPI_ASSISTANT_ID: ${VAPI_ASSISTANT_ID:-6b9570a6-4c72-4852-9c5f-7c00776d73ae}
+      # Fail closed: Mission Control leads must never be publicly readable.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in deploy/.env (openssl rand -hex 32)}
+    volumes:
+      - orbitdesk_data:/data
+    expose:
+      - "8091"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
   proxy:
     image: caddy:2-alpine
     environment:
@@ -35,8 +62,10 @@ services:
     depends_on:
       - backend
       - frontend
+      - demo
     restart: unless-stopped
 
 volumes:
   caddy_data:
   caddy_config:
+  orbitdesk_data:

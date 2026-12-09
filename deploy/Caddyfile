@@ -1,15 +1,24 @@
 # SITE_ADDRESS decides the mode:
-#   unset or ":80"        -> plain HTTP (testing by IP)
-#   "your.domain.com"     -> HTTPS: Caddy gets and renews a free certificate automatically
-# (ports 80 and 443 must be reachable from the internet for that)
+#   unset or ":80"             -> plain HTTP (testing by IP)
+#   "desk.digitalorbit.ca"     -> HTTPS: Caddy gets and renews a free certificate
+#                                 automatically (ports 80 and 443 must be
+#                                 reachable from the internet for that)
 {$SITE_ADDRESS::80} {
 	encode gzip
+
+	# orbitDesk demo app. Must be matched before the backend /api/* rule:
+	# these specific /api paths belong to the demo, the rest to the backend.
+	@demo path /demo /demo/* /api/leads /api/vapi/* /api/tools/* /api/mission-control/* /mission-control/* /healthz
+	handle @demo {
+		reverse_proxy demo:8091
+	}
 
 	@backend path /api/* /health /docs /redoc /openapi.json
 	handle @backend {
 		reverse_proxy backend:8000
 	}
 
+	# Landing (/), /login, /dashboard and everything else: Next.js frontend.
 	handle {
 		reverse_proxy frontend:3000
 	}
