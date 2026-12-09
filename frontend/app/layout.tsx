@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dental Receptionist Dashboard",
-  description: "After-hours call activity and follow-up overview",
+  title: "orbitDesk | Digital Orbit",
+  description: "Sign in to orbitDesk, the AI receptionist dashboard for your business.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
