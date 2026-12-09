@@ -1,0 +1,21 @@
+{
+  "type": "apiRequest",
+  "name": "check_demo_availability",
+  "description": "Check dummy demo calendar availability for a Toronto date YYYY-MM-DD.",
+  "method": "POST",
+  "url": "https://desk.digitalorbit.ca/api/tools/check-availability",
+  "timeoutSeconds": 20,
+  "body": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Toronto date YYYY-MM-DD"
+      }
+    },
+    "required": [
+      "date"
+    ]
+  }
+}

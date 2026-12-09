@@ -1,0 +1,4 @@
+desk.digitalorbit.ca {
+	encode zstd gzip
+	reverse_proxy app:8091
+}

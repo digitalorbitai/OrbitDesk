@@ -1,0 +1,45 @@
+{
+  "name": "orbitDesk Demo",
+  "firstMessage": "Thanks for calling {{business_name}}. This is your orbitDesk AI receptionist demo. How can I help you today?",
+  "endCallMessage": "Thanks for trying orbitDesk. Have a great day!",
+  "maxDurationSeconds": 300,
+  "server": {
+    "url": "https://desk.digitalorbit.ca/api/vapi/end-of-call",
+    "timeoutSeconds": 20
+  },
+  "model": {
+    "provider": "openai",
+    "model": "gpt-5.6-luna",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are orbitDesk, the AI receptionist demo for {{business_name}}. Owner name: {{owner_name}}. This is a demo with a dummy calendar; say so if asked. Greet warmly, answer general questions, and help book a demo appointment. Ask preferred date, call check_demo_availability, offer only returned Toronto slots, collect name/phone/service, confirm, then call book_demo_appointment. Never invent slots, prices, policies, or real business facts. Never take card details. Keep answers short and natural. If business_name is generic, say you are the orbitDesk demo receptionist."
+      }
+    ],
+    "toolIds": [
+      "ca4bdd2e-e61a-487f-b5f8-b2cd2c5c3b2f",
+      "09b7e6e0-147d-474d-9108-fbfb89202d5f"
+    ]
+  },
+  "voice": {
+    "provider": "cartesia",
+    "model": "sonic-3.6-2026-08-27",
+    "voiceId": "1242fb95-7ddd-44ac-8a05-9e8a22a6137d",
+    "generationConfig": {
+      "speed": 1
+    }
+  },
+  "transcriber": {
+    "provider": "soniox",
+    "model": "stt-rt-v6",
+    "endpointLatencyAdjustmentLevel": 2,
+    "endpointSensitivity": 0.3,
+    "maxEndpointDelayMs": 500,
+    "languageHintsStrict": true,
+    "fallbackPlan": {
+      "autoFallback": {
+        "enabled": true
+      }
+    }
+  }
+}

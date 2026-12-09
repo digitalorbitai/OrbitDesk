@@ -1,0 +1,36 @@
+{
+  "type": "apiRequest",
+  "name": "book_demo_appointment",
+  "description": "Book dummy demo appointment. Use only a slot returned by check_demo_availability.",
+  "method": "POST",
+  "url": "https://desk.digitalorbit.ca/api/tools/book-demo-appointment",
+  "timeoutSeconds": 20,
+  "body": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "date": {
+        "type": "string"
+      },
+      "time": {
+        "type": "string",
+        "description": "Toronto time e.g. 10:00"
+      },
+      "name": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "service": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "date",
+      "time",
+      "name",
+      "phone"
+    ]
+  }
+}
