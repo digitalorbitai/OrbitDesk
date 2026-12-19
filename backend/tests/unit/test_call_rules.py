@@ -203,10 +203,28 @@ def test_due_at_part_of_day():
     ) == datetime(2026, 11, 28, 14, 0, tzinfo=timezone.utc)
 
 
-def test_due_at_reschedule_and_cancellation_use_existing():
+def test_due_at_reschedule_uses_earlier_date_and_cancellation_uses_existing():
     existing = "Friday, March 6, 2026, 10:00 AM to 11:00 AM"
     expected = datetime(2026, 3, 6, 15, 0, tzinfo=timezone.utc)
+    # Existing appointment comes first.
     assert compute_due_at(CallPurpose.RESCHEDULING, "Monday, March 9, 2026, 9:00 AM", existing, None, CALL) == expected
+    # Requested new appointment comes first.
+    assert compute_due_at(
+        CallPurpose.RESCHEDULING,
+        "Monday, March 2, 2026, 9:00 AM",
+        existing,
+        None,
+        CALL,
+    ) == datetime(2026, 3, 2, 14, 0, tzinfo=timezone.utc)
+    # Either date alone is enough.
+    assert compute_due_at(CallPurpose.RESCHEDULING, None, existing, None, CALL) == expected
+    assert compute_due_at(
+        CallPurpose.RESCHEDULING,
+        "Monday, March 2, 2026, 9:00 AM",
+        None,
+        None,
+        CALL,
+    ) == datetime(2026, 3, 2, 14, 0, tzinfo=timezone.utc)
     assert compute_due_at(CallPurpose.CANCELLATION, None, existing, None, CALL) == expected
 
 

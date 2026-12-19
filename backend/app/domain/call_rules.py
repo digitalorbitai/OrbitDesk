@@ -476,14 +476,26 @@ def compute_due_at(
     """Due date of the follow-up task, in UTC.
 
     Appointment requests use the first timestamp the patient asked for;
-    rescheduling and cancellation use the existing appointment they shared;
-    callback requests use the callback time; emergencies are due at the time
-    of the call. Anything else has no due date.
+    rescheduling uses the earlier of the existing appointment and the
+    requested new appointment, so staff act before whichever deadline comes
+    first; cancellation uses the existing appointment they shared; callback
+    requests use the callback time; emergencies are due at the time of the
+    call. Anything else has no due date.
     """
     call_start = parse_datetime(started_at)
     if call_purpose == CallPurpose.APPOINTMENT_REQUEST:
         return parse_clinic_datetime(preferred_appointment, reference=call_start)
-    if call_purpose in (CallPurpose.RESCHEDULING, CallPurpose.CANCELLATION):
+    if call_purpose == CallPurpose.RESCHEDULING:
+        dates = [
+            parsed
+            for parsed in (
+                parse_clinic_datetime(existing_appointment, reference=call_start),
+                parse_clinic_datetime(preferred_appointment, reference=call_start),
+            )
+            if parsed is not None
+        ]
+        return min(dates) if dates else None
+    if call_purpose == CallPurpose.CANCELLATION:
         return parse_clinic_datetime(existing_appointment, reference=call_start)
     if call_purpose == CallPurpose.CALLBACK_REQUEST:
         return parse_clinic_datetime(preferred_callback_time, reference=call_start)
