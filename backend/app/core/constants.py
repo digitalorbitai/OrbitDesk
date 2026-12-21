@@ -54,6 +54,11 @@ AUTH_PATH: Final = "/auth"
 CALLS_PATH: Final = "/calls"
 FOLLOW_UP_TASKS_PATH: Final = "/follow-up-tasks"
 OFFICE_SETTINGS_PATH: Final = "/office-settings"
+USERS_PATH: Final = "/users"
+PASSWORD_MIN_LENGTH: Final = 12
+TEMPORARY_PASSWORD_LENGTH: Final = 16
+AUDIT_LOG_LIMIT: Final = 500
+SUPABASE_SCHEMA: Final = "orbitdesk"
 DASHBOARD_CALL_LIMIT: Final = 2000
 DEFAULT_PRACTICE_NAME: Final = "Dental Office"
 # Reporting periods and displayed times use the clinic's time zone.

@@ -430,6 +430,10 @@ export default function DashboardPage() {
       ]);
 
       setProfile(profileResult);
+      if (profileResult.must_change_password) {
+        router.replace(APP_ROUTES.changePassword);
+        return;
+      }
 
       setPracticeName(
         settingsResult.practice_name || "Dental Office"
@@ -985,7 +989,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Only an office admin has an overview page to go back to. */}
-            {isOfficeAdmin(profile?.role) && (
+            {(isOfficeAdmin(profile?.role) || profile?.is_internal_super_admin) && (
               <button
                 onClick={() => router.push(APP_ROUTES.admin)}
                 className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
@@ -993,6 +997,13 @@ export default function DashboardPage() {
                 Admin view
               </button>
             )}
+
+            <button
+              onClick={() => router.push(APP_ROUTES.profile)}
+              className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
+            >
+              Profile
+            </button>
 
             <button
               onClick={handleSignOut}

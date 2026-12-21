@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_exception_handlers
 from app.api.openapi import TAGS_METADATA
-from app.api.routes import auth, calls, follow_up_tasks, office_settings, vapi_webhook
+from app.api.routes import auth, calls, follow_up_tasks, office_settings, users, vapi_webhook
 from app.core.config import get_settings
 from app.core.constants import (
     API_DESCRIPTION,
@@ -40,7 +40,7 @@ app.add_middleware(
 
 register_exception_handlers(app)
 
-for module in (auth, office_settings, calls, follow_up_tasks, vapi_webhook):
+for module in (auth, office_settings, calls, follow_up_tasks, users, vapi_webhook):
     app.include_router(module.router)
 
 

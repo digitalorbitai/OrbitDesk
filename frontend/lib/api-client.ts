@@ -13,8 +13,12 @@ import type {
   FollowUpTask,
   OfficeSettings,
   PeriodQuery,
+  AuditLogEntry,
+  ClinicRole,
+  ClinicUser,
   Profile,
   SessionResponse,
+  TemporaryPasswordResponse,
   TaskStatusHistoryEntry,
 } from "@/lib/api-types";
 
@@ -224,3 +228,32 @@ export const getOverdueTasks = () =>
 
 export const checkApiHealth = () =>
   request<{ status: string }>(API_PATHS.health, { authenticated: false });
+
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  request<void>(API_PATHS.changePassword, {
+    method: "POST",
+    body: { current_password: currentPassword, new_password: newPassword },
+  });
+
+export const getClinicUsers = () => request<ClinicUser[]>(API_PATHS.users);
+
+export const createClinicUser = (body: {
+  email: string;
+  full_name: string;
+  role: ClinicRole;
+}) =>
+  request<TemporaryPasswordResponse>(API_PATHS.users, { method: "POST", body });
+
+export const updateClinicUser = (
+  userId: string,
+  body: { full_name?: string; role?: ClinicRole; is_active?: boolean }
+) =>
+  request<ClinicUser>(`${API_PATHS.users}/${userId}`, { method: "PATCH", body });
+
+export const issueTemporaryPassword = (userId: string) =>
+  request<TemporaryPasswordResponse>(`${API_PATHS.users}/${userId}/temporary-password`, {
+    method: "POST",
+  });
+
+export const getAuditLogs = () => request<AuditLogEntry[]>(API_PATHS.auditLogs);

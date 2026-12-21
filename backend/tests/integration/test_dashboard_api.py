@@ -71,7 +71,9 @@ def test_login_success_returns_tokens_and_profile(client):
     assert r.status_code == 200
     body = r.json()
     assert body["access_token"] == TOKEN and body["refresh_token"] == "refresh_001"
-    assert body["profile"] == {"full_name": "Staff One", "role": "Front_Desk"}
+    assert body["profile"]["full_name"] == "Staff One"
+    assert body["profile"]["role"] == "Front_Desk"
+    assert body["profile"]["must_change_password"] is False
 
 
 def test_login_wrong_password_is_generic_401(client):

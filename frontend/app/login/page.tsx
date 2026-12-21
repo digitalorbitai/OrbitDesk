@@ -87,7 +87,11 @@ function LoginForm() {
       .then((me) => {
         if (!cancelled) {
           router.replace(
-            isOfficeAdmin(me.role) ? APP_ROUTES.admin : APP_ROUTES.dashboard
+            me.must_change_password
+              ? APP_ROUTES.changePassword
+              : isOfficeAdmin(me.role) || me.is_internal_super_admin
+                ? APP_ROUTES.admin
+                : APP_ROUTES.dashboard
           );
         }
       })
@@ -133,9 +137,11 @@ function LoginForm() {
 
     // Office_Admin lands on the admin overview; everyone else on the
     // front-desk dashboard.
-    const destination = isOfficeAdmin(session.profile.role)
-      ? APP_ROUTES.admin
-      : APP_ROUTES.dashboard;
+    const destination = session.profile.must_change_password
+      ? APP_ROUTES.changePassword
+      : isOfficeAdmin(session.profile.role) || session.profile.is_internal_super_admin
+        ? APP_ROUTES.admin
+        : APP_ROUTES.dashboard;
     startNavigation(() => router.push(destination));
   }
 

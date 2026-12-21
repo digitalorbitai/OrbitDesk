@@ -20,7 +20,11 @@ class StaffProfile(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     full_name: str | None = Field(default=None, description="Staff member's display name.")
-    role: str | None = Field(default=None, description="Staff role: Office_Admin or Front_Desk.")
+    email: str | None = Field(default=None, description="Staff member's email address.")
+    role: str | None = Field(default=None, description="Clinic role: Office_Admin or Front_Desk. Null for the internal super-admin.")
+    is_active: bool = Field(default=True, description="Whether the account may sign in.")
+    must_change_password: bool = Field(default=False, description="Whether a temporary password must be changed before using the dashboard.")
+    is_internal_super_admin: bool = Field(default=False, description="Internal Digital Orbit super-admin flag; never set for clinic users.")
 
 
 class SessionResponse(BaseModel):

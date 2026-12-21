@@ -14,6 +14,9 @@ export const API_PATHS = {
   officeSettings: "/api/v1/office-settings",
   calls: "/api/v1/calls",
   followUpTasks: "/api/v1/follow-up-tasks",
+  users: "/api/v1/users",
+  auditLogs: "/api/v1/users/audit-logs",
+  changePassword: "/api/v1/auth/change-password",
 } as const;
 
 // Pages of this app.
@@ -21,6 +24,9 @@ export const APP_ROUTES = {
   login: "/login",
   dashboard: "/dashboard",
   admin: "/admin",
+  adminUsers: "/admin/users",
+  changePassword: "/change-password",
+  profile: "/profile",
 } as const;
 
 // Query string used to tell the sign-in page why the user was sent back.

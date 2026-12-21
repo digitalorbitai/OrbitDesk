@@ -14,6 +14,7 @@ class Table(StrEnum):
     TASK_STATUS_HISTORY = "task_status_history"
     PROFILES = "profiles"
     OFFICE_SETTINGS = "office_settings"
+    SECURITY_AUDIT_LOGS = "security_audit_logs"
 
 
 class Column(StrEnum):
@@ -30,6 +31,15 @@ class Column(StrEnum):
     DUE_AT = "due_at"
     STATUS = "status"
     LAST_LOGIN_AT = "last_login_at"
+    EMAIL = "email"
+    IS_ACTIVE = "is_active"
+    MUST_CHANGE_PASSWORD = "must_change_password"
+    IS_INTERNAL_SUPER_ADMIN = "is_internal_super_admin"
+    ACTOR_ID = "actor_id"
+    ACTOR_EMAIL = "actor_email"
+    EVENT_TYPE = "event_type"
+    TARGET_USER_ID = "target_user_id"
+    METADATA = "metadata"
 
 
 class PersistenceOperation(StrEnum):
@@ -47,6 +57,10 @@ class PersistenceOperation(StrEnum):
     OVERDUE_TASKS_QUERY = "overdue_tasks_query"
     CALLS_COUNT_QUERY = "calls_count_query"
     PROFILE_UPDATE = "profile_update"
+    USER_LOOKUP = "user_lookup"
+    USER_CREATE = "user_create"
+    USER_UPDATE = "user_update"
+    AUDIT_LOG = "audit_log"
 
 
 _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
@@ -64,6 +78,10 @@ _CLIENT_MESSAGES: dict[PersistenceOperation, ErrorMessage] = {
     PersistenceOperation.OVERDUE_TASKS_QUERY: ErrorMessage.OVERDUE_TASKS_QUERY_FAILED,
     PersistenceOperation.CALLS_COUNT_QUERY: ErrorMessage.CALLS_COUNT_QUERY_FAILED,
     PersistenceOperation.PROFILE_UPDATE: ErrorMessage.PROFILE_UPDATE_FAILED,
+    PersistenceOperation.USER_LOOKUP: ErrorMessage.USER_MANAGEMENT_FAILED,
+    PersistenceOperation.USER_CREATE: ErrorMessage.USER_MANAGEMENT_FAILED,
+    PersistenceOperation.USER_UPDATE: ErrorMessage.USER_MANAGEMENT_FAILED,
+    PersistenceOperation.AUDIT_LOG: ErrorMessage.AUDIT_LOG_FAILED,
 }
 
 

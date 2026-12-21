@@ -448,9 +448,12 @@ export default function AdminPage() {
       const me = await getMe();
       setProfile(me);
 
-      // Only Office_Admin may see this page; everyone else goes to the
-      // front-desk dashboard.
-      if (!isOfficeAdmin(me.role)) {
+      if (me.must_change_password) {
+        router.replace(APP_ROUTES.changePassword);
+        return;
+      }
+      // Office_Admin and the internal super-admin may see this page.
+      if (!isOfficeAdmin(me.role) && !me.is_internal_super_admin) {
         router.replace(APP_ROUTES.dashboard);
         return;
       }
@@ -740,6 +743,20 @@ export default function AdminPage() {
               className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
             >
               Front desk view
+            </button>
+
+            <button
+              onClick={() => router.push(APP_ROUTES.adminUsers)}
+              className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
+            >
+              Users
+            </button>
+
+            <button
+              onClick={() => router.push(APP_ROUTES.profile)}
+              className="rounded-[4px] border border-white/30 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8DB8FF]"
+            >
+              Profile
             </button>
 
             <button

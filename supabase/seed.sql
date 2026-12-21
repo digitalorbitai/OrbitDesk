@@ -19,8 +19,8 @@ values (
   'email', now(), now(), now()
 );
 
-insert into public.profiles (id, full_name, role)
-values ('11111111-1111-1111-1111-111111111111', 'Staff One', 'Front_Desk');
+insert into orbitdesk.profiles (id, email, full_name, role)
+values ('11111111-1111-1111-1111-111111111111', 'staff_001@example.com', 'Staff One', 'Front_Desk');
 
 -- Office admin, to try the admin overview. It copies the password of staff_001, so
 -- there is no second credential to look after.
@@ -39,12 +39,12 @@ values (
   '{"sub":"22222222-2222-2222-2222-222222222222","email":"admin_001@example.com","email_verified":true}',
   'email', now(), now(), now()
 );
-insert into public.profiles (id, full_name, role)
-values ('22222222-2222-2222-2222-222222222222', 'Admin One', 'Office_Admin');
+insert into orbitdesk.profiles (id, email, full_name, role)
+values ('22222222-2222-2222-2222-222222222222', 'admin_001@example.com', 'Admin One', 'Office_Admin');
 
-insert into public.office_settings (practice_name) values ('Demo Dental Clinic');
+insert into orbitdesk.office_settings (practice_name) values ('Demo Dental Clinic');
 
-insert into public.calls (
+insert into orbitdesk.calls (
   vapi_call_id, caller_phone, caller_name, patient_name, patient_phone, patient_type,
   consent_status, call_started_at, call_duration_seconds, call_status, call_type, summary,
   transcript, follow_up_status, call_purpose, service_requested, reason_for_visit,
@@ -85,7 +85,7 @@ insert into public.calls (
   'general_inquiry', null, null, null,
   false, null, 'low', 'No staff follow-up indicated by the call purpose', now() - interval '6 hours');
 
-insert into public.follow_up_tasks (call_id, title, description, caller_name, caller_phone, priority, status, completed_at)
+insert into orbitdesk.follow_up_tasks (call_id, title, description, caller_name, caller_phone, priority, status, completed_at)
 select c.id, t.title, t.description, c.patient_name, coalesce(c.patient_phone, c.caller_phone), t.priority, t.status,
        case when t.status = 'Complete' then now() - interval '1 hour' end
 from (values
@@ -94,4 +94,4 @@ from (values
   ('call_003', 'Follow up: billing', 'Contact the patient to address their billing inquiry.', 'Low', 'Complete'),
   ('call_005', 'Follow up: cancellation', 'Contact the patient to process cancellation of their existing appointment.', 'Normal', 'To-Do')
 ) as t(vapi_call_id, title, description, priority, status)
-join public.calls c on c.vapi_call_id = t.vapi_call_id;
+join orbitdesk.calls c on c.vapi_call_id = t.vapi_call_id;

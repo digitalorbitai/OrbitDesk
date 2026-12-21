@@ -25,7 +25,7 @@ class DashboardRepository:
         try:
             return first_row(
                 self._client.table(Table.PROFILES)
-                .select(f"{Column.FULL_NAME}, {Column.ROLE}")
+                .select(f"{Column.FULL_NAME}, {Column.EMAIL}, {Column.ROLE}, {Column.IS_ACTIVE}, {Column.MUST_CHANGE_PASSWORD}, {Column.IS_INTERNAL_SUPER_ADMIN}")
                 .eq(Column.ID, user_id)
                 .limit(1)
                 .execute()

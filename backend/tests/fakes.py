@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import uuid
 from types import SimpleNamespace
 from typing import Any
 
@@ -33,6 +34,10 @@ class FakeQuery:
     def select(self, *args, count=None, **_kwargs):
         self.op = "select"
         self.count_method = count
+        return self
+
+    def insert(self, payload):
+        self.op, self.payload = "insert", payload
         return self
 
     def upsert(self, payload, **opts):
@@ -107,11 +112,15 @@ class FakeQuery:
             hit = [r for r in rows if self._matches(r)]
             if self.order_by:
                 col, desc = self.order_by
-                hit.sort(key=lambda r: _as_time(r.get(col)), reverse=desc)
+                hit.sort(key=lambda r: _as_time(r.get(col)) or datetime.min.replace(tzinfo=datetime.now().astimezone().tzinfo), reverse=desc)
             return Resp(
                 hit[: self.row_limit] if self.row_limit else hit,
                 count=len(hit) if self.count_method else None,
             )
+        if self.op == "insert":
+            row = {"id": str(uuid.uuid4()), "created_at": datetime.now().astimezone().isoformat(), **self.payload}
+            rows.append(row)
+            return Resp([row])
         if self.op == "upsert":
             key = self.opts["on_conflict"]
             existing = next((r for r in rows if r.get(key) == self.payload.get(key)), None)
@@ -144,11 +153,36 @@ class FakeDB:
         return FakeQuery(self, name)
 
 
+class FakeAuthAdmin:
+    def __init__(self, auth):
+        self.auth = auth
+
+    def create_user(self, payload):
+        if any(u["email"] == payload["email"] for u in self.auth.users.values()):
+            raise RuntimeError("User already registered")
+        user_id = str(uuid.uuid4())
+        token = f"token_{user_id}"
+        self.auth.users[token] = {"id": user_id, "email": payload["email"], "password": payload["password"], "refresh": f"refresh_{user_id}"}
+        return SimpleNamespace(user=SimpleNamespace(id=user_id, email=payload["email"]))
+
+    def update_user_by_id(self, user_id, payload):
+        for user in self.auth.users.values():
+            if user["id"] == user_id:
+                user.update(payload)
+                return SimpleNamespace(user=SimpleNamespace(id=user_id, email=user["email"]))
+        raise RuntimeError("user not found")
+
+    def delete_user(self, user_id):
+        self.auth.users = {t: u for t, u in self.auth.users.items() if u["id"] != user_id}
+
+
 class FakeAuth:
     def __init__(self, users: dict[str, dict]):
         # access_token -> {"id", "email", "password", "refresh"}
         self.users = users
         self.signed_out = False
+        self.admin = FakeAuthAdmin(self)
+        self.current_user_id = None
 
     def _session(self, token: str):
         user = self.users[token]
@@ -174,7 +208,18 @@ class FakeAuth:
     def get_user(self, token):
         if token not in self.users:
             raise RuntimeError("invalid jwt")
-        return SimpleNamespace(user=SimpleNamespace(id=self.users[token]["id"]))
+        self.current_user_id = self.users[token]["id"]
+        return SimpleNamespace(user=SimpleNamespace(id=self.users[token]["id"], email=self.users[token]["email"]))
+
+    def update_user(self, payload):
+        # Tests use one shared fake client; update the most recently
+        # authenticated user, falling back to the first user.
+        target = self.current_user_id
+        for user in self.users.values():
+            if target is None or user["id"] == target:
+                user.update(payload)
+                return SimpleNamespace(user=SimpleNamespace(id=user["id"], email=user["email"]))
+        raise RuntimeError("user not found")
 
     def sign_out(self):
         self.signed_out = True

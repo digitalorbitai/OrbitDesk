@@ -63,9 +63,42 @@ export type TaskStatusHistoryEntry = {
   changed_at: string;
 };
 
+export type ClinicRole = "Office_Admin" | "Front_Desk";
+
 export type Profile = {
   full_name: string | null;
-  role: string | null;
+  email: string | null;
+  role: ClinicRole | null;
+  is_active: boolean;
+  must_change_password: boolean;
+  is_internal_super_admin: boolean;
+};
+
+export type ClinicUser = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: ClinicRole;
+  is_active: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+};
+
+export type TemporaryPasswordResponse = {
+  user: ClinicUser;
+  temporary_password: string;
+};
+
+export type AuditLogEntry = {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  event_type: string;
+  target_user_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
 };
 
 export type OfficeSettings = {

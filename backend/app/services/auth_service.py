@@ -10,7 +10,11 @@ from typing import Any
 from app.core.database import get_service_client
 from app.core.errors import ApiError
 from app.core.error_messages import ErrorMessage
+from app.core.constants import PASSWORD_MIN_LENGTH
+from app.domain.enums import AuditEventType
 from app.repositories.dashboard_repository import DashboardRepository
+from app.repositories.user_repository import UserRepository
+from app.services.audit_service import record_audit_event
 from app.schemas.auth import SessionResponse, StaffProfile
 
 logger = logging.getLogger(__name__)
@@ -37,6 +41,8 @@ def _require_profile(client: Any, user_id: str) -> dict:
     profile = DashboardRepository(client).get_staff_profile(user_id)
     if profile is None:
         raise ApiError(HTTPStatus.FORBIDDEN, ErrorMessage.NO_STAFF_PROFILE)
+    if profile.get("is_active") is False:
+        raise ApiError(HTTPStatus.FORBIDDEN, ErrorMessage.ACCOUNT_INACTIVE)
     return profile
 
 
@@ -45,8 +51,10 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
         result = client.auth.sign_in_with_password({"email": email, "password": password})
     except Exception as exc:  # noqa: BLE001 - never reveal which part failed
         logger.info("Login rejected: %s", type(exc).__name__)
+        record_audit_event(AuditEventType.LOGIN_FAILED, actor_email=email)
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.LOGIN_FAILED) from exc
     if result.session is None or result.user is None:
+        record_audit_event(AuditEventType.LOGIN_FAILED, actor_email=email)
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.LOGIN_FAILED)
 
     # Reads below run as the signed-in user so row-level security applies.
@@ -54,6 +62,7 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
     try:
         profile = _require_profile(client, result.user.id)
     except ApiError:
+        record_audit_event(AuditEventType.LOGIN_FAILED, actor_id=result.user.id, actor_email=email)
         client.auth.sign_out()
         raise
 
@@ -65,6 +74,12 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
         client, result.user.id
     )
     _stamp_last_login_at(result.user.id)
+    record_audit_event(
+        AuditEventType.LOGIN_SUCCEEDED,
+        actor_id=result.user.id,
+        actor_email=profile.get("email") or email,
+        metadata={"must_change_password": bool(profile.get("must_change_password"))},
+    )
 
     return _to_session(
         result.session, profile, previous_last_login_at, calls_since_last_login
@@ -148,8 +163,51 @@ def authenticate(client: Any, access_token: str) -> tuple[str, dict]:
     return user.id, _require_profile(client, user.id)
 
 
-def logout(client: Any) -> None:
+def logout(client: Any, user_id: str | None = None, email: str | None = None) -> None:
     try:
         client.auth.sign_out()
     except Exception:  # noqa: BLE001 - signing out is best effort
         logger.info("Sign-out call failed; token will expire on its own")
+    record_audit_event(AuditEventType.LOGOUT, actor_id=user_id, actor_email=email)
+
+
+def validate_password_strength(password: str) -> None:
+    if (
+        len(password) < PASSWORD_MIN_LENGTH
+        or not any(c.islower() for c in password)
+        or not any(c.isupper() for c in password)
+        or not any(c.isdigit() for c in password)
+        or not any(not c.isalnum() for c in password)
+    ):
+        raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, ErrorMessage.PASSWORD_TOO_WEAK)
+
+
+def change_password(
+    user_client: Any,
+    verification_client: Any,
+    user_id: str,
+    email: str | None,
+    current_password: str,
+    new_password: str,
+) -> None:
+    if not email:
+        raise ApiError(HTTPStatus.FORBIDDEN, ErrorMessage.NO_STAFF_PROFILE)
+    validate_password_strength(new_password)
+    if new_password == current_password:
+        raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, ErrorMessage.PASSWORD_UNCHANGED)
+    try:
+        verified = verification_client.auth.sign_in_with_password(
+            {"email": email, "password": current_password}
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.CURRENT_PASSWORD_INVALID) from exc
+    if verified.user is None or str(verified.user.id) != str(user_id):
+        raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.CURRENT_PASSWORD_INVALID)
+    try:
+        user_client.auth.update_user({"password": new_password})
+    except Exception as exc:  # noqa: BLE001
+        raise ApiError(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorMessage.USER_MANAGEMENT_FAILED) from exc
+    UserRepository(get_service_client()).update_own_security_flags(
+        user_id, {"must_change_password": False}
+    )
+    record_audit_event(AuditEventType.PASSWORD_CHANGED, actor_id=user_id, actor_email=email)

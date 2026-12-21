@@ -108,6 +108,7 @@ class ApiTag(StrEnum):
     FOLLOW_UP_TASKS = "Follow-up tasks"
     VAPI = "Vapi webhook"
     SYSTEM = "System"
+    USERS = "User management"
 
 
 class CallDirection(StrEnum):
@@ -128,3 +129,16 @@ class StaffRole(StrEnum):
 
     OFFICE_ADMIN = "Office_Admin"
     FRONT_DESK = "Front_Desk"
+
+
+class AuditEventType(StrEnum):
+    LOGIN_SUCCEEDED = "login_succeeded"
+    LOGIN_FAILED = "login_failed"
+    LOGOUT = "logout"
+    USER_CREATED = "user_created"
+    USER_UPDATED = "user_updated"
+    USER_INACTIVATED = "user_inactivated"
+    USER_REACTIVATED = "user_reactivated"
+    TEMPORARY_PASSWORD_ISSUED = "temporary_password_issued"
+    PASSWORD_CHANGED = "password_changed"
+    PDF_DOWNLOADED = "pdf_downloaded"
