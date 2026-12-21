@@ -18,7 +18,9 @@ class EnvVar(StrEnum):
 
     SUPABASE_URL = "SUPABASE_URL"
     SUPABASE_PUBLISHABLE_KEY = "SUPABASE_PUBLISHABLE_KEY"
-    SUPABASE_SERVICE_ROLE_KEY = "SUPABASE_SERVICE_ROLE_KEY"
+    SUPABASE_SECRET_KEY = "SUPABASE_SECRET_KEY"
+    # Older name, still honoured during migration to secret keys.
+    LEGACY_SUPABASE_SERVICE_ROLE_KEY = "SUPABASE_SERVICE_ROLE_KEY"
     SUPABASE_SCHEMA = "SUPABASE_SCHEMA"
     VAPI_WEBHOOK_SECRET = "VAPI_WEBHOOK_SECRET"
     VAPI_PRIVATE_API_KEY = "VAPI_PRIVATE_API_KEY"
@@ -38,7 +40,7 @@ def env(name: EnvVar) -> str | None:
 class Settings:
     supabase_url: str | None
     supabase_publishable_key: str | None
-    supabase_service_role_key: str | None
+    supabase_secret_key: str | None
     supabase_schema: str
     vapi_webhook_secret: str | None
     cors_allowed_origins: tuple[str, ...]
@@ -50,7 +52,8 @@ def get_settings() -> Settings:
         supabase_url=env(EnvVar.SUPABASE_URL) or env(EnvVar.LEGACY_SUPABASE_URL),
         supabase_publishable_key=env(EnvVar.SUPABASE_PUBLISHABLE_KEY)
         or env(EnvVar.LEGACY_SUPABASE_PUBLISHABLE_KEY),
-        supabase_service_role_key=env(EnvVar.SUPABASE_SERVICE_ROLE_KEY),
+        supabase_secret_key=env(EnvVar.SUPABASE_SECRET_KEY)
+        or env(EnvVar.LEGACY_SUPABASE_SERVICE_ROLE_KEY),
         supabase_schema=env(EnvVar.SUPABASE_SCHEMA) or SUPABASE_SCHEMA,
         vapi_webhook_secret=env(EnvVar.VAPI_WEBHOOK_SECRET),
         cors_allowed_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),

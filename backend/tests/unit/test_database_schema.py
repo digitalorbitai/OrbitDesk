@@ -10,7 +10,7 @@ def _settings(schema="orbitdesk"):
     return Settings(
         supabase_url="https://example.supabase.co",
         supabase_publishable_key="publishable",
-        supabase_service_role_key="service",
+        supabase_secret_key="sb_secret_test",
         supabase_schema=schema,
         vapi_webhook_secret=None,
         cors_allowed_origins=("http://localhost:3000",),

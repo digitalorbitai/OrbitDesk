@@ -173,7 +173,7 @@ storage, never chat/git):
 ```text
 SUPABASE_URL=https://zhmdpldfwbgshkjsacri.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<target publishable/anon key>
-SUPABASE_SERVICE_ROLE_KEY=<target service-role/secret key, server-side only>
+SUPABASE_SECRET_KEY=<target sb_secret_ key, server-side only>
 SUPABASE_SCHEMA=orbitdesk
 VAPI_WEBHOOK_SECRET=<existing/new secret, server-side only>
 CORS_ALLOWED_ORIGINS=<deployed frontend origin>
