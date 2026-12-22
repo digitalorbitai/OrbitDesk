@@ -102,6 +102,7 @@ const PRIORITY_FILTER_OPTIONS: [string, string][] = [
 
 const STATUS_FILTER_OPTIONS: [string, string][] = [
   ["active", "Active only"],
+  ["overdue", "Overdue only"],
   ["all", "All statuses"],
   ["to-do", "To-Do"],
   ["in progress", "In Progress"],
@@ -372,6 +373,12 @@ export default function DashboardPage() {
   // bring it back.
   useEffect(() => {
     setLoginNotice(takeLoginNotice());
+    if (new URLSearchParams(window.location.search).get("status") === "overdue") {
+      setStatusFilter("overdue");
+      setPeriod("custom");
+      setCustomStart("2020-01-01");
+      setCustomEnd(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date()));
+    }
   }, []);
 
   const [loading, setLoading] = useState(true);
@@ -494,8 +501,8 @@ export default function DashboardPage() {
   // Landing on #all-calls (from the login popup on /admin) scrolls to the
   // table once it is rendered.
   useEffect(() => {
-    if (!loading && window.location.hash === "#all-calls") {
-      document.getElementById("all-calls")?.scrollIntoView();
+    if (!loading && ["#all-calls", "#follow-up-tasks"].includes(window.location.hash)) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }
   }, [loading]);
 
@@ -741,6 +748,11 @@ export default function DashboardPage() {
           statusMatches =
             status === "complete" ||
             status === "completed";
+        } else if (statusFilter === "overdue") {
+          statusMatches =
+            isActiveTask(status) &&
+            !!task?.due_at &&
+            new Date(task.due_at).getTime() < Date.now();
         } else if (statusFilter === "task missing") {
           statusMatches = status === "task missing";
         }
@@ -1129,7 +1141,7 @@ export default function DashboardPage() {
             </section>
 
             {/* Follow-up Tasks */}
-            <section className="mb-8 overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
+            <section id="follow-up-tasks" className="mb-8 overflow-hidden rounded-md border border-[#E6DFD3] bg-white">
               <div className="border-b border-[#E6DFD3] px-5 py-4">
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
