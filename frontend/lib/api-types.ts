@@ -1,6 +1,6 @@
 // Shapes returned by the backend API (see backend/app/schemas).
 
-export type Period = "24h" | "week" | "month" | "custom";
+export type Period = "today" | "24h" | "week" | "month" | "pilot" | "custom";
 
 export type Call = {
   id: number;

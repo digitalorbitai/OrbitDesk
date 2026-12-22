@@ -19,8 +19,9 @@ from app.services import dashboard_service
 router = APIRouter(prefix=f"{API_V1_PREFIX}{CALLS_PATH}", tags=[ApiTag.CALLS])
 
 PERIOD_DESCRIPTION = (
-    "Reporting period: `24h` (last 24 hours), `week` (last 7 days), `month` (since the "
-    "1st of this month) or `custom` (requires `start_date` and `end_date`). "
+    "Reporting period: `today` (Toronto calendar day), `24h` (last 24 hours), "
+    "`week` (last 7 days), `month` (since the 1st of this month), `pilot` "
+    "(since pilot launch) or `custom` (requires `start_date` and `end_date`). "
     "Dates are interpreted in the clinic's time zone (America/Toronto)."
 )
 PeriodQuery = Annotated[DashboardPeriod, Query(description=PERIOD_DESCRIPTION)]

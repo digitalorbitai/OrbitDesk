@@ -10,6 +10,20 @@ import type { Call, Period } from "@/lib/api-types";
 export function periodStartMs(period: Period, customStart: string): number | null {
   const now = Date.now();
   switch (period) {
+    case "today": {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Toronto",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }).formatToParts(new Date());
+      const year = Number(parts.find((p) => p.type === "year")?.value ?? 0);
+      const month = Number(parts.find((p) => p.type === "month")?.value ?? 0);
+      const day = Number(parts.find((p) => p.type === "day")?.value ?? 0);
+      return Date.UTC(year, month - 1, day, 5);
+    }
+    case "pilot":
+      return Date.UTC(2026, 11, 22, 5);
     case "24h":
       return now - 24 * 60 * 60 * 1000;
     case "week":

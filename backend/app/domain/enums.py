@@ -95,9 +95,11 @@ class TaskStatus(StrEnum):
 class DashboardPeriod(StrEnum):
     """Reporting periods offered by the dashboard."""
 
+    TODAY = "today"
     LAST_24_HOURS = "24h"
     LAST_7_DAYS = "week"
     THIS_MONTH = "month"
+    PILOT_SO_FAR = "pilot"
     CUSTOM = "custom"
 
 

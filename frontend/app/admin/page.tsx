@@ -204,7 +204,7 @@ function buildChart(
 ): { title: string; buckets: ChartBucket[] } {
   const now = new Date();
 
-  if (period === "24h") {
+  if (period === "today" || period === "24h") {
     const buckets: ChartBucket[] = Array.from({ length: 24 }, (_, i) => {
       const at = new Date(now.getTime() - (23 - i) * 60 * 60 * 1000);
       return { key: hourKey(at), label: formatHourLabel(at), value: 0 };
@@ -215,7 +215,7 @@ function buildChart(
       const bucket = buckets.find((b) => b.key === hourKey(created));
       if (bucket) bucket.value += 1;
     }
-    return { title: "Calls per hour · last 24 hours", buckets };
+    return { title: period === "today" ? "Calls per hour · today" : "Calls per hour · last 24 hours", buckets };
   }
 
   const today = torontoParts(now);
@@ -232,6 +232,10 @@ function buildChart(
     first = { year: today.year, month: today.month, day: 1 };
     labelFn = formatMonthDayLabel;
     title = "Calls per day · this month";
+  } else if (period === "pilot") {
+    first = { year: 2026, month: 12, day: 22 };
+    labelFn = formatMonthDayLabel;
+    title = "Calls per day · pilot so far";
   } else {
     const [sy, sm, sd] = start.split("-").map(Number);
     const [ey, em, ed] = end.split("-").map(Number);
@@ -268,12 +272,16 @@ function buildChart(
 
 function periodLabel(period: Period) {
   switch (period) {
+    case "today":
+      return "today";
     case "24h":
       return "last 24 hours";
     case "week":
       return "last 7 days";
     case "month":
       return "this month";
+    case "pilot":
+      return "pilot so far";
     case "custom":
       return "custom range";
   }
@@ -431,7 +439,7 @@ export default function AdminPage() {
   const [overdueTasks, setOverdueTasks] = useState<FollowUpTask[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [practiceName, setPracticeName] = useState("Dental Office");
-  const [period, setPeriod] = useState<Period>("24h");
+  const [period, setPeriod] = useState<Period>("today");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
@@ -572,33 +580,6 @@ export default function AdminPage() {
     [tasks]
   );
 
-  const callsWithTasks = useMemo(
-    () => new Set(tasks.map((t) => t.call_id)),
-    [tasks]
-  );
-  const noFollowUpCalls = useMemo(
-    () => calls.filter((call) => !callsWithTasks.has(call.id)),
-    [calls, callsWithTasks]
-  );
-
-  const emergencyCalls = useMemo(
-    () => calls.filter((call) => purposeCategory(call.call_purpose) === "Emergencies"),
-    [calls]
-  );
-  const shortCalls = useMemo(
-    () =>
-      calls.filter(
-        (call) =>
-          call.call_duration_seconds !== null &&
-          call.call_duration_seconds < 60
-      ),
-    [calls]
-  );
-  const noPurposeCalls = useMemo(
-    () => calls.filter((call) => !call.call_purpose),
-    [calls]
-  );
-
   const purposeCounts = useMemo(() => {
     const counts: Record<PurposeCategory, number> = {
       "Appointment request": 0,
@@ -626,7 +607,7 @@ export default function AdminPage() {
   // keyword makes a task Urgent, the rest follow their due date.
   const priorityCounts = useMemo(() => {
     const counts = { Urgent: 0, High: 0, Medium: 0, Low: 0 };
-    for (const task of tasks) {
+    for (const task of openTasks) {
       const p = normalize(task.priority);
       if (p === "urgent") counts.Urgent += 1;
       else if (p === "high") counts.High += 1;
@@ -635,7 +616,7 @@ export default function AdminPage() {
       // Anything else cannot come from the backend and is left out.
     }
     return counts;
-  }, [tasks]);
+  }, [openTasks]);
 
   const chart = useMemo(
     () =>
@@ -644,11 +625,6 @@ export default function AdminPage() {
         : buildChart(calls, period, customStart, customEnd),
     [loading, calls, period, customStart, customEnd]
   );
-  const chartMax = useMemo(
-    () => Math.max(1, ...chart.buckets.map((b) => b.value)),
-    [chart]
-  );
-
   // Staff activity, grouped by staff id — not by the name string. One person
   // can appear under two names (Rakesh Sharma / Mr. Rakesh Sharma); the
   // history rows carry the actor id, and the name shown is the most recent
@@ -779,17 +755,17 @@ export default function AdminPage() {
               </h2>
 
               <p className="mt-1 text-xs text-[#56615F]">
-                All figures below follow this period — except overdue
-                follow-ups, which are always as of right now.
+                Top figures and charts follow this period. Overdue tasks are
+                always as of right now.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               {(
                 [
-                  ["24h", "Last 24 hours"],
+                  ["today", "Today"],
                   ["week", "Last 7 days"],
-                  ["month", "This month"],
+                  ["pilot", "Pilot so far"],
                   ["custom", "Custom"],
                 ] as [Period, string][]
               ).map(([value, label]) => (
@@ -861,138 +837,76 @@ export default function AdminPage() {
           </div>
         ) : (
           <>
-            {/* Stat cards */}
-            <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {/* Stat cards: all four follow the selected period. */}
+            <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <AdminStatCard
-                label={`Calls · ${periodNote}`}
+                label="Calls handled"
                 value={calls.length}
                 note={
                   calls.length > 0
-                    ? `Avg ${averageMinutes} min a call`
-                    : "No calls in this period"
+                    ? `Avg ${averageMinutes} min a call · ${periodNote}`
+                    : `No calls · ${periodNote}`
                 }
-              />
-              <AdminStatCard
-                label={`Total call minutes · ${periodNote}`}
-                value={totalMinutes}
-                note="Combined duration in the selected period"
               />
               <AdminStatCard
                 label="Open follow-ups"
                 value={openTasks.length}
-                note={`${toDoTasks.length} to do · ${inProgressTasks.length} in progress`}
+                note={`${toDoTasks.length} to do · ${inProgressTasks.length} in progress · ${periodNote}`}
               />
               <AdminStatCard
-                label="Overdue follow-ups"
-                value={overdueTasks.length}
-                note="Past its due time and still open — right now, whatever the period"
-                alert={overdueTasks.length > 0}
+                label="Emergencies"
+                value={purposeCounts["Emergencies"]}
+                note={`Emergency calls · ${periodNote}`}
+                alert={purposeCounts["Emergencies"] > 0}
               />
               <AdminStatCard
-                label="Calls with no follow-up"
-                value={noFollowUpCalls.length}
-                note={`Of ${calls.length} ${plural(calls.length, "call")} in the period — consent not given or the call ended early`}
+                label="Call minutes"
+                value={totalMinutes}
+                note={`Combined duration · ${periodNote}`}
               />
             </section>
 
-            {/* Needs attention */}
-            <section className="mb-8 rounded-md border border-[#E6DFD3] bg-white p-5">
-              <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
-                Needs attention
-              </h2>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li className="flex gap-3">
-                  <span
-                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                      overdueTasks.length > 0 ? "bg-[#B91C1C]" : "bg-[#0B5F59]"
-                    }`}
-                  />
-                  <p>
-                    <span className="font-semibold">
-                      {overdueTasks.length}{" "}
-                      {plural(overdueTasks.length, "overdue follow-up")}
-                    </span>
+            {/* Overdue tasks: always as of now, across every period. */}
+            <section className={`mb-8 rounded-md border bg-white p-5 ${overdueTasks.length > 0 ? "border-[#F0C6C6]" : "border-[#E6DFD3]"}`}>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
+                    Overdue tasks · As of now
+                  </h2>
+                  <p className="mt-1 text-sm text-[#56615F]">
                     {overdueTasks.length > 0
-                      ? " — past the due time and still open. These are the first thing to clear."
-                      : " — nothing is past its due time right now."}
+                      ? `${overdueTasks.length} ${plural(overdueTasks.length, "follow-up")} past the due time and still open, including older work outside the selected period.`
+                      : "Nothing is past its due time and still open right now."}
                   </p>
-                </li>
-                <li className="flex gap-3">
-                  <span
-                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                      emergencyCalls.length > 0 ? "bg-[#B91C1C]" : "bg-[#0B5F59]"
-                    }`}
-                  />
-                  <p>
-                    <span className="font-semibold">
-                      {emergencyCalls.length}{" "}
-                      {plural(emergencyCalls.length, "emergency")}
-                    </span>
-                    {emergencyCalls.length > 0
-                      ? " in this period — confirm the team followed up."
-                      : " in this period."}
-                  </p>
-                </li>
-                <li className="flex gap-3">
-                  <span
-                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                      shortCalls.length > 0 ? "bg-[#DD6B20]" : "bg-[#0B5F59]"
-                    }`}
-                  />
-                  <p>
-                    <span className="font-semibold">
-                      {shortCalls.length}{" "}
-                      {plural(shortCalls.length, "short call")} under 1 minute
-                    </span>
-                    {shortCalls.length > 0
-                      ? " in this period — most likely cut off before the AI could capture the details."
-                      : " in this period."}
-                  </p>
-                </li>
-              </ul>
+                </div>
+                <button
+                  onClick={() => router.push(APP_ROUTES.dashboard)}
+                  className={`w-fit rounded-[4px] px-4 py-2 text-sm font-medium text-white ${FOCUS_CLASS} ${overdueTasks.length > 0 ? "bg-[#B91C1C] hover:bg-[#991B1B]" : "bg-[#0B5F59] hover:bg-[#084C47]"}`}
+                >
+                  Review overdue tasks
+                </button>
+              </div>
             </section>
 
-            {/* Calls chart */}
-            <section className="mb-8 rounded-md border border-[#E6DFD3] bg-white p-5">
-              <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
-                {chart.title}
-              </h2>
-              <div className="mt-5 flex h-40 items-end gap-1">
-                {chart.buckets.map((bucket) => (
-                  <div
-                    key={bucket.key}
-                    className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  >
-                    <span className="text-xs font-semibold text-[#1B2625]">
-                      {bucket.value}
-                    </span>
-                    <div
-                      className="w-full max-w-8 rounded-t-sm bg-[#367EE9]"
-                      style={{
-                        height: `${Math.max((bucket.value / chartMax) * 100, 3)}%`,
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex gap-1">
-                {chart.buckets.map((bucket, index) => (
-                  <span
-                    key={bucket.key}
-                    className="flex-1 text-center text-[11px] text-[#56615F]"
-                  >
-                    {chart.buckets.length <= 8 || index % 5 === 0
-                      ? bucket.label
-                      : ""}
-                  </span>
-                ))}
-              </div>
+            {/* Calls donut */}
+            <section className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <DonutChart
+                title={chart.title}
+                subtitle={`Calls handled · ${periodNote}`}
+                segments={chart.buckets
+                  .filter((bucket) => bucket.value > 0)
+                  .map((bucket, index) => ({
+                    label: bucket.label,
+                    value: bucket.value,
+                    color: ["#367EE9", "#7159E8", "#0B5F59", "#C9A84C", "#9B2C2C", "#DD6B20", "#94A3B8"][index % 7],
+                  }))}
+              />
             </section>
 
             {/* Donuts */}
             <section className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
               <DonutChart
-                title="What callers wanted"
+                title="Why people called"
                 subtitle={`Purpose of calls · ${periodNote}`}
                 segments={[
                   { label: "Appointment request", value: purposeCounts["Appointment request"], color: "#367EE9" },
@@ -1013,7 +927,7 @@ export default function AdminPage() {
               />
               <DonutChart
                 title="Priority"
-                subtitle="Live-derived, as the front desk sees it"
+                subtitle={`Open follow-ups only · ${periodNote}`}
                 segments={[
                   { label: "Urgent", value: priorityCounts.Urgent, color: "#9B2C2C" },
                   { label: "High", value: priorityCounts.High, color: "#DD6B20" },
@@ -1023,7 +937,7 @@ export default function AdminPage() {
               />
             </section>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
               {/* Staff activity */}
               <section className="mb-8 rounded-md border border-[#E6DFD3] bg-white p-5 lg:mb-0">
                 <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
@@ -1073,63 +987,11 @@ export default function AdminPage() {
                 )}
               </section>
 
-              {/* Gaps */}
-              <section className="mb-8 rounded-md border border-[#E6DFD3] bg-white p-5 lg:mb-0">
-                <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
-                  What this view can&apos;t show yet
-                </h2>
-                <p className="mt-1 text-xs text-[#56615F]">
-                  Limits of the data the AI stores today — not missing calls.
-                </p>
-                <ul className="mt-5 space-y-4 text-sm">
-                  <li>
-                    <p className="font-semibold text-[#1B2625]">
-                      The caller&apos;s language is not recorded
-                    </p>
-                    <p className="mt-1 text-[#56615F]">
-                      Naina answers in Hindi, Punjabi and English, but the
-                      call record does not store which language was used, so
-                      this view cannot show the split.
-                    </p>
-                  </li>
-                  <li>
-                    <p className="font-semibold text-[#1B2625]">
-                      No task is assigned to anyone
-                    </p>
-                    <p className="mt-1 text-[#56615F]">
-                      Follow-ups list what needs doing, but not who owns it.
-                      The staff panel counts who acted, not who owns what.
-                    </p>
-                  </li>
-                  <li>
-                    <p className="font-semibold text-[#1B2625]">
-                      One person can appear under two names
-                    </p>
-                    <p className="mt-1 text-[#56615F]">
-                      Rakesh Sharma also appears as &ldquo;Mr. Rakesh
-                      Sharma&rdquo; in the history. The counts group by
-                      person, not by the name string.
-                    </p>
-                  </li>
-                  <li>
-                    <p className="font-semibold text-[#1B2625]">
-                      {noPurposeCalls.length}{" "}
-                      {plural(noPurposeCalls.length, "call")} with no structured
-                      answer
-                    </p>
-                    <p className="mt-1 text-[#56615F]">
-                      {noPurposeCalls.length > 0
-                        ? "The AI captured no purpose for these calls in this period, so they land in “Others” above — most likely short or cut-off calls."
-                        : "Every call in this period has a structured answer."}
-                    </p>
-                  </li>
-                </ul>
-              </section>
             </div>
 
             <p className="mt-8 text-center text-xs text-[#56615F]">
-              All figures are computed live from calls and tasks in the
-              selected period. Overdue follow-ups are always as of right now.
+              Top figures and charts follow the selected period. Overdue
+              tasks are always as of right now.
             </p>
           </>
         )}
