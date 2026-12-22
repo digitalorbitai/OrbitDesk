@@ -94,7 +94,7 @@ export default function AdminUsersPage() {
           }}
         >
           <label className="text-sm font-medium">Full name<input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label>
-          <label className="text-sm font-medium">Email<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label>
+          <label className="text-sm font-medium">Username<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label>
           <label className="text-sm font-medium">Role<select value={role} onChange={(e) => setRole(e.target.value as ClinicRole)} className="mt-1 w-full rounded-lg border px-3 py-2"><option value="Front_Desk">Front Desk</option><option value="Office_Admin">Office_Admin</option></select></label>
           <button disabled={busy} className="self-end rounded-lg bg-[#0B5F59] px-4 py-2.5 font-semibold text-white disabled:opacity-60">Create user</button>
         </form>

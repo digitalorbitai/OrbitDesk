@@ -70,6 +70,10 @@ function LoginForm() {
   const idleLogout =
     searchParams.get(LOGIN_REDIRECT.reasonParam) === LOGIN_REDIRECT.idle;
 
+  const passwordUpdated =
+    searchParams.get(LOGIN_REDIRECT.reasonParam) ===
+    LOGIN_REDIRECT.passwordUpdated;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -282,7 +286,7 @@ function LoginForm() {
                   htmlFor="email"
                   className="mb-2 block text-sm font-medium text-[#E5EDFA]"
                 >
-                  Email
+                  Username
                 </label>
                 <input
                   id="email"
@@ -326,6 +330,14 @@ function LoginForm() {
                 </p>
               )}
 
+              {passwordUpdated && !message && (
+                <p
+                  role="status"
+                  className="mt-5 rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100"
+                >
+                  {ERROR_MESSAGES.passwordUpdated}
+                </p>
+              )}
               {idleLogout && !message && (
                 <p
                   role="status"

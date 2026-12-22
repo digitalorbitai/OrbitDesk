@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { changePassword, getMe } from "@/lib/api-client";
-import { APP_ROUTES } from "@/lib/api-constants";
-import { isOfficeAdmin } from "@/lib/role-label";
+import { changePassword, clearSession } from "@/lib/api-client";
+import { LOGIN_URL_PASSWORD_UPDATED } from "@/lib/api-constants";
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -24,8 +23,8 @@ export default function ChangePasswordPage() {
     setMessage("");
     try {
       await changePassword(currentPassword, newPassword);
-      const me = await getMe();
-      router.replace(isOfficeAdmin(me.role) || me.is_internal_super_admin ? APP_ROUTES.admin : APP_ROUTES.dashboard);
+      clearSession();
+      router.replace(LOGIN_URL_PASSWORD_UPDATED);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Password could not be changed.");
       setBusy(false);
@@ -59,7 +58,7 @@ export default function ChangePasswordPage() {
         ))}
         {message && <p role="alert" className="mt-4 rounded-xl bg-red-500/15 px-4 py-3 text-sm text-red-100">{message}</p>}
         <button disabled={busy} className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#367EE9] to-[#7159E8] px-4 py-3 font-semibold disabled:opacity-60">
-          {busy ? "Changing password…" : "Change password and continue"}
+          {busy ? "Changing password…" : "Change password"}
         </button>
       </form>
     </main>

@@ -2,8 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { changePassword, getMe, hasStoredSession } from "@/lib/api-client";
-import { APP_ROUTES } from "@/lib/api-constants";
+import {
+  changePassword,
+  clearSession,
+  getMe,
+  hasStoredSession,
+} from "@/lib/api-client";
+import { APP_ROUTES, LOGIN_URL_PASSWORD_UPDATED } from "@/lib/api-constants";
 import type { Profile } from "@/lib/api-types";
 import { formatRoleLabel, isOfficeAdmin } from "@/lib/role-label";
 
@@ -51,7 +56,9 @@ export default function ProfilePage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setSuccess("Your password has been updated.");
+      clearSession();
+      router.replace(LOGIN_URL_PASSWORD_UPDATED);
+      return;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Password could not be changed.");
     } finally {
@@ -83,7 +90,7 @@ export default function ProfilePage() {
               <dd className="mt-1 font-semibold">{profile?.full_name || "—"}</dd>
             </div>
             <div>
-              <dt className="text-[#B8CEEF]">Email</dt>
+              <dt className="text-[#B8CEEF]">Username</dt>
               <dd className="mt-1 break-all font-semibold">{profile?.email || "—"}</dd>
             </div>
             <div>
