@@ -625,6 +625,7 @@ export default function AdminPage() {
         : buildChart(calls, period, customStart, customEnd),
     [loading, calls, period, customStart, customEnd]
   );
+  const chartMax = Math.max(1, ...chart.buckets.map((bucket) => bucket.value));
   // Staff activity, grouped by staff id — not by the name string. One person
   // can appear under two names (Rakesh Sharma / Mr. Rakesh Sharma); the
   // history rows carry the actor id, and the name shown is the most recent
@@ -888,19 +889,42 @@ export default function AdminPage() {
               </div>
             </section>
 
-            {/* Calls donut */}
-            <section className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <DonutChart
-                title={chart.title}
-                subtitle={`Calls handled · ${periodNote}`}
-                segments={chart.buckets
-                  .filter((bucket) => bucket.value > 0)
-                  .map((bucket, index) => ({
-                    label: bucket.label,
-                    value: bucket.value,
-                    color: ["#367EE9", "#7159E8", "#0B5F59", "#C9A84C", "#9B2C2C", "#DD6B20", "#94A3B8"][index % 7],
-                  }))}
-              />
+            {/* Calls chart */}
+            <section className="mb-8 rounded-md border border-[#E6DFD3] bg-white p-5">
+              <h2 className={`text-xl text-[#1B2625] ${SERIF_CLASS}`}>
+                {chart.title}
+              </h2>
+              <p className="mt-1 text-xs text-[#56615F]">Calls handled · {periodNote}</p>
+              <div className="mt-5 flex h-40 items-end gap-1">
+                {chart.buckets.map((bucket) => (
+                  <div
+                    key={bucket.key}
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                  >
+                    <span className="text-xs font-semibold text-[#1B2625]">
+                      {bucket.value}
+                    </span>
+                    <div
+                      className="w-full max-w-8 rounded-t-sm bg-[#367EE9]"
+                      style={{
+                        height: `${Math.max((bucket.value / chartMax) * 100, 3)}%`,
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 flex gap-1">
+                {chart.buckets.map((bucket, index) => (
+                  <span
+                    key={bucket.key}
+                    className="flex-1 text-center text-[11px] text-[#56615F]"
+                  >
+                    {chart.buckets.length <= 8 || index % 5 === 0
+                      ? bucket.label
+                      : ""}
+                  </span>
+                ))}
+              </div>
             </section>
 
             {/* Donuts */}
