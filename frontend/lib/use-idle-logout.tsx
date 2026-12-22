@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { logout } from "@/lib/api-client";
 import { LOGIN_URL_IDLE } from "@/lib/api-constants";
 
-// Idle logout: 15 minutes with no user input signs the user out, with a
-// warning at 14 minutes. Mounted on the authenticated pages (/dashboard and
+// Idle logout: 30 minutes with no user input signs the user out, with a
+// warning at 29 minutes. Mounted on the authenticated pages (/dashboard and
 // /admin) only — never on /login. Do NOT use the Supabase Auth "Inactivity
 // timeout" setting for this: it is measured from the last token refresh
 // (which the dashboard's background refresh keeps moving) and it signs the
 // user out with no warning.
-export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
-export const WARNING_AT_MS = 14 * 60 * 1000;
+export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+export const WARNING_AT_MS = 29 * 60 * 1000;
 
 // Input events that count as activity. Background API calls and the silent
 // token refresh do NOT reset the timer — the point is the person is not there.

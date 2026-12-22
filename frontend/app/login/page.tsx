@@ -66,7 +66,7 @@ function LoginForm() {
     searchParams.get(LOGIN_REDIRECT.reasonParam) ===
     LOGIN_REDIRECT.sessionExpired;
 
-  // Shown when the user was signed out after 15 minutes of inactivity.
+  // Shown when the user was signed out after 30 minutes of inactivity.
   const idleLogout =
     searchParams.get(LOGIN_REDIRECT.reasonParam) === LOGIN_REDIRECT.idle;
 
