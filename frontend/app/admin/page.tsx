@@ -635,30 +635,42 @@ export default function AdminPage() {
     type StaffRow = {
       id: string;
       name: string;
-      changes: number;
-      taskIds: Set<number>;
-      completed: number;
+      inProgress: number;
+      done: number;
+      total: number;
     };
     const byId = new Map<string, StaffRow>();
+    const counted = new Set<string>();
+    // History is newest first. Count each task once per staff member, in
+    // the stack for that person's latest status change in the period.
     for (const entry of historyEntries) {
       const id = entry.changed_by ?? "unknown";
+      const key = `${id}:${entry.task_id}`;
+      if (counted.has(key)) continue;
+      counted.add(key);
       let row = byId.get(id);
       if (!row) {
         row = {
           id,
           name: entry.changed_by_name?.trim() || "Staff member",
-          changes: 0,
-          taskIds: new Set(),
-          completed: 0,
+          inProgress: 0,
+          done: 0,
+          total: 0,
         };
         byId.set(id, row);
       }
-      row.changes += 1;
-      row.taskIds.add(entry.task_id);
-      if (isCompleteTask(entry.to_status)) row.completed += 1;
+      if (isInProgressTask(entry.to_status)) row.inProgress += 1;
+      if (isCompleteTask(entry.to_status)) row.done += 1;
+      row.total = row.inProgress + row.done;
     }
-    return [...byId.values()].sort((a, b) => b.changes - a.changes);
+    return [...byId.values()]
+      .filter((row) => row.total > 0)
+      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   }, [historyEntries]);
+  const staffActivityMax = Math.max(
+    1,
+    ...staffActivity.map((row) => row.total)
+  );
 
   const periodNote = periodLabel(period);
 
@@ -974,37 +986,72 @@ export default function AdminPage() {
                     No task status changes in this period.
                   </p>
                 ) : (
-                  <ul className="mt-5 space-y-4">
-                    {staffActivity.map((row) => (
-                      <li key={row.id} className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#367EE9] to-[#7159E8] font-semibold text-white">
-                          {row.name.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#1B2625]">
+                  <div className="mt-5">
+                    <div className="mb-4 flex gap-4 text-xs text-[#56615F]">
+                      <span className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-[3px] bg-[#367EE9]" />
+                        In Progress
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-[3px] bg-[#22A06B]" />
+                        Done
+                      </span>
+                    </div>
+                    <ul className="space-y-3">
+                      {staffActivity.map((row) => (
+                        <li
+                          key={row.id}
+                          className="grid grid-cols-[92px_minmax(0,1fr)_24px] items-center gap-2"
+                        >
+                          <p
+                            className="truncate text-right text-xs font-semibold text-[#1B2625]"
+                            title={row.name}
+                          >
                             {row.name}
                           </p>
-                          {row.completed > 0 && (
-                            <p className="text-xs text-[#56615F]">
-                              {row.completed}{" "}
-                              {plural(row.completed, "task")} completed in the
-                              period
-                            </p>
-                          )}
-                        </div>
-                        <div className="ml-auto text-right">
-                          <p className={`text-2xl leading-none text-[#1B2625] ${SERIF_CLASS}`}>
-                            {row.changes}
+                          <div
+                            className="flex h-6 overflow-hidden rounded-md bg-[#F1ECE2]"
+                            role="img"
+                            aria-label={`${row.name}: ${row.inProgress} in progress, ${row.done} done`}
+                          >
+                            {row.inProgress > 0 && (
+                              <div
+                                className="flex items-center justify-center bg-[#367EE9] text-[11px] font-bold text-white"
+                                style={{
+                                  width: `${(row.inProgress / staffActivityMax) * 100}%`,
+                                }}
+                                title={`In Progress: ${row.inProgress}`}
+                              >
+                                {row.inProgress}
+                              </div>
+                            )}
+                            {row.done > 0 && (
+                              <div
+                                className="flex items-center justify-center bg-[#22A06B] text-[11px] font-bold text-white"
+                                style={{
+                                  width: `${(row.done / staffActivityMax) * 100}%`,
+                                }}
+                                title={`Done: ${row.done}`}
+                              >
+                                {row.done}
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-right text-xs font-bold text-[#1B2625]">
+                            {row.total}
                           </p>
-                          <p className="mt-1 text-xs text-[#56615F]">
-                            {plural(row.changes, "change")} on{" "}
-                            {row.taskIds.size}{" "}
-                            {plural(row.taskIds.size, "task")}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="ml-[100px] mr-[32px] mt-2 flex justify-between border-t border-[#E6DFD3] pt-1 text-[11px] text-[#56615F]">
+                      <span>0</span>
+                      <span>{Math.ceil(staffActivityMax / 2)}</span>
+                      <span>
+                        {staffActivityMax}{" "}
+                        {plural(staffActivityMax, "task")}
+                      </span>
+                    </div>
+                  </div>
                 )}
               </section>
             </section>
