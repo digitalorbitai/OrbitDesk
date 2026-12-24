@@ -32,6 +32,7 @@ from app.core.constants import (
 )
 from app.domain.enums import (
     AppointmentChangeType,
+    CallbackConsentStatus,
     CallerRelationship,
     CallPurpose,
     ConsentStatus,
@@ -62,6 +63,10 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
     "consentStatus": _string_field(
         "The caller's consent status for AI transcription and processing. Use granted only after clear affirmative consent. Use declined if the caller refuses, withdrawn if consent is revoked, unclear if the response remains ambiguous, and not_obtained if consent was never established.",
         ConsentStatus,
+    ),
+    "callbackConsent": _string_field(
+        "Separate consent for a front-desk callback when AI transcription/processing consent was declined or withdrawn. Use granted only if the caller explicitly agreed to share their name and phone number so the front-desk team can call them back. Use declined if they refused that callback offer, and not_asked if AI consent was granted or the callback offer was not made.",
+        CallbackConsentStatus,
     ),
     "callPurpose": _string_field(
         "The main reason for the call, based on what the caller actually said.", CallPurpose
@@ -94,6 +99,9 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
     ),
     "existingAppointmentDateTime": _string_field(
         "The date and time of an existing appointment that the caller wants to cancel or reschedule. Do not put a proposed alternative appointment here. Use an empty string if not provided."
+    ),
+    "unansweredQuestion": _string_field(
+        "For a general inquiry only: the specific part of the caller's question that the AI could not answer from clinic information, in English. Use an empty string if the AI answered all questions, or if this was not a general inquiry. Do not invent a question."
     ),
     "appointmentChangeType": _string_field(
         "For an existing appointment change, identify whether the caller wants cancellation or rescheduling. Use not_applicable for calls unrelated to appointment changes, and unknown if the intent is unclear.",

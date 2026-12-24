@@ -49,6 +49,7 @@ STAFF_MESSAGE_ACTION: Final = (
     "Review the patient's message and forward it to the appropriate clinic staff member."
 )
 BILLING_ACTION: Final = "Contact the patient to address their billing inquiry."
+UNANSWERED_QUESTION_ACTION: Final = "Contact the patient to answer their unanswered question: {question}"
 DEFAULT_ACTION: Final = "Review the call and determine the appropriate follow-up action."
 
 # --- Decision reasons / suggested actions -----------------------------------
@@ -72,4 +73,6 @@ STAFF_MESSAGE_REASON: Final = "Caller left a message for clinic staff"
 STAFF_MESSAGE_SUGGESTED: Final = "Review the call details and respond to the caller"
 BILLING_REASON: Final = "Billing inquiry requires staff review"
 BILLING_SUGGESTED: Final = "Review the billing inquiry and respond if necessary"
+UNANSWERED_QUESTION_REASON: Final = "General inquiry with a question the AI could not answer"
+UNANSWERED_QUESTION_SUGGESTED: Final = "Contact the patient to answer the unanswered question"
 NO_FOLLOW_UP_SUGGESTED: Final = "No staff follow-up indicated by the call purpose"

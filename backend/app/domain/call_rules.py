@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone, tzinfo
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from typing import Any, Final
 from zoneinfo import ZoneInfo
 
@@ -16,13 +16,16 @@ from dateutil import parser as date_parser
 
 from app.core.constants import (
     HIGH_PRIORITY_WINDOW_SECONDS,
+    OFFICE_CLOSED_DATES,
     OFFICE_CLOSED_WEEKDAYS,
+    OFFICE_HOLIDAY_MONTH_DAYS,
     REPORTING_TIME_ZONE,
     URGENT_APPOINTMENT_WINDOW_HOURS,
     URGENT_APPOINTMENT_WINDOW_SECONDS,
 )
 from app.domain import messages
 from app.domain.enums import (
+    CallbackConsentStatus,
     CallPurpose,
     ConsentStatus,
     TaskPriority,
@@ -102,6 +105,14 @@ def normalize_consent(value: Any) -> ConsentStatus:
         return ConsentStatus((as_text(value) or "").lower())
     except ValueError:
         return ConsentStatus.NOT_OBTAINED
+
+
+def normalize_callback_consent(value: Any) -> CallbackConsentStatus:
+    """Map free text to CallbackConsentStatus; unknown means not asked."""
+    try:
+        return CallbackConsentStatus((as_text(value) or "").lower())
+    except ValueError:
+        return CallbackConsentStatus.NOT_ASKED
 
 
 def _reference_in_tz(reference: datetime | None, tz: tzinfo) -> datetime | None:
@@ -260,33 +271,82 @@ def _bump_one_tier(priority: TaskPriority) -> TaskPriority:
     }.get(priority, priority)
 
 
+def _is_holiday_closure(day: date) -> bool:
+    """A full-day holiday closure: a recurring holiday or a confirmed
+    one-off closed date. Regular closed weekdays (Sunday) are not holiday
+    closures; they keep their existing weekend-bump behaviour."""
+    return (day.month, day.day) in OFFICE_HOLIDAY_MONTH_DAYS or day in OFFICE_CLOSED_DATES
+
+
+def _is_office_closed_date(day: date) -> bool:
+    """Any day the front desk is not in: closed weekday or holiday closure."""
+    return day.weekday() in OFFICE_CLOSED_WEEKDAYS or _is_holiday_closure(day)
+
+
+def _local(value: datetime, tz: tzinfo) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc).astimezone(tz)
+    return value.astimezone(tz)
+
+
+def _effective_seconds_until_due(due_at: datetime, now: datetime) -> float:
+    """Seconds until due, excluding time that falls on holiday closures.
+
+    Staff cannot act while the clinic is closed for a holiday, so those
+    hours do not count toward the 24/48-hour priority windows. Example:
+    Wed Dec 23, 2026 evening to a Mon Dec 28, 9:00 AM appointment is about
+    110 calendar hours, but Dec 25-27 are closed, leaving about 38 hours
+    in which staff could act — Medium, not Low. Regular Sundays are not
+    subtracted here; the weekend bump below handles them as before.
+    Overdue tasks keep their (negative) calendar delta, so they stay High.
+    Dates are clinic-local (America/Toronto)."""
+    delta = (due_at - now).total_seconds()
+    if delta <= 0:
+        return delta
+    tz = ZoneInfo(REPORTING_TIME_ZONE)
+    now_local = _local(now, tz)
+    due_local = _local(due_at, tz)
+    excluded = 0.0
+    day = now_local.date()
+    while day <= due_local.date():
+        if _is_holiday_closure(day):
+            day_start = datetime.combine(day, time.min, tzinfo=tz)
+            day_end = day_start + timedelta(days=1)
+            overlap_start = max(now_local, day_start)
+            overlap_end = min(due_local, day_end)
+            if overlap_end > overlap_start:
+                excluded += (overlap_end - overlap_start).total_seconds()
+        day += timedelta(days=1)
+    return delta - excluded
+
+
 def _apply_closed_day_bump(
     base: TaskPriority, due_at: datetime, now: datetime
 ) -> TaskPriority:
-    """Weekend bump (agreed 2026-11-26): a task whose due date falls on, or
-    just after, a closed day would otherwise escalate while nobody is in the
-    office to see it — e.g. due Monday 1:00 PM, it turns High on Sunday
-    1:00 PM, but the first staff who see it are Monday 9:00 AM, four hours
-    before the appointment. So on the last open day before the due date
-    (Saturday, for a Monday due date) the priority is bumped one tier, so
-    staff can act while they are still in. No bump before that last open
-    day, and no bump when no closed day sits between it and the due date
-    (e.g. a Tuesday due date: Monday is open, so nothing is missed).
+    """Closed-day bump (weekend rule agreed 2026-11-26, extended to holiday
+    closures 2026-12-23): a task whose due date falls on, or just after, a
+    closed day would otherwise escalate while nobody is in the office to
+    see it — e.g. due Monday 1:00 PM, it turns High on Sunday 1:00 PM, but
+    the first staff who see it are Monday 9:00 AM, four hours before the
+    appointment. So on the last open day before the due date (Saturday, for
+    a Monday due date; Dec 24, for a Monday Dec 28 due date after the
+    Dec 25-27 Christmas closure) the priority is bumped one tier, so staff
+    can act while they are still in. No bump before that last open day, and
+    no bump when no closed day sits between it and the due date (e.g. a
+    Tuesday due date: Monday is open, so nothing is missed).
     Dates are clinic-local (America/Toronto)."""
     if base in (TaskPriority.URGENT, TaskPriority.HIGH):
         return base
     tz = ZoneInfo(REPORTING_TIME_ZONE)
-    due_local = due_at.astimezone(tz) if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc).astimezone(tz)
-    now_local = now.astimezone(tz) if now.tzinfo else now.replace(tzinfo=timezone.utc).astimezone(tz)
-    due_date = due_local.date()
-    now_date = now_local.date()
+    due_date = _local(due_at, tz).date()
+    now_date = _local(now, tz).date()
     if now_date >= due_date:
         return base
     last_open = due_date - timedelta(days=1)
-    while last_open.weekday() in OFFICE_CLOSED_WEEKDAYS:
+    while _is_office_closed_date(last_open):
         last_open -= timedelta(days=1)
     closed_day_before_due = (
-        due_date.weekday() in OFFICE_CLOSED_WEEKDAYS
+        _is_office_closed_date(due_date)
         or (due_date - last_open).days > 1
     )
     if not closed_day_before_due or now_date < last_open:
@@ -303,9 +363,12 @@ def compute_task_priority(
     """The follow-up task's priority, from its due date at the moment of the
     read. Emergency calls and urgent procedures are Urgent, whatever the due
     date. Otherwise due within 24 hours (including overdue) is High, 24-48
-    hours is Medium, beyond 48 hours is Low, and no due date is Low.
-    Recomputed on every dashboard pull so the queue re-sorts itself as
-    deadlines approach. On the last open day before a due date that falls
+    hours is Medium, beyond 48 hours is Low, and no due date is Low. Hours
+    that fall on a holiday closure do not count toward those windows, so
+    an appointment on the first open day after a closure is not Low solely
+    because of the calendar gap. Recomputed on every dashboard pull so the
+    queue re-sorts itself as deadlines approach. On the last open day
+    before a due date that falls
     on or just after a closed day, the priority is bumped one tier (Low ->
     Medium, Medium -> High) so staff see it before the closed-day gap.
     This one function is used both for the snapshot stored by the webhook
@@ -314,7 +377,7 @@ def compute_task_priority(
         return TaskPriority.URGENT
     if due_at is None:
         return TaskPriority.LOW
-    delta = (due_at - now).total_seconds()
+    delta = _effective_seconds_until_due(due_at, now)
     if delta <= HIGH_PRIORITY_WINDOW_SECONDS:
         base = TaskPriority.HIGH
     elif delta <= URGENT_APPOINTMENT_WINDOW_SECONDS:
@@ -338,6 +401,7 @@ def build_follow_up_action(
     preferred_callback_time: str | None,
     existing_appointment: str | None,
     suggested_action: str,
+    unanswered_question: str | None = None,
 ) -> str:
     service = (service_requested or "").strip()
     appointment = (preferred_appointment or "").strip()
@@ -377,6 +441,8 @@ def build_follow_up_action(
         return messages.STAFF_MESSAGE_ACTION
     if call_purpose == CallPurpose.BILLING:
         return messages.BILLING_ACTION
+    if call_purpose == CallPurpose.GENERAL_INQUIRY and (unanswered_question or "").strip():
+        return messages.UNANSWERED_QUESTION_ACTION.format(question=unanswered_question.strip())
 
     return suggested_action or messages.DEFAULT_ACTION
 
@@ -423,6 +489,7 @@ def get_business_decision(
     preferred_appointment: str | None,
     existing_appointment: str | None,
     started_at: str | None,
+    unanswered_question: str | None = None,
 ) -> BusinessDecision:
     call_time = parse_datetime(started_at)
 
@@ -463,6 +530,12 @@ def get_business_decision(
             suggested_action=action,
         )
 
+    if call_purpose == CallPurpose.GENERAL_INQUIRY and (unanswered_question or "").strip():
+        return BusinessDecision(
+            True,
+            messages.UNANSWERED_QUESTION_REASON,
+            messages.UNANSWERED_QUESTION_SUGGESTED,
+        )
     return _STATIC_DECISIONS.get(call_purpose, _NO_FOLLOW_UP)
 
 

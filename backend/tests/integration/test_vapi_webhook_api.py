@@ -154,3 +154,64 @@ def test_malformed_report_payload_is_400(client):
     body = report()
     body["message"]["call"] = "not-an-object"
     assert client.post(URL, json=body, headers=AUTH).status_code == 400
+
+
+def test_general_inquiry_answered_creates_no_task(client, db):
+    r = client.post(
+        URL,
+        json=report(purpose=CallPurpose.GENERAL_INQUIRY, unansweredQuestion=""),
+        headers=AUTH,
+    )
+    assert r.json()["requiresFollowUp"] is False
+    assert Table.FOLLOW_UP_TASKS not in db.tables or db.tables[Table.FOLLOW_UP_TASKS] == []
+
+
+def test_general_inquiry_unanswered_creates_task(client, db):
+    r = client.post(
+        URL,
+        json=report(
+            purpose=CallPurpose.GENERAL_INQUIRY,
+            unansweredQuestion="Do you offer sedation?",
+        ),
+        headers=AUTH,
+    )
+    assert r.json()["requiresFollowUp"] is True
+    task = db.tables[Table.FOLLOW_UP_TASKS][0]
+    assert "Do you offer sedation?" in task["description"]
+    assert task["priority"] == TaskPriority.LOW and task["due_at"] is None
+
+
+def test_declined_ai_consent_with_callback_consent_creates_callback_task(client, db):
+    r = client.post(
+        URL,
+        json=report(
+            consent=ConsentStatus.DECLINED,
+            purpose=CallPurpose.CALLBACK_REQUEST,
+            callbackConsent="granted",
+        ),
+        headers=AUTH,
+    )
+    out = r.json()
+    assert out["minimalStorage"] and out["requiresFollowUp"] and out["taskCreated"]
+    call = db.tables[Table.CALLS][0]
+    assert call["consent_status"] == ConsentStatus.DECLINED
+    assert call["follow_up_status"] == FollowUpStatus.NEW
+    assert call["call_purpose"] == CallPurpose.CALLBACK_REQUEST
+    assert call["transcript"] is None
+    assert call["structured_analysis"] == {"callbackConsent": "granted"}
+    task = db.tables[Table.FOLLOW_UP_TASKS][0]
+    assert task["caller_name"] == "participant_001"
+    assert task["caller_phone"] == "+10000000000"
+    assert "explicitly agreed" in task["description"]
+
+
+def test_declined_ai_and_callback_consent_creates_no_task(client, db):
+    r = client.post(
+        URL,
+        json=report(consent=ConsentStatus.DECLINED, callbackConsent="declined"),
+        headers=AUTH,
+    )
+    out = r.json()
+    assert out["minimalStorage"] and not out["requiresFollowUp"] and not out["taskCreated"]
+    assert db.tables[Table.CALLS][0]["patient_phone"] is None
+    assert Table.FOLLOW_UP_TASKS not in db.tables or db.tables[Table.FOLLOW_UP_TASKS] == []

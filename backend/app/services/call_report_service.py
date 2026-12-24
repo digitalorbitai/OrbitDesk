@@ -30,10 +30,11 @@ from app.domain.call_rules import (
     first_not_none,
     get_business_decision,
     is_urgent_procedure,
+    normalize_callback_consent,
     normalize_consent,
     parse_datetime,
 )
-from app.domain.enums import CallDirection, CallPurpose, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
+from app.domain.enums import CallbackConsentStatus, CallDirection, CallPurpose, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
 from app.repositories.call_repository import CallRepository
 from app.repositories.common import PersistenceError
 from app.schemas.records import CallRecord, FollowUpTaskDetails, FollowUpTaskRecord
@@ -128,31 +129,99 @@ def _store_minimal(
 ) -> ServiceResult:
     logger.info("Minimal storage applied. Consent: %s %s", consent, vapi_call_id)
 
+    callback_consent = normalize_callback_consent(analysis.callback_consent)
+    callback_requested = (
+        callback_consent == CallbackConsentStatus.GRANTED
+        and bool(analysis.patient_phone)
+    )
+    previous = repository.get_follow_up_status(vapi_call_id)
+    if callback_requested and previous in STAFF_MANAGED_STATUSES:
+        follow_up_status = FollowUpStatus(previous)
+    elif callback_requested:
+        follow_up_status = FollowUpStatus.NEW
+    else:
+        follow_up_status = FollowUpStatus.NOT_APPLICABLE
+
     # Only what the caller volunteered is kept, never AI-derived call details.
+    # A separate, explicit callback consent lets staff see a callback task
+    # without changing the declined AI-processing consent or storing a transcript.
     record = CallRecord(
         vapi_call_id=vapi_call_id,
         consent_status=consent,
-        follow_up_status=FollowUpStatus.NOT_APPLICABLE,
+        follow_up_status=follow_up_status,
         updated_at=_now(),
         caller_phone=caller_phone,
         caller_name=analysis.patient_name or NOT_PROVIDED,
         patient_name=analysis.patient_name or NOT_PROVIDED,
-        patient_phone=analysis.patient_phone,
+        patient_phone=analysis.patient_phone if callback_requested else None,
         call_started_at=started_at,
         call_duration_seconds=duration,
+        call_purpose=CallPurpose.CALLBACK_REQUEST if callback_requested else None,
+        summary=(
+            "Front-desk callback requested; AI consent was not granted."
+            if callback_requested else None
+        ),
+        requires_follow_up=callback_requested,
+        follow_up_reason=(
+            "Caller declined AI processing and explicitly agreed to a front-desk callback."
+            if callback_requested else None
+        ),
+        suggested_action=(
+            "Front-desk team to call the caller back."
+            if callback_requested else None
+        ),
+        structured_analysis=(
+            {"callbackConsent": CallbackConsentStatus.GRANTED.value}
+            if callback_requested else None
+        ),
     )
     saved = repository.upsert_call(record)
 
-    # Remove any task tied to this call so earlier patient details do not linger.
-    repository.delete_follow_up_tasks(saved.id)
+    if callback_requested:
+        caller_name = analysis.patient_name or UNKNOWN_CALLER
+        title = messages.TASK_TITLE_TEMPLATE.format(subject=CallPurpose.CALLBACK_REQUEST)
+        description = (
+            "Caller declined AI processing and explicitly agreed to share "
+            "their name and phone number for a front-desk callback. "
+            "Front-desk team to call the caller back."
+        )
+        repository.insert_follow_up_task_if_absent(
+            FollowUpTaskRecord(
+                call_id=saved.id,
+                title=title,
+                description=description,
+                caller_name=caller_name,
+                caller_phone=analysis.patient_phone,
+                priority=TaskPriority.LOW,
+                due_at=None,
+            )
+        )
+        repository.update_follow_up_task_details(
+            saved.id,
+            FollowUpTaskDetails(
+                title=title,
+                description=description,
+                caller_name=caller_name,
+                caller_phone=analysis.patient_phone,
+                priority=TaskPriority.LOW,
+                due_at=None,
+                updated_at=_now(),
+            ),
+        )
+        logger.info("Minimal call record saved with callback task: %s", saved.id)
+    else:
+        # Remove any task tied to this call so earlier patient details do not linger.
+        repository.delete_follow_up_tasks(saved.id)
+        logger.info("Minimal call record saved. No follow-up task created: %s", saved.id)
 
-    logger.info("Minimal call record saved. No follow-up task created: %s", saved.id)
     return ServiceResult(
         HTTPStatus.OK,
         MinimalStorageResponse(
             call_id=saved.id,
             consent_status=consent,
             stored_fields=MINIMAL_STORED_FIELDS,
+            requires_follow_up=callback_requested,
+            task_created=callback_requested,
         ),
     )
 
@@ -179,6 +248,7 @@ def _store_full(
         analysis.preferred_appointment_datetime,
         analysis.existing_appointment_datetime,
         started_at,
+        analysis.unanswered_question,
     )
     due_at = compute_due_at(
         analysis.call_purpose,
@@ -279,6 +349,7 @@ def _upsert_follow_up_task(
         analysis.preferred_callback_time,
         analysis.existing_appointment_datetime,
         decision.suggested_action,
+        analysis.unanswered_question,
     )
     task_phone = analysis.patient_phone or caller_phone
 

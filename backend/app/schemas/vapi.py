@@ -68,6 +68,7 @@ class CallAnalysis(_VapiModel):
     """The `result` of our Vapi structured output (see manage_vapi_structured_output)."""
 
     consent_status: Text = Field(default=None, alias="consentStatus")
+    callback_consent: Text = Field(default=None, alias="callbackConsent")
     call_purpose: Text = Field(default=None, alias="callPurpose")
     patient_name: Text = Field(default=None, alias="patientName")
     patient_phone: Text = Field(default=None, alias="patientPhone")
@@ -79,3 +80,4 @@ class CallAnalysis(_VapiModel):
     preferred_callback_time: Text = Field(default=None, alias="preferredCallbackTime")
     existing_appointment_datetime: Text = Field(default=None, alias="existingAppointmentDateTime")
     appointment_change_type: Text = Field(default=None, alias="appointmentChangeType")
+    unanswered_question: Text = Field(default=None, alias="unansweredQuestion")

@@ -9,7 +9,7 @@ from app.core.constants import DEFAULT_PRACTICE_NAME
 from app.core.error_messages import ErrorMessage
 from app.core.errors import ApiError
 from app.domain.call_rules import compute_task_priority, is_urgent_procedure, normalize_consent, parse_datetime
-from app.domain.enums import CallPurpose, ConsentStatus, DashboardPeriod, FollowUpStatus, TaskPriority, TaskStatus
+from app.domain.enums import CallbackConsentStatus, CallPurpose, ConsentStatus, DashboardPeriod, FollowUpStatus, TaskPriority, TaskStatus
 from app.domain.reporting_period import InvalidReportingPeriodError, TIME_ZONE, resolve_period
 from app.repositories.dashboard_repository import DashboardRepository
 from app.schemas.records import CallFollowUpStatusUpdate, TaskStatusUpdate
@@ -76,15 +76,21 @@ def list_follow_up_tasks(
     end_date: date | None,
     now: datetime | None = None,
 ) -> list[dict]:
-    """Tasks for calls in the period. Only calls with granted AI consent are
-    eligible for detailed information and follow-up display. Priority is
-    derived live from each task's due date on every pull; emergency calls
-    and urgent procedures are Urgent whatever their due date."""
+    """Tasks for calls in the period. Calls with granted AI consent are
+    eligible, as are minimal callback tasks where the caller declined AI
+    processing but explicitly consented to a front-desk callback. Priority
+    is derived live from each task's due date on every pull; emergency
+    calls and urgent procedures are Urgent whatever their due date."""
     calls = list_calls(repository, period, start_date, end_date)
     granted_ids = [
         call["id"]
         for call in calls
         if normalize_consent(call.get("consent_status")) == ConsentStatus.GRANTED
+        or (
+            isinstance(call.get("structured_analysis"), dict)
+            and call["structured_analysis"].get("callbackConsent")
+            == CallbackConsentStatus.GRANTED
+        )
     ]
     purpose_by_call_id = {call["id"]: call.get("call_purpose") for call in calls}
     urgent_procedure_by_call_id = {

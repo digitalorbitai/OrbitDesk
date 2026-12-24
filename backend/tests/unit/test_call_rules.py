@@ -181,6 +181,39 @@ def test_weekend_bump_only_across_a_closed_day():
     assert compute_task_priority(datetime(2026, 11, 30, 18, 0, tzinfo=timezone.utc), sat_1pm, is_emergency=True) == TaskPriority.URGENT
 
 
+def test_holiday_closure_hours_do_not_count_toward_priority():
+    # Monday Dec 28, 2026 9:00 AM Toronto (14:00 UTC), the first open day
+    # after the Dec 25-27 Christmas closure. Wed Dec 23 6:57 PM Toronto
+    # (23:57 UTC) is ~110 calendar hours out, but excluding the three
+    # closed days leaves ~38 hours staff could act in: Medium, not Low.
+    due_mon_9am = datetime(2026, 12, 28, 14, 0, tzinfo=timezone.utc)
+    wed_evening = datetime(2026, 12, 23, 23, 57, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_9am, wed_evening) == TaskPriority.MEDIUM
+    # A day earlier the effective gap is still beyond 48 hours: Low, so the
+    # holiday exclusion does not over-bump far-out appointments.
+    tue_evening = datetime(2026, 12, 22, 23, 57, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_9am, tue_evening) == TaskPriority.LOW
+    # Thu Dec 24 is the last open day before the closure: High, so staff
+    # see the Monday appointment before they leave for Christmas.
+    thu_morning = datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_mon_9am, thu_morning) == TaskPriority.HIGH
+    # Emergency / urgent procedure stay Urgent whatever the closure.
+    assert compute_task_priority(due_mon_9am, tue_evening, is_emergency=True) == TaskPriority.URGENT
+    assert compute_task_priority(due_mon_9am, tue_evening, is_urgent_procedure=True) == TaskPriority.URGENT
+
+
+def test_new_year_closure_hours_do_not_count_toward_priority():
+    # Saturday Jan 2, 2027 9:00 AM Toronto, after the Jan 1 closure.
+    # Wed Dec 30 9:00 AM Toronto is 72 calendar hours out, 48 excluding
+    # Jan 1: Medium. Thu Dec 31, the last open day before the closure,
+    # bumps it to High.
+    due_sat_9am = datetime(2027, 1, 2, 14, 0, tzinfo=timezone.utc)
+    wed_morning = datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_sat_9am, wed_morning) == TaskPriority.MEDIUM
+    thu_morning = datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due_sat_9am, thu_morning) == TaskPriority.HIGH
+
+
 def test_due_at_appointment_request():
     # 1:00 PM clinic time (America/Toronto, EST) is 18:00 UTC.
     assert compute_due_at(
@@ -270,3 +303,20 @@ def test_follow_up_action_formats_iso_timestamps():
     assert format_time_for_display("5pm") == "5pm"
     assert format_time_for_display("") == ""
     assert format_time_for_display(None) == ""
+
+
+def test_general_inquiry_follow_up_only_when_question_unanswered():
+    answered = get_business_decision(
+        CallPurpose.GENERAL_INQUIRY, None, None, CALL, unanswered_question=""
+    )
+    unanswered = get_business_decision(
+        CallPurpose.GENERAL_INQUIRY, None, None, CALL,
+        unanswered_question="Do you offer sedation?",
+    )
+    assert answered.requires_follow_up is False
+    assert unanswered.requires_follow_up is True
+    assert unanswered.follow_up_reason == messages.UNANSWERED_QUESTION_REASON
+    assert build_follow_up_action(
+        CallPurpose.GENERAL_INQUIRY, None, None, None, None, "x",
+        unanswered_question="Do you offer sedation?",
+    ) == "Contact the patient to answer their unanswered question: Do you offer sedation?"

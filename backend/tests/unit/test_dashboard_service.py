@@ -140,3 +140,18 @@ def test_overdue_list_is_returned_as_of_now():
     overdue = [_task(10, 1, due_hours=-5)]
     out = dashboard_service.list_overdue_tasks(FakeRepo([], [], overdue=overdue))
     assert out == overdue
+
+
+def test_declined_call_with_callback_consent_task_is_shown():
+    calls = [
+        {"id": 1, "consent_status": ConsentStatus.DECLINED,
+         "call_purpose": "callback_request",
+         "structured_analysis": {"callbackConsent": "granted"}},
+        {"id": 2, "consent_status": ConsentStatus.DECLINED,
+         "structured_analysis": {"callbackConsent": "declined"}},
+    ]
+    tasks = [_task(10, 1, due_hours=None), _task(11, 2, due_hours=None)]
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
+    )
+    assert [t["id"] for t in out] == [10]

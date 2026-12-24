@@ -17,6 +17,12 @@ class ConsentStatus(StrEnum):
     NOT_OBTAINED = "not_obtained"
 
 
+class CallbackConsentStatus(StrEnum):
+    GRANTED = "granted"
+    DECLINED = "declined"
+    NOT_ASKED = "not_asked"
+
+
 class CallPurpose(StrEnum):
     APPOINTMENT_REQUEST = "appointment_request"
     CANCELLATION = "cancellation"

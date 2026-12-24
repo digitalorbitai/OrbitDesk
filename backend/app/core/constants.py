@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Final
 
 # --- Business rules ---------------------------------------------------------
@@ -18,6 +19,17 @@ HIGH_PRIORITY_WINDOW_SECONDS: Final = HIGH_PRIORITY_WINDOW_HOURS * SECONDS_PER_H
 # priority bumped one tier on the last open day before the due date, so staff
 # see it while they are still in the office instead of only after the gap.
 OFFICE_CLOSED_WEEKDAYS: Final = frozenset({6})
+# Recurring full-day holiday closures, as (month, day). Time on these days
+# does not count toward the 24/48-hour priority windows: staff cannot act
+# while the clinic is closed, so a Monday appointment after the Christmas
+# closure is not "beyond 48 hours" merely because of the calendar gap.
+OFFICE_HOLIDAY_MONTH_DAYS: Final = frozenset({(1, 1), (12, 25), (12, 26)})
+# One-off full-day closures beyond the recurring holidays and Sundays.
+# The clinic is closed for the Christmas holidays Dec 25-27, 2026; Dec 27
+# is a Sunday, listed here so its hours are excluded from the priority
+# windows as part of the holiday closure, not only as a regular Sunday.
+# Add future one-off closures here as the clinic confirms them.
+OFFICE_CLOSED_DATES: Final = frozenset({date(2026, 12, 27)})
 
 # --- Placeholders written to the database -----------------------------------
 NOT_PROVIDED: Final = "Not provided"
@@ -64,9 +76,9 @@ DEFAULT_PRACTICE_NAME: Final = "Dental Office"
 # Reporting periods and displayed times use the clinic's time zone.
 REPORTING_TIME_ZONE: Final = "America/Toronto"
 WEEK_PERIOD_DAYS: Final = 7
-# Sharma pilot reporting starts on launch day (Toronto). Remove the Pilot so
-# far period after the pilot; do not reuse this date for another clinic.
-PILOT_START_DATE: Final = "2026-12-22"
+# Sharma pilot reporting starts at launch time (Toronto). Remove the Pilot so
+# far period after the pilot; do not reuse this timestamp for another clinic.
+PILOT_START_AT: Final = "2026-12-23T18:30:00"
 DAY_PERIOD_HOURS: Final = 24
 DEFAULT_CORS_ORIGIN: Final = "http://localhost:3000"
 SELECT_ALL_COLUMNS: Final = "*"
