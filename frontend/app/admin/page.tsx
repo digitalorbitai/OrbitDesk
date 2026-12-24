@@ -233,7 +233,7 @@ function buildChart(
     labelFn = formatMonthDayLabel;
     title = "Calls per day · this month";
   } else if (period === "pilot") {
-    first = { year: 2026, month: 12, day: 22 };
+    first = { year: 2026, month: 12, day: 23 };
     labelFn = formatMonthDayLabel;
     title = "Calls per day · pilot so far";
   } else {
@@ -439,7 +439,7 @@ export default function AdminPage() {
   const [overdueTasks, setOverdueTasks] = useState<FollowUpTask[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [practiceName, setPracticeName] = useState("Dental Office");
-  const [period, setPeriod] = useState<Period>("today");
+  const [period, setPeriod] = useState<Period>("24h");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
@@ -776,7 +776,7 @@ export default function AdminPage() {
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               {(
                 [
-                  ["today", "Today"],
+                  ["24h", "Last 24 hours"],
                   ["week", "Last 7 days"],
                   ["pilot", "Pilot so far"],
                   ["custom", "Custom"],

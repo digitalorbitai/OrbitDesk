@@ -29,6 +29,8 @@ def resolve_period(
 
     if period == DashboardPeriod.TODAY:
         return now.replace(hour=0, minute=0, second=0, microsecond=0), now
+    if period == DashboardPeriod.LAST_24_HOURS:
+        return now - timedelta(hours=DAY_PERIOD_HOURS), now
     if period == DashboardPeriod.PILOT_SO_FAR:
         pilot_start = datetime.fromisoformat(PILOT_START_AT).replace(tzinfo=TIME_ZONE)
         return pilot_start, now

@@ -76,9 +76,10 @@ DEFAULT_PRACTICE_NAME: Final = "Dental Office"
 # Reporting periods and displayed times use the clinic's time zone.
 REPORTING_TIME_ZONE: Final = "America/Toronto"
 WEEK_PERIOD_DAYS: Final = 7
-# Sharma pilot reporting starts at launch time (Toronto). Remove the Pilot so
-# far period after the pilot; do not reuse this timestamp for another clinic.
-PILOT_START_AT: Final = "2026-12-23T18:30:00"
+# Sharma pilot reporting starts Dec 23, 2026 at 5:00 p.m. Toronto, when
+# forwarding was already on and real patient calls arrived. Remove the Pilot
+# so far period after the pilot; do not reuse this timestamp for another clinic.
+PILOT_START_AT: Final = "2026-12-23T17:00:00"
 DAY_PERIOD_HOURS: Final = 24
 DEFAULT_CORS_ORIGIN: Final = "http://localhost:3000"
 SELECT_ALL_COLUMNS: Final = "*"
