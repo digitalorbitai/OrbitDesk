@@ -262,6 +262,39 @@ def is_urgent_procedure(reason_for_visit: str | None, service_requested: str | N
     return any(keyword in text for keyword in URGENT_PROCEDURE_KEYWORDS)
 
 
+_RUNNING_LATE_KEYWORDS: Final = (
+    "running late", "will be late", "is late", "delayed", "delay",
+)
+
+
+def mentions_running_late(*texts: str | None) -> bool:
+    """Whether structured detail explicitly says the patient is late."""
+    text = " ".join(t or "" for t in texts).lower()
+    return any(keyword in text for keyword in _RUNNING_LATE_KEYWORDS)
+
+
+def is_time_sensitive_staff_message(
+    call_purpose: str | None,
+    existing_appointment: str | None,
+    started_at: str | None,
+) -> bool:
+    """Staff message about an appointment on the same clinic-local day.
+
+    A same-day message (running late, parking, arrival) is only useful if
+    staff see it before the appointment, so it is Urgent and due at the
+    appointment time. Structured output may not carry the message detail
+    itself; the same-day existing appointment is the reliable signal.
+    """
+    if call_purpose != CallPurpose.STAFF_MESSAGE:
+        return False
+    call_time = parse_datetime(started_at)
+    appointment = parse_clinic_datetime(existing_appointment, reference=call_time)
+    if call_time is None or appointment is None:
+        return False
+    tz = ZoneInfo(REPORTING_TIME_ZONE)
+    return appointment.astimezone(tz).date() == call_time.astimezone(tz).date()
+
+
 def _bump_one_tier(priority: TaskPriority) -> TaskPriority:
     """One tier up, capped at High: Low -> Medium, Medium -> High. Urgent
     is emergency/procedure-only, so a bump never creates it."""
@@ -359,9 +392,10 @@ def compute_task_priority(
     now: datetime,
     is_emergency: bool = False,
     is_urgent_procedure: bool = False,
+    is_time_sensitive: bool = False,
 ) -> TaskPriority:
     """The follow-up task's priority, from its due date at the moment of the
-    read. Emergency calls and urgent procedures are Urgent, whatever the due
+    read. Emergency calls, urgent procedures and same-day staff messages are Urgent, whatever the due
     date. Otherwise due within 24 hours (including overdue) is High, 24-48
     hours is Medium, beyond 48 hours is Low, and no due date is Low. Hours
     that fall on a holiday closure do not count toward those windows, so
@@ -373,7 +407,7 @@ def compute_task_priority(
     Medium, Medium -> High) so staff see it before the closed-day gap.
     This one function is used both for the snapshot stored by the webhook
     and for the live derivation on dashboard reads, so both agree."""
-    if is_emergency or is_urgent_procedure:
+    if is_emergency or is_urgent_procedure or is_time_sensitive:
         return TaskPriority.URGENT
     if due_at is None:
         return TaskPriority.LOW
@@ -393,8 +427,27 @@ def build_call_summary(
     patient_type: str | None,
     preferred_appointment: str | None = None,
     secondary_preferred_appointment: str | None = None,
+    existing_appointment: str | None = None,
+    message_detail: str | None = None,
+    started_at: str | None = None,
+    expected_arrival: str | None = None,
 ) -> str:
     patient = messages.PATIENT_LABEL.get(patient_type, messages.DEFAULT_PATIENT_LABEL)
+    if is_time_sensitive_staff_message(call_purpose, existing_appointment, started_at):
+        template = (
+            messages.STAFF_MESSAGE_RUNNING_LATE_SUMMARY
+            if mentions_running_late(message_detail)
+            else messages.STAFF_MESSAGE_TODAY_SUMMARY
+        )
+        summary = template.format(
+            patient=patient, time=format_time_for_display(existing_appointment)
+        )
+        arrival = (expected_arrival or "").strip()
+        if arrival:
+            summary += messages.EXPECTED_ARRIVAL.format(
+                time=format_time_for_display(arrival)
+            )
+        return summary
     template = messages.SUMMARY_TEMPLATE.get(call_purpose, messages.DEFAULT_SUMMARY)
     summary = template.format(patient=patient)
     # Appointment summaries carry both preferences so front desk sees the
@@ -421,6 +474,9 @@ def build_follow_up_action(
     suggested_action: str,
     unanswered_question: str | None = None,
     secondary_preferred_appointment: str | None = None,
+    message_detail: str | None = None,
+    started_at: str | None = None,
+    expected_arrival: str | None = None,
 ) -> str:
     service = (service_requested or "").strip()
     appointment = (preferred_appointment or "").strip()
@@ -463,6 +519,19 @@ def build_follow_up_action(
     if call_purpose == CallPurpose.EMERGENCY:
         return messages.EMERGENCY_ACTION
     if call_purpose == CallPurpose.STAFF_MESSAGE:
+        if is_time_sensitive_staff_message(call_purpose, existing, started_at):
+            template = (
+                messages.STAFF_MESSAGE_RUNNING_LATE_ACTION
+                if mentions_running_late(message_detail, service_requested)
+                else messages.STAFF_MESSAGE_TODAY_ACTION
+            )
+            action = template.format(time=format_time_for_display(existing))
+            arrival = (expected_arrival or "").strip()
+            if arrival:
+                action += messages.EXPECTED_ARRIVAL.format(
+                    time=format_time_for_display(arrival)
+                )
+            return action
         return messages.STAFF_MESSAGE_ACTION
     if call_purpose == CallPurpose.BILLING:
         return messages.BILLING_ACTION
@@ -578,7 +647,8 @@ def compute_due_at(
     requested new appointment, so staff act before whichever deadline comes
     first; cancellation uses the existing appointment they shared; callback
     requests use the callback time; emergencies are due at the time of the
-    call. Anything else has no due date.
+    call; a staff message about today's appointment is due at that
+    appointment. Anything else has no due date.
     """
     call_start = parse_datetime(started_at)
     if call_purpose == CallPurpose.APPOINTMENT_REQUEST:
@@ -599,5 +669,7 @@ def compute_due_at(
         return parse_clinic_datetime(preferred_callback_time, reference=call_start)
     if call_purpose == CallPurpose.EMERGENCY:
         return parse_datetime(started_at)
+    if is_time_sensitive_staff_message(call_purpose, existing_appointment, started_at):
+        return parse_clinic_datetime(existing_appointment, reference=call_start)
     return None
 

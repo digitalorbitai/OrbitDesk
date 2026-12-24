@@ -155,3 +155,16 @@ def test_declined_call_with_callback_consent_task_is_shown():
         FakeRepo(calls, tasks), DashboardPeriod.LAST_24_HOURS, None, None, now=NOW
     )
     assert [t["id"] for t in out] == [10]
+
+
+def test_same_day_staff_message_task_is_urgent_live():
+    calls = [{"id": 19, "consent_status": ConsentStatus.GRANTED, "call_purpose": "staff_message",
+              "existing_appointment_datetime": "2026-12-24T12:30:00-05:00",
+              "call_started_at": "2026-12-24T17:28:18+00:00"}]
+    task = {"id": 14, "call_id": 19, "priority": "Low", "status": "To-Do",
+            "due_at": "2026-12-24T17:30:00+00:00"}
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo(calls, [task]), DashboardPeriod.LAST_24_HOURS, None, None,
+        now=datetime(2026, 12, 24, 17, 29, tzinfo=timezone.utc),
+    )
+    assert out[0]["priority"] == "Urgent"

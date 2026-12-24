@@ -50,6 +50,21 @@ EMERGENCY_ACTION: Final = "Contact the patient promptly regarding their reported
 STAFF_MESSAGE_ACTION: Final = (
     "Review the patient's message and forward it to the appropriate clinic staff member."
 )
+STAFF_MESSAGE_TODAY_SUMMARY: Final = (
+    "{patient} leaving a message about their appointment on {time}."
+)
+STAFF_MESSAGE_RUNNING_LATE_SUMMARY: Final = (
+    "{patient} running late for their appointment on {time}."
+)
+STAFF_MESSAGE_TODAY_ACTION: Final = (
+    "Inform clinic staff immediately about the patient's message regarding "
+    "their appointment on {time}."
+)
+STAFF_MESSAGE_RUNNING_LATE_ACTION: Final = (
+    "Inform clinic staff immediately: the patient is running late for "
+    "their appointment on {time}."
+)
+EXPECTED_ARRIVAL: Final = " Expected arrival: {time}."
 BILLING_ACTION: Final = "Contact the patient to address their billing inquiry."
 UNANSWERED_QUESTION_ACTION: Final = "Contact the patient to answer their unanswered question: {question}"
 DEFAULT_ACTION: Final = "Review the call and determine the appropriate follow-up action."

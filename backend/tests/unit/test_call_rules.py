@@ -350,3 +350,60 @@ def test_secondary_preference_in_task_and_summary_primary_drives_due():
         CallPurpose.APPOINTMENT_REQUEST, "Cleaning", primary, None, None, "x",
         secondary_preferred_appointment=primary,
     )
+
+
+def test_same_day_staff_message_is_urgent_due_at_appointment():
+    # Rajeshri case: call Thu Dec 24, 2026 12:28 PM Toronto, appointment 12:30 PM.
+    started = "2026-12-24T17:28:18Z"
+    existing = "2026-12-24T12:30:00-05:00"
+    due = compute_due_at(CallPurpose.STAFF_MESSAGE, None, existing, None, started)
+    assert due == datetime(2026, 12, 24, 17, 30, tzinfo=timezone.utc)
+    from app.domain.call_rules import is_time_sensitive_staff_message
+    assert is_time_sensitive_staff_message(CallPurpose.STAFF_MESSAGE, existing, started) is True
+    assert compute_task_priority(due, datetime(2026,12,24,17,28,tzinfo=timezone.utc), is_time_sensitive=True) == TaskPriority.URGENT
+    # Structured detail empty (as in live call): summary still names today's appointment.
+    assert build_call_summary(CallPurpose.STAFF_MESSAGE, PatientType.EXISTING_PATIENT, existing_appointment=existing, started_at=started) == \
+        "Existing patient leaving a message about their appointment on Thursday, December 24, 2026, 12:30 PM."
+    assert build_follow_up_action(CallPurpose.STAFF_MESSAGE, None, None, None, existing, "x", started_at=started) == \
+        "Inform clinic staff immediately about the patient's message regarding their appointment on Thursday, December 24, 2026, 12:30 PM."
+    # When structured detail does say running late, wording is explicit.
+    assert "running late" in build_call_summary(CallPurpose.STAFF_MESSAGE, PatientType.EXISTING_PATIENT, existing_appointment=existing, message_detail="running late", started_at=started)
+    assert "running late" in build_follow_up_action(CallPurpose.STAFF_MESSAGE, None, None, None, existing, "x", message_detail="running late", started_at=started)
+
+
+def test_staff_message_about_future_appointment_stays_generic():
+    started = "2026-12-24T17:28:18Z"
+    existing = "2026-12-29T12:30:00-05:00"
+    from app.domain.call_rules import is_time_sensitive_staff_message
+    assert is_time_sensitive_staff_message(CallPurpose.STAFF_MESSAGE, existing, started) is False
+    assert compute_due_at(CallPurpose.STAFF_MESSAGE, None, existing, None, started) is None
+    assert build_call_summary(CallPurpose.STAFF_MESSAGE, PatientType.EXISTING_PATIENT, existing_appointment=existing, started_at=started) == \
+        "Caller leaving a message for clinic staff."
+
+
+def test_running_late_expected_arrival_in_summary_and_action():
+    started = "2026-12-24T17:28:18Z"
+    existing = "2026-12-24T12:30:00-05:00"
+    summary = build_call_summary(
+        CallPurpose.STAFF_MESSAGE, PatientType.EXISTING_PATIENT,
+        existing_appointment=existing, message_detail="running late, about 15 minutes",
+        started_at=started, expected_arrival="around 12:50 PM",
+    )
+    assert summary == (
+        "Existing patient running late for their appointment on "
+        "Thursday, December 24, 2026, 12:30 PM. Expected arrival: around 12:50 PM."
+    )
+    action = build_follow_up_action(
+        CallPurpose.STAFF_MESSAGE, None, None, None, existing, "x",
+        message_detail="running late", started_at=started,
+        expected_arrival="2026-12-24T12:50:00-05:00",
+    )
+    assert action.endswith(
+        "Expected arrival: Thursday, December 24, 2026, 12:50 PM."
+    )
+    # No expected arrival stated: nothing invented.
+    assert "Expected arrival" not in build_call_summary(
+        CallPurpose.STAFF_MESSAGE, PatientType.EXISTING_PATIENT,
+        existing_appointment=existing, message_detail="running late",
+        started_at=started,
+    )

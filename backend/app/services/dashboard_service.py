@@ -8,7 +8,7 @@ from http import HTTPStatus
 from app.core.constants import DEFAULT_PRACTICE_NAME
 from app.core.error_messages import ErrorMessage
 from app.core.errors import ApiError
-from app.domain.call_rules import compute_task_priority, is_urgent_procedure, normalize_consent, parse_datetime
+from app.domain.call_rules import compute_task_priority, is_time_sensitive_staff_message, is_urgent_procedure, normalize_consent, parse_datetime
 from app.domain.enums import CallbackConsentStatus, CallPurpose, ConsentStatus, DashboardPeriod, FollowUpStatus, TaskPriority, TaskStatus
 from app.domain.reporting_period import InvalidReportingPeriodError, TIME_ZONE, resolve_period
 from app.repositories.dashboard_repository import DashboardRepository
@@ -50,6 +50,7 @@ def _with_live_priority(
     now: datetime,
     is_emergency: bool | None = None,
     is_urgent_procedure: bool | None = None,
+    is_time_sensitive: bool | None = None,
 ) -> dict:
     """Overwrite the stored priority with the live one derived from due_at,
     so the dashboard always shows the priority as of this pull. Urgent is
@@ -60,11 +61,14 @@ def _with_live_priority(
         is_emergency = task.get("priority") == TaskPriority.URGENT
     if is_urgent_procedure is None:
         is_urgent_procedure = task.get("priority") == TaskPriority.URGENT
+    if is_time_sensitive is None:
+        is_time_sensitive = task.get("priority") == TaskPriority.URGENT
     task["priority"] = compute_task_priority(
         _parse_due_at(task.get("due_at")),
         now,
         is_emergency,
         is_urgent_procedure,
+        is_time_sensitive,
     ).value
     return task
 
@@ -93,6 +97,14 @@ def list_follow_up_tasks(
         )
     ]
     purpose_by_call_id = {call["id"]: call.get("call_purpose") for call in calls}
+    time_sensitive_by_call_id = {
+        call["id"]: is_time_sensitive_staff_message(
+            call.get("call_purpose"),
+            call.get("existing_appointment_datetime"),
+            call.get("call_started_at"),
+        )
+        for call in calls
+    }
     urgent_procedure_by_call_id = {
         call["id"]: is_urgent_procedure(
             call.get("reason_for_visit"), call.get("service_requested")
@@ -108,6 +120,9 @@ def list_follow_up_tasks(
                 purpose_by_call_id.get(task.get("call_id")) == CallPurpose.EMERGENCY
             ),
             is_urgent_procedure=urgent_procedure_by_call_id.get(
+                task.get("call_id"), False
+            ),
+            is_time_sensitive=time_sensitive_by_call_id.get(
                 task.get("call_id"), False
             ),
         )

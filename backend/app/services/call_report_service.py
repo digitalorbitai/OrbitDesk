@@ -29,6 +29,7 @@ from app.domain.call_rules import (
     compute_task_priority,
     first_not_none,
     get_business_decision,
+    is_time_sensitive_staff_message,
     is_urgent_procedure,
     normalize_callback_consent,
     normalize_consent,
@@ -267,6 +268,11 @@ def _store_full(
         is_urgent_procedure=is_urgent_procedure(
             analysis.reason_for_visit, analysis.service_requested
         ),
+        is_time_sensitive=is_time_sensitive_staff_message(
+            analysis.call_purpose,
+            analysis.existing_appointment_datetime,
+            started_at,
+        ),
     )
 
     # Keep staff-managed status if the call was already being worked on.
@@ -299,6 +305,10 @@ def _store_full(
             analysis.patient_type,
             analysis.preferred_appointment_datetime,
             analysis.secondary_preferred_appointment_datetime,
+            analysis.existing_appointment_datetime,
+            analysis.staff_message_detail or analysis.reason_for_visit,
+            started_at,
+            analysis.expected_arrival_time,
         ),
         transcript=transcript,
         call_purpose=analysis.call_purpose,
@@ -317,7 +327,7 @@ def _store_full(
     logger.info("Call saved: %s", saved.id)
 
     if decision.requires_follow_up:
-        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at, task_priority)
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at, task_priority, started_at)
         logger.info("Follow-up task saved: %s", saved.id)
     else:
         logger.info("No follow-up required: %s", saved.id)
@@ -344,6 +354,7 @@ def _upsert_follow_up_task(
     decision: BusinessDecision,
     due_at: datetime | None,
     task_priority: TaskPriority,
+    started_at: str | None = None,
 ) -> None:
     subject = analysis.call_purpose or analysis.service_requested or DEFAULT_TASK_SUBJECT
     title = messages.TASK_TITLE_TEMPLATE.format(subject=subject)
@@ -356,6 +367,9 @@ def _upsert_follow_up_task(
         decision.suggested_action,
         analysis.unanswered_question,
         analysis.secondary_preferred_appointment_datetime,
+        analysis.staff_message_detail or analysis.reason_for_visit,
+        started_at,
+        analysis.expected_arrival_time,
     )
     task_phone = analysis.patient_phone or caller_phone
 

@@ -82,3 +82,5 @@ class CallAnalysis(_VapiModel):
     existing_appointment_datetime: Text = Field(default=None, alias="existingAppointmentDateTime")
     appointment_change_type: Text = Field(default=None, alias="appointmentChangeType")
     unanswered_question: Text = Field(default=None, alias="unansweredQuestion")
+    staff_message_detail: Text = Field(default=None, alias="staffMessageDetail")
+    expected_arrival_time: Text = Field(default=None, alias="expectedArrivalTime")
