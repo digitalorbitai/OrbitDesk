@@ -641,11 +641,14 @@ export default function AdminPage() {
     };
     const byId = new Map<string, StaffRow>();
     const counted = new Set<string>();
-    // History is newest first. Count each task once per staff member, in
-    // the stack for that person's latest status change in the period.
+    // History is newest first. Count each task once only, under the last
+    // staff member who changed it in the period, in the stack for that
+    // latest status: currently In Progress shows blue under the last
+    // mover, Done shows green under the person who completed it. Rows
+    // therefore add up to the number of unique tasks.
     for (const entry of historyEntries) {
       const id = entry.changed_by ?? "unknown";
-      const key = `${id}:${entry.task_id}`;
+      const key = `${entry.task_id}`;
       if (counted.has(key)) continue;
       counted.add(key);
       let row = byId.get(id);
@@ -977,9 +980,9 @@ export default function AdminPage() {
                   Tasks updated by staff · {periodNote}
                 </h2>
                 <p className="mt-1 text-xs text-[#56615F]">
-                  Who changed task statuses in the selected period. Tasks are
-                  not assigned to anyone, so this counts who acted — not who
-                  owns what. Only staff who acted appear here.
+                  Each task is counted once, under the last person who
+                  changed it in the selected period. Only staff who acted
+                  appear here.
                 </p>
                 {staffActivity.length === 0 ? (
                   <p className="mt-5 text-sm text-[#56615F]">
