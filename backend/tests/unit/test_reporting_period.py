@@ -13,7 +13,7 @@ def test_today_starts_at_toronto_midnight():
     assert end == NOW
 
 
-def test_pilot_so_far_starts_on_launch_day():
+def test_pilot_so_far_starts_at_launch_time():
     start, end = resolve_period(DashboardPeriod.PILOT_SO_FAR, now=NOW)
-    assert start == datetime(2026, 12, 22, 0, 0, tzinfo=ZoneInfo("America/Toronto"))
+    assert start == datetime(2026, 12, 23, 18, 30, tzinfo=ZoneInfo("America/Toronto"))
     assert end == NOW

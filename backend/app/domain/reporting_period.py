@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from app.core.constants import DAY_PERIOD_HOURS, PILOT_START_DATE, REPORTING_TIME_ZONE, WEEK_PERIOD_DAYS
+from app.core.constants import DAY_PERIOD_HOURS, PILOT_START_AT, REPORTING_TIME_ZONE, WEEK_PERIOD_DAYS
 from app.core.error_messages import ErrorMessage
 from app.domain.enums import DashboardPeriod
 
@@ -30,8 +30,8 @@ def resolve_period(
     if period == DashboardPeriod.TODAY:
         return now.replace(hour=0, minute=0, second=0, microsecond=0), now
     if period == DashboardPeriod.PILOT_SO_FAR:
-        pilot_start = date.fromisoformat(PILOT_START_DATE)
-        return datetime.combine(pilot_start, time.min, tzinfo=TIME_ZONE), now
+        pilot_start = datetime.fromisoformat(PILOT_START_AT).replace(tzinfo=TIME_ZONE)
+        return pilot_start, now
     if period == DashboardPeriod.LAST_7_DAYS:
         return now - timedelta(days=WEEK_PERIOD_DAYS), now
     if period == DashboardPeriod.THIS_MONTH:

@@ -217,7 +217,9 @@ class FakeAuth:
         target = self.current_user_id
         for user in self.users.values():
             if target is None or user["id"] == target:
-                user.update(payload)
+                if payload.get("current_password") != user["password"]:
+                    raise RuntimeError("current password required")
+                user["password"] = payload["password"]
                 return SimpleNamespace(user=SimpleNamespace(id=user["id"], email=user["email"]))
         raise RuntimeError("user not found")
 

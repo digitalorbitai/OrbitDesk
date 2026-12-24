@@ -204,7 +204,13 @@ def change_password(
     if verified.user is None or str(verified.user.id) != str(user_id):
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.CURRENT_PASSWORD_INVALID)
     try:
-        user_client.auth.update_user({"password": new_password})
+        # The bearer-token client has no GoTrue session (only PostgREST auth),
+        # so update through the client that just signed in with the current
+        # password. Supabase secure password change also requires
+        # current_password in the update payload.
+        verification_client.auth.update_user(
+            {"password": new_password, "current_password": current_password}
+        )
     except Exception as exc:  # noqa: BLE001
         raise ApiError(HTTPStatus.INTERNAL_SERVER_ERROR, ErrorMessage.USER_MANAGEMENT_FAILED) from exc
     UserRepository(get_service_client()).update_own_security_flags(

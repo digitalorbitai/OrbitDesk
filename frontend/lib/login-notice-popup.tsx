@@ -23,7 +23,7 @@ export function periodStartMs(period: Period, customStart: string): number | nul
       return Date.UTC(year, month - 1, day, 5);
     }
     case "pilot":
-      return Date.UTC(2026, 11, 22, 5);
+      return Date.UTC(2026, 11, 23, 23, 30);
     case "24h":
       return now - 24 * 60 * 60 * 1000;
     case "week":
