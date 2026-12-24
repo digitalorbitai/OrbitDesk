@@ -92,7 +92,10 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
         "The symptoms, dental concern, or reason the patient wants to visit the clinic, based on what the caller actually said. Do not infer a diagnosis. Use an empty string if not provided."
     ),
     "preferredAppointmentDateTime": _string_field(
-        "The caller's preferred date and time for a new appointment. Capture the date/time as stated, resolving relative dates when possible. Do not put callback times here. Use an empty string if not provided."
+        "The caller's PRIMARY preferred date and time for a new or rescheduled appointment (the first preference given). Capture the date/time as stated, resolving relative dates when possible. Do not put a secondary/alternative preference or callback times here. Use an empty string if not provided."
+    ),
+    "secondaryPreferredAppointmentDateTime": _string_field(
+        "The caller's SECONDARY or alternative preferred date, time, or time window for a new or rescheduled appointment, only if the caller offered one in addition to the primary preference. Capture it as stated, resolving relative dates when possible; for a window such as 'after 3pm', keep that wording with the date. Do not repeat the primary preference here, and do not put callback times here. Use an empty string if no secondary preference was offered."
     ),
     "preferredCallbackTime": _string_field(
         "A specific time or time window the caller explicitly requests for a return call. Do not confuse this with an appointment preference. Use an empty string if not provided."

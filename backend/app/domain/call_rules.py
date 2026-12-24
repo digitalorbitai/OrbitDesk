@@ -388,10 +388,28 @@ def compute_task_priority(
 
 
 # ------------------------------------------------------------ text builders --
-def build_call_summary(call_purpose: str | None, patient_type: str | None) -> str:
+def build_call_summary(
+    call_purpose: str | None,
+    patient_type: str | None,
+    preferred_appointment: str | None = None,
+    secondary_preferred_appointment: str | None = None,
+) -> str:
     patient = messages.PATIENT_LABEL.get(patient_type, messages.DEFAULT_PATIENT_LABEL)
     template = messages.SUMMARY_TEMPLATE.get(call_purpose, messages.DEFAULT_SUMMARY)
-    return template.format(patient=patient)
+    summary = template.format(patient=patient)
+    # Appointment summaries carry both preferences so front desk sees the
+    # alternative without opening the transcript. Due date/priority logic
+    # still uses the primary preference only.
+    if call_purpose in (CallPurpose.APPOINTMENT_REQUEST, CallPurpose.RESCHEDULING):
+        primary = (preferred_appointment or "").strip()
+        secondary = (secondary_preferred_appointment or "").strip()
+        if primary:
+            summary += messages.SUMMARY_PREFERENCE.format(time=format_time_for_display(primary))
+        if secondary and secondary != primary:
+            summary += messages.ALTERNATIVE_PREFERENCE.format(
+                time=format_time_for_display(secondary)
+            )
+    return summary
 
 
 def build_follow_up_action(
@@ -402,9 +420,16 @@ def build_follow_up_action(
     existing_appointment: str | None,
     suggested_action: str,
     unanswered_question: str | None = None,
+    secondary_preferred_appointment: str | None = None,
 ) -> str:
     service = (service_requested or "").strip()
     appointment = (preferred_appointment or "").strip()
+    secondary = (secondary_preferred_appointment or "").strip()
+    alternative = (
+        messages.ALTERNATIVE_PREFERENCE.format(time=format_time_for_display(secondary))
+        if secondary and secondary != appointment
+        else ""
+    )
     existing = (existing_appointment or "").strip()
     callback = (preferred_callback_time or "").strip()
 
@@ -415,7 +440,7 @@ def build_follow_up_action(
             else messages.APPOINTMENT_GENERIC
         )
         when = messages.FOR_TIME.format(time=format_time_for_display(appointment)) if appointment else ""
-        return messages.ARRANGE_APPOINTMENT.format(what=what, when=when)
+        return messages.ARRANGE_APPOINTMENT.format(what=what, when=when) + alternative
 
     if call_purpose == CallPurpose.RESCHEDULING:
         text = messages.RESCHEDULE_BASE
@@ -423,7 +448,7 @@ def build_follow_up_action(
             text += messages.CURRENTLY_SCHEDULED_FOR.format(time=format_time_for_display(existing))
         if appointment:
             text += messages.RESCHEDULE_TO.format(time=format_time_for_display(appointment))
-        return text + "."
+        return text + "." + alternative
 
     if call_purpose == CallPurpose.CANCELLATION:
         text = messages.CANCEL_BASE

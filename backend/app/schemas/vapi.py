@@ -77,6 +77,7 @@ class CallAnalysis(_VapiModel):
     service_requested: Text = Field(default=None, alias="serviceRequested")
     reason_for_visit: Text = Field(default=None, alias="reasonForVisit")
     preferred_appointment_datetime: Text = Field(default=None, alias="preferredAppointmentDateTime")
+    secondary_preferred_appointment_datetime: Text = Field(default=None, alias="secondaryPreferredAppointmentDateTime")
     preferred_callback_time: Text = Field(default=None, alias="preferredCallbackTime")
     existing_appointment_datetime: Text = Field(default=None, alias="existingAppointmentDateTime")
     appointment_change_type: Text = Field(default=None, alias="appointmentChangeType")

@@ -35,6 +35,8 @@ APPOINTMENT_WITH_SERVICE: Final = "a {service} appointment"
 APPOINTMENT_GENERIC: Final = "an appointment"
 ARRANGE_APPOINTMENT: Final = "Contact the patient to arrange {what}{when}."
 FOR_TIME: Final = " for {time}"
+ALTERNATIVE_PREFERENCE: Final = " Alternative preference: {time}."
+SUMMARY_PREFERENCE: Final = " Preferred: {time}."
 
 RESCHEDULE_BASE: Final = "Contact the patient to reschedule their existing appointment"
 CANCEL_BASE: Final = "Contact the patient to process cancellation of their existing appointment"

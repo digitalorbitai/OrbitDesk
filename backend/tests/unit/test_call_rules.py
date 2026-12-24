@@ -320,3 +320,33 @@ def test_general_inquiry_follow_up_only_when_question_unanswered():
         CallPurpose.GENERAL_INQUIRY, None, None, None, None, "x",
         unanswered_question="Do you offer sedation?",
     ) == "Contact the patient to answer their unanswered question: Do you offer sedation?"
+
+
+def test_secondary_preference_in_task_and_summary_primary_drives_due():
+    primary = "2026-12-28T09:00:00-05:00"
+    secondary = "Tuesday, December 29, 2026, after 3:00 PM"
+    assert build_follow_up_action(
+        CallPurpose.APPOINTMENT_REQUEST, "Cleaning", primary, None, None, "x",
+        secondary_preferred_appointment=secondary,
+    ) == (
+        "Contact the patient to arrange a cleaning appointment for "
+        "Monday, December 28, 2026, 9:00 AM. "
+        "Alternative preference: Tuesday, December 29, 2026, after 3:00 PM."
+    )
+    assert build_follow_up_action(
+        CallPurpose.RESCHEDULING, None, primary, None, "Friday", "x",
+        secondary_preferred_appointment=secondary,
+    ).endswith("Alternative preference: Tuesday, December 29, 2026, after 3:00 PM.")
+    summary = build_call_summary(
+        CallPurpose.APPOINTMENT_REQUEST, PatientType.EXISTING_PATIENT, primary, secondary
+    )
+    assert "Preferred: Monday, December 28, 2026, 9:00 AM." in summary
+    assert "Alternative preference: Tuesday, December 29, 2026, after 3:00 PM." in summary
+    # Due date remains the primary preference.
+    due = compute_due_at(CallPurpose.APPOINTMENT_REQUEST, primary, None, None, CALL)
+    assert due is not None and due.day == 28
+    # Duplicate secondary is not repeated; absent secondary changes nothing.
+    assert "Alternative" not in build_follow_up_action(
+        CallPurpose.APPOINTMENT_REQUEST, "Cleaning", primary, None, None, "x",
+        secondary_preferred_appointment=primary,
+    )

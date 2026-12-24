@@ -294,7 +294,12 @@ def _store_full(
         # endedReason is not a call status.
         call_status=first_not_none(call.status, CallStatus.COMPLETED),
         call_type=call.direction or (CallDirection.INBOUND if call.phone_number.number else None),
-        summary=build_call_summary(analysis.call_purpose, analysis.patient_type),
+        summary=build_call_summary(
+            analysis.call_purpose,
+            analysis.patient_type,
+            analysis.preferred_appointment_datetime,
+            analysis.secondary_preferred_appointment_datetime,
+        ),
         transcript=transcript,
         call_purpose=analysis.call_purpose,
         service_requested=analysis.service_requested,
@@ -350,6 +355,7 @@ def _upsert_follow_up_task(
         analysis.existing_appointment_datetime,
         decision.suggested_action,
         analysis.unanswered_question,
+        analysis.secondary_preferred_appointment_datetime,
     )
     task_phone = analysis.patient_phone or caller_phone
 
