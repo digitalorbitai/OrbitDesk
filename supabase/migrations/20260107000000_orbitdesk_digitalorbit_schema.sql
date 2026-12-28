@@ -78,7 +78,6 @@ create table if not exists orbitdesk.office_settings (
 create table if not exists orbitdesk.calls (
   id bigint generated always as identity primary key,
   vapi_call_id text not null unique,
-  caller_phone text,
   caller_name text,
   original_name text,
   patient_name text,
@@ -128,7 +127,6 @@ create table if not exists orbitdesk.follow_up_tasks (
   description text,
   caller_name text,
   original_name text,
-  caller_phone text,
   priority text not null default 'Normal',
   status text not null default 'To-Do',
   assigned_to text,

@@ -115,6 +115,40 @@ def normalize_callback_consent(value: Any) -> CallbackConsentStatus:
         return CallbackConsentStatus.NOT_ASKED
 
 
+def normalize_phone_number(value: Any) -> str | None:
+    """Return a canonical E.164-like phone number, or None if invalid.
+
+    Structured output carries the final callback number. This is only a
+    safety net for model formatting/copying errors: punctuation is removed,
+    a leading international ``00`` becomes ``+``, and North American
+    10-digit numbers gain the ``+1`` country code. Extensions and partial
+    numbers are rejected rather than stored as if usable.
+    """
+    text = as_text(value)
+    if not text:
+        return None
+    compact = re.sub(r"[\s().-]", "", text)
+    if compact.startswith("00"):
+        compact = "+" + compact[2:]
+    if re.fullmatch(r"\+[1-9]\d{7,14}", compact):
+        return compact
+    if re.fullmatch(r"[2-9]\d{9}", compact):
+        return "+1" + compact
+    if re.fullmatch(r"1[2-9]\d{9}", compact):
+        return "+" + compact
+    return None
+
+
+def resolve_patient_phone(structured_phone: Any, vapi_caller_number: Any) -> str | None:
+    """Resolve the one stored callback number.
+
+    A valid structured-output ``patientPhone`` is final, including when it
+    differs from caller ID (the caller supplied an alternate). Only an
+    empty/invalid structured value falls back to the raw Vapi number.
+    """
+    return normalize_phone_number(structured_phone) or normalize_phone_number(vapi_caller_number)
+
+
 def _reference_in_tz(reference: datetime | None, tz: tzinfo) -> datetime | None:
     """Reference instant (the call time) in `tz`, for weekday resolution."""
     if reference is None:

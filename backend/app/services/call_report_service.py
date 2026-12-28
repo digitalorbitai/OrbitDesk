@@ -33,6 +33,7 @@ from app.domain.call_rules import (
     is_urgent_procedure,
     normalize_callback_consent,
     normalize_consent,
+    resolve_patient_phone,
     parse_datetime,
 )
 from app.domain.enums import CallbackConsentStatus, CallDirection, CallPurpose, CallStatus, ConsentStatus, FollowUpStatus, TaskPriority
@@ -50,7 +51,7 @@ from app.schemas.vapi import CallAnalysis, VapiEndOfCallMessage
 logger = logging.getLogger(__name__)
 
 # Fields kept when AI consent was not granted (reported back to the caller).
-MINIMAL_STORED_FIELDS = ["caller_phone", "call_started_at"]
+MINIMAL_STORED_FIELDS = ["patient_phone", "call_started_at"]
 # Follow-up statuses set by staff that a redelivered report must not overwrite.
 STAFF_MANAGED_STATUSES = (FollowUpStatus.IN_PROGRESS, FollowUpStatus.RESOLVED)
 
@@ -96,19 +97,20 @@ def process_end_of_call_report(
     consent = normalize_consent(analysis.consent_status if analysis else None)
     started_at = first_not_none(message.started_at, call.started_at, call.created_at)
     ended_at = first_not_none(message.ended_at, call.ended_at)
-    # Caller ID only; AI-extracted patientPhone is not used without consent.
-    caller_phone = call.customer.number or call.from_number
+    # Raw Vapi caller ID is only a safety net. Structured-output patientPhone
+    # is the final callback number (confirmed calling number or alternate).
+    vapi_caller_number = call.customer.number or call.from_number
     duration = compute_duration_seconds(started_at, ended_at)
 
     try:
         if consent != ConsentStatus.GRANTED:
             return _store_minimal(
                 repository, call.id, consent, analysis or CallAnalysis(),
-                caller_phone, started_at, duration,
+                vapi_caller_number, started_at, duration,
             )
         return _store_full(
             repository, message, analysis, raw_analysis, consent,
-            caller_phone, started_at, duration,
+            vapi_caller_number, started_at, duration,
         )
     except PersistenceError as exc:
         logger.error("Persistence failure (%s) for call %s", exc.operation, call.id)
@@ -124,16 +126,19 @@ def _store_minimal(
     vapi_call_id: str,
     consent: ConsentStatus,
     analysis: CallAnalysis,
-    caller_phone: str | None,
+    vapi_caller_number: str | None,
     started_at: str | None,
     duration: int | None,
 ) -> ServiceResult:
     logger.info("Minimal storage applied. Consent: %s %s", consent, vapi_call_id)
 
     callback_consent = normalize_callback_consent(analysis.callback_consent)
+    # Structured patientPhone is final. The raw Vapi number only repairs an
+    # empty/invalid structured value so an agreed callback is not dropped.
+    patient_phone = resolve_patient_phone(analysis.patient_phone, vapi_caller_number)
     callback_requested = (
         callback_consent == CallbackConsentStatus.GRANTED
-        and bool(analysis.patient_phone)
+        and bool(patient_phone)
     )
     previous = repository.get_follow_up_status(vapi_call_id)
     if callback_requested and previous in STAFF_MANAGED_STATUSES:
@@ -151,10 +156,9 @@ def _store_minimal(
         consent_status=consent,
         follow_up_status=follow_up_status,
         updated_at=_now(),
-        caller_phone=caller_phone,
         caller_name=analysis.patient_name or NOT_PROVIDED,
         patient_name=analysis.patient_name or NOT_PROVIDED,
-        patient_phone=analysis.patient_phone if callback_requested else None,
+        patient_phone=patient_phone if callback_requested else None,
         call_started_at=started_at,
         call_duration_seconds=duration,
         call_purpose=CallPurpose.CALLBACK_REQUEST if callback_requested else None,
@@ -182,9 +186,8 @@ def _store_minimal(
         caller_name = analysis.patient_name or UNKNOWN_CALLER
         title = messages.TASK_TITLE_TEMPLATE.format(subject=CallPurpose.CALLBACK_REQUEST)
         description = (
-            "Caller declined AI processing and explicitly agreed to share "
-            "their name and phone number for a front-desk callback. "
-            "Front-desk team to call the caller back."
+            "Caller declined AI processing and explicitly agreed to a "
+            "front-desk callback. Front-desk team to call the caller back."
         )
         repository.insert_follow_up_task_if_absent(
             FollowUpTaskRecord(
@@ -192,7 +195,6 @@ def _store_minimal(
                 title=title,
                 description=description,
                 caller_name=caller_name,
-                caller_phone=analysis.patient_phone,
                 priority=TaskPriority.LOW,
                 due_at=None,
             )
@@ -203,7 +205,6 @@ def _store_minimal(
                 title=title,
                 description=description,
                 caller_name=caller_name,
-                caller_phone=analysis.patient_phone,
                 priority=TaskPriority.LOW,
                 due_at=None,
                 updated_at=_now(),
@@ -233,7 +234,7 @@ def _store_full(
     analysis: CallAnalysis | None,
     raw_analysis: dict,
     consent: ConsentStatus,
-    caller_phone: str | None,
+    vapi_caller_number: str | None,
     started_at: str | None,
     duration: int | None,
 ) -> ServiceResult:
@@ -290,9 +291,14 @@ def _store_full(
         follow_up_status=follow_up_status,
         updated_at=_now(),
         caller_name=caller_name,
-        caller_phone=caller_phone,
         patient_name=analysis.patient_name,
-        patient_phone=analysis.patient_phone,
+        # Privacy-minimal: retain the final callback number only when staff
+        # follow-up is required. A fully answered enquiry does not need it.
+        patient_phone=(
+            resolve_patient_phone(analysis.patient_phone, vapi_caller_number)
+            if decision.requires_follow_up
+            else None
+        ),
         patient_type=analysis.patient_type,
         caller_relationship=analysis.caller_relationship,
         call_started_at=started_at,
@@ -327,7 +333,7 @@ def _store_full(
     logger.info("Call saved: %s", saved.id)
 
     if decision.requires_follow_up:
-        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, caller_phone, decision, due_at, task_priority, started_at)
+        _upsert_follow_up_task(repository, saved.id, analysis, caller_name, decision, due_at, task_priority, started_at)
         logger.info("Follow-up task saved: %s", saved.id)
     else:
         logger.info("No follow-up required: %s", saved.id)
@@ -350,7 +356,6 @@ def _upsert_follow_up_task(
     call_id: int,
     analysis: CallAnalysis,
     caller_name: str,
-    caller_phone: str | None,
     decision: BusinessDecision,
     due_at: datetime | None,
     task_priority: TaskPriority,
@@ -371,15 +376,12 @@ def _upsert_follow_up_task(
         started_at,
         analysis.expected_arrival_time,
     )
-    task_phone = analysis.patient_phone or caller_phone
-
     repository.insert_follow_up_task_if_absent(
         FollowUpTaskRecord(
             call_id=call_id,
             title=title,
             description=description,
             caller_name=caller_name,
-            caller_phone=task_phone,
             priority=task_priority,
             due_at=due_at,
         )
@@ -391,7 +393,6 @@ def _upsert_follow_up_task(
             title=title,
             description=description,
             caller_name=caller_name,
-            caller_phone=task_phone,
             priority=task_priority,
             due_at=due_at,
             updated_at=_now(),

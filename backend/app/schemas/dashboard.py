@@ -17,8 +17,8 @@ class CallResponse(BaseModel):
     """A call received by the AI receptionist.
 
     When AI consent was not granted, only limited fields are populated
-    (caller phone, start time, duration, consent status and any name/phone the
-    caller volunteered); the AI-derived fields are null.
+    (start time, duration, consent status and, only with separate callback
+    consent, the final patient callback number); AI-derived fields are null.
     """
 
     model_config = ConfigDict(extra="ignore")
@@ -30,7 +30,6 @@ class CallResponse(BaseModel):
     call_duration_seconds: int | None = Field(default=None, description="Call length in seconds.")
     call_status: str | None = Field(default=None, description="Call lifecycle status, e.g. completed.")
     call_type: str | None = Field(default=None, description="Call direction, e.g. inbound.")
-    caller_phone: str | None = Field(default=None, description="Caller ID number received by Vapi.")
     caller_name: str | None = Field(default=None, description="Caller name as stored (in Latin letters).")
     original_name: str | None = Field(
         default=None,
@@ -44,7 +43,7 @@ class CallResponse(BaseModel):
         description="AI processing consent: granted, declined, withdrawn, unclear or not_obtained.",
     )
     patient_name: str | None = Field(default=None, description="Name given by the caller.")
-    patient_phone: str | None = Field(default=None, description="Follow-up number given by the caller.")
+    patient_phone: str | None = Field(default=None, description="Final callback number: confirmed calling number or caller-supplied alternate.")
     patient_type: str | None = Field(default=None, description="new_patient, existing_patient or unknown.")
     caller_relationship: str | None = Field(default=None, description="Caller's relationship to the patient.")
     call_purpose: str | None = Field(default=None, description="Main reason for the call.")
@@ -81,7 +80,7 @@ class FollowUpTaskResponse(BaseModel):
             "(for example from Devanagari). Null when nothing was converted."
         ),
     )
-    caller_phone: str | None = Field(default=None, description="Number to call back.")
+    patient_phone: str | None = Field(default=None, description="Final callback number from the linked call; not stored on the task.")
     priority: str = Field(description="Task priority: High, Normal or Low.")
     status: str = Field(description="Task status: To-Do, In Progress or Complete.")
     assigned_to: str | None = Field(default=None, description="Staff member the task is assigned to.")

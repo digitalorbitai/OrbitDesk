@@ -5,7 +5,6 @@ export type Period = "today" | "24h" | "week" | "month" | "pilot" | "custom";
 export type Call = {
   id: number;
   vapi_call_id: string | null;
-  caller_phone: string | null;
   caller_name: string | null;
   call_started_at: string | null;
   created_at: string;
@@ -40,7 +39,7 @@ export type FollowUpTask = {
   title: string;
   description: string | null;
   caller_name: string | null;
-  caller_phone: string | null;
+  patient_phone: string | null;
   priority: string;
   status: string;
   assigned_to: string | null;

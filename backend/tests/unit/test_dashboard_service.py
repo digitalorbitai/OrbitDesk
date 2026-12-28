@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-from app.domain.enums import ConsentStatus, DashboardPeriod
+from app.domain.enums import ConsentStatus, DashboardPeriod, TaskStatus
 from app.services import dashboard_service
 
 
@@ -19,11 +19,25 @@ class FakeRepo:
     def list_tasks_for_calls(self, call_ids):
         return [t for t in self.tasks if t.get("call_id") in call_ids]
 
+    def list_calls_by_ids(self, call_ids):
+        return [c for c in self.calls if c.get("id") in call_ids]
+
     def list_task_history_in_range(self, start, end):
         return self.history
 
     def list_overdue_tasks(self, now):
         return self.overdue
+
+    def get_task(self, task_id):
+        return next((t for t in self.tasks if t.get("id") == task_id), None)
+
+    def update_task_status(self, task_id, update):
+        task = dict(self.get_task(task_id))
+        task["status"] = update.status.value
+        return task
+
+    def update_call_follow_up_status(self, call_id, update):
+        self.call_status_update = (call_id, update)
 
 
 # A fixed Wednesday, so no weekend rule is in play and results never depend on the day the
@@ -138,8 +152,26 @@ def test_history_in_period_returns_rows_for_the_admin_staff_panel():
 
 def test_overdue_list_is_returned_as_of_now():
     overdue = [_task(10, 1, due_hours=-5)]
-    out = dashboard_service.list_overdue_tasks(FakeRepo([], [], overdue=overdue))
-    assert out == overdue
+    calls = [{"id": 1, "patient_phone": "+14165550199"}]
+    out = dashboard_service.list_overdue_tasks(FakeRepo(calls, [], overdue=overdue))
+    assert out[0]["patient_phone"] == "+14165550199"
+    assert "caller_phone" not in out[0]
+
+
+def test_task_patient_phone_comes_from_linked_call():
+    calls = [{
+        "id": 1,
+        "consent_status": ConsentStatus.GRANTED,
+        "patient_phone": "+14165550199",
+    }]
+    out = dashboard_service.list_follow_up_tasks(
+        FakeRepo(calls, [_task(10, 1, due_hours=10)]),
+        DashboardPeriod.LAST_24_HOURS,
+        None,
+        None,
+        now=NOW,
+    )
+    assert out[0]["patient_phone"] == "+14165550199"
 
 
 def test_declined_call_with_callback_consent_task_is_shown():
@@ -168,3 +200,13 @@ def test_same_day_staff_message_task_is_urgent_live():
         now=datetime(2026, 12, 24, 17, 29, tzinfo=timezone.utc),
     )
     assert out[0]["priority"] == "Urgent"
+
+
+def test_update_task_status_response_includes_linked_patient_phone():
+    calls = [{"id": 1, "patient_phone": "+14165550199"}]
+    tasks = [_task(10, 1, due_hours=10)]
+    out = dashboard_service.update_task_status(
+        FakeRepo(calls, tasks), 10, TaskStatus.IN_PROGRESS, now=NOW
+    )
+    assert out["patient_phone"] == "+14165550199"
+    assert "caller_phone" not in out

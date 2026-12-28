@@ -87,7 +87,7 @@ def test_granted_creates_call_and_task(client, db):
     assert call["call_duration_seconds"] == 120 and call["transcript"] == "hello"
     task = db.tables[Table.FOLLOW_UP_TASKS][0]
     assert task["priority"] == TaskPriority.HIGH and task["status"] == TaskStatus.TO_DO
-    assert task["caller_phone"] == "+10000000000"
+    assert "caller_phone" not in task
 
 
 def test_emergency_task_is_urgent(client, db):
@@ -116,7 +116,7 @@ def test_declined_minimal_storage_and_task_cleanup(client, db):
     call = db.tables[Table.CALLS][0]
     assert call["consent_status"] == ConsentStatus.DECLINED
     assert call["summary"] is None and call["transcript"] is None and call["structured_analysis"] is None
-    assert call["caller_phone"] == "+10000000001"
+    assert "caller_phone" not in call and call["patient_phone"] is None
     assert db.tables[Table.FOLLOW_UP_TASKS] == []
 
 
@@ -201,8 +201,28 @@ def test_declined_ai_consent_with_callback_consent_creates_callback_task(client,
     assert call["structured_analysis"] == {"callbackConsent": "granted"}
     task = db.tables[Table.FOLLOW_UP_TASKS][0]
     assert task["caller_name"] == "participant_001"
-    assert task["caller_phone"] == "+10000000000"
+    assert "caller_phone" not in task
     assert "explicitly agreed" in task["description"]
+
+
+def test_declined_ai_callback_without_dictated_phone_uses_caller_id(client, db):
+    r = client.post(
+        URL,
+        json=report(
+            consent=ConsentStatus.DECLINED,
+            purpose=CallPurpose.CALLBACK_REQUEST,
+            callbackConsent="granted",
+            patientPhone="",
+        ),
+        headers=AUTH,
+    )
+    out = r.json()
+    assert out["minimalStorage"] and out["requiresFollowUp"] and out["taskCreated"]
+    call = db.tables[Table.CALLS][0]
+    assert call["patient_phone"] == "+10000000001"
+    assert call["structured_analysis"] == {"callbackConsent": "granted"}
+    task = db.tables[Table.FOLLOW_UP_TASKS][0]
+    assert "caller_phone" not in task
 
 
 def test_declined_ai_and_callback_consent_creates_no_task(client, db):
@@ -215,3 +235,39 @@ def test_declined_ai_and_callback_consent_creates_no_task(client, db):
     assert out["minimalStorage"] and not out["requiresFollowUp"] and not out["taskCreated"]
     assert db.tables[Table.CALLS][0]["patient_phone"] is None
     assert Table.FOLLOW_UP_TASKS not in db.tables or db.tables[Table.FOLLOW_UP_TASKS] == []
+
+
+@pytest.mark.parametrize(
+    "purpose,extra",
+    [
+        (CallPurpose.APPOINTMENT_REQUEST, {}),
+        (CallPurpose.RESCHEDULING, {"appointmentChangeType": "rescheduling"}),
+        (CallPurpose.CANCELLATION, {"appointmentChangeType": "cancellation"}),
+    ],
+)
+def test_same_calling_number_is_final_patient_phone(client, db, purpose, extra):
+    body = report(purpose=purpose, patientPhone="+1 (000) 000-0001", **extra)
+    assert client.post(URL, json=body, headers=AUTH).status_code == 200
+    call = db.tables[Table.CALLS][0]
+    assert call["patient_phone"] == "+10000000001"
+    assert "caller_phone" not in call
+    assert "caller_phone" not in db.tables[Table.FOLLOW_UP_TASKS][0]
+
+
+def test_alternate_number_is_not_overwritten_by_caller_id(client, db):
+    body = report(patientPhone="(416) 555-0199")
+    assert client.post(URL, json=body, headers=AUTH).status_code == 200
+    assert db.tables[Table.CALLS][0]["patient_phone"] == "+14165550199"
+
+
+@pytest.mark.parametrize("structured_phone", ["", "123", "not-a-number"])
+def test_empty_or_invalid_patient_phone_uses_vapi_safety_net(client, db, structured_phone):
+    body = report(patientPhone=structured_phone)
+    assert client.post(URL, json=body, headers=AUTH).status_code == 200
+    assert db.tables[Table.CALLS][0]["patient_phone"] == "+10000000001"
+
+
+def test_no_follow_up_does_not_retain_patient_phone(client, db):
+    body = report(purpose=CallPurpose.GENERAL_INQUIRY, unansweredQuestion="")
+    assert client.post(URL, json=body, headers=AUTH).status_code == 200
+    assert db.tables[Table.CALLS][0]["patient_phone"] is None

@@ -26,6 +26,10 @@ import {
   loginNoticeBreakdown,
 } from "@/lib/login-notice-popup";
 import { IdleLogoutWarning, useIdleLogout } from "@/lib/use-idle-logout";
+import {
+  othersBreakdownLabel,
+  purposeChartCounts,
+} from "@/lib/purpose-chart";
 import type {
   Call,
   FollowUpTask,
@@ -100,31 +104,6 @@ function isInProgressTask(status: string) {
 
 function isCompleteTask(status: string) {
   return normalize(status) === "complete";
-}
-
-// Saket's five purpose categories. Anything else — general_inquiry, other,
-// billing, callback_request, spam, and calls with no answer captured —
-// lands in Others, as in the mockup.
-type PurposeCategory =
-  | "Appointment request"
-  | "Reschedule Requests"
-  | "Cancellation requests"
-  | "Emergencies"
-  | "Others";
-
-function purposeCategory(purpose: string | null | undefined): PurposeCategory {
-  switch (normalize(purpose)) {
-    case "appointment_request":
-      return "Appointment request";
-    case "rescheduling":
-      return "Reschedule Requests";
-    case "cancellation":
-      return "Cancellation requests";
-    case "emergency":
-      return "Emergencies";
-    default:
-      return "Others";
-  }
 }
 
 // --------------------------------------------------
@@ -329,10 +308,12 @@ function DonutChart({
   title,
   subtitle,
   segments,
+  footnote,
 }: {
   title: string;
   subtitle: string;
   segments: { label: string; value: number; color: string }[];
+  footnote?: string;
 }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0);
   const radius = 70;
@@ -395,7 +376,7 @@ function DonutChart({
       </div>
 
       <ul className="mt-5 space-y-2">
-        {segments.map((seg) => (
+        {visible.map((seg) => (
           <li key={seg.label} className="flex items-center gap-2 text-sm">
             <span
               className="h-3 w-3 shrink-0 rounded-full"
@@ -411,6 +392,12 @@ function DonutChart({
           </li>
         ))}
       </ul>
+      {visible.length === 0 ? (
+        <p className="mt-5 text-sm text-[#56615F]">No data in this period.</p>
+      ) : null}
+      {footnote ? (
+        <p className="mt-3 text-xs text-[#56615F]">{footnote}</p>
+      ) : null}
     </div>
   );
 }
@@ -580,17 +567,8 @@ export default function AdminPage() {
     [tasks]
   );
 
-  const purposeCounts = useMemo(() => {
-    const counts: Record<PurposeCategory, number> = {
-      "Appointment request": 0,
-      "Reschedule Requests": 0,
-      "Cancellation requests": 0,
-      Emergencies: 0,
-      Others: 0,
-    };
-    for (const call of calls) counts[purposeCategory(call.call_purpose)] += 1;
-    return counts;
-  }, [calls]);
+  const purposeChart = useMemo(() => purposeChartCounts(calls), [calls]);
+  const purposeCounts = purposeChart.counts;
 
   const statusCounts = useMemo(() => {
     const counts = { "To-Do": 0, "In Progress": 0, Complete: 0 };
@@ -871,9 +849,9 @@ export default function AdminPage() {
               />
               <AdminStatCard
                 label="Emergencies"
-                value={purposeCounts["Emergencies"]}
+                value={purposeCounts.Emergency}
                 note={`Emergency calls · ${periodNote}`}
-                alert={purposeCounts["Emergencies"] > 0}
+                alert={purposeCounts.Emergency > 0}
               />
               <AdminStatCard
                 label="Call minutes"
@@ -948,12 +926,14 @@ export default function AdminPage() {
                 title="Why people called"
                 subtitle={`Purpose of calls · ${periodNote}`}
                 segments={[
-                  { label: "Appointment request", value: purposeCounts["Appointment request"], color: "#367EE9" },
-                  { label: "Reschedule Requests", value: purposeCounts["Reschedule Requests"], color: "#7159E8" },
-                  { label: "Cancellation requests", value: purposeCounts["Cancellation requests"], color: "#C9A84C" },
-                  { label: "Emergencies", value: purposeCounts["Emergencies"], color: "#9B2C2C" },
-                  { label: "Others", value: purposeCounts["Others"], color: "#94A3B8" },
+                  { label: "Callback", value: purposeCounts.Callback, color: "#0B5F59" },
+                  { label: "Appointment", value: purposeCounts.Appointment, color: "#367EE9" },
+                  { label: "Reschedule / Cancellation", value: purposeCounts["Reschedule / Cancellation"], color: "#7159E8" },
+                  { label: "General enquiry", value: purposeCounts["General enquiry"], color: "#C9A84C" },
+                  { label: "Emergency", value: purposeCounts.Emergency, color: "#9B2C2C" },
+                  { label: "Others", value: purposeCounts.Others, color: "#94A3B8" },
                 ]}
+                footnote={othersBreakdownLabel(purposeChart.othersBreakdown)}
               />
               <DonutChart
                 title="Follow-up status"

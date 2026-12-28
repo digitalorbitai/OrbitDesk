@@ -102,6 +102,21 @@ class DashboardRepository:
         except Exception as exc:  # noqa: BLE001
             raise PersistenceError(PersistenceOperation.CALLS_QUERY) from exc
 
+    def list_calls_by_ids(self, call_ids: list[int]) -> list[dict]:
+        """Linked calls for task responses (patient_phone lives only there)."""
+        unique_ids = sorted({call_id for call_id in call_ids if call_id is not None})
+        if not unique_ids:
+            return []
+        try:
+            return all_rows(
+                self._client.table(Table.CALLS)
+                .select(f"{Column.ID}, {Column.PATIENT_PHONE}")
+                .in_(Column.ID, unique_ids)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise PersistenceError(PersistenceOperation.CALLS_QUERY) from exc
+
     def list_tasks_for_calls(self, call_ids: list[int]) -> list[dict]:
         if not call_ids:
             return []

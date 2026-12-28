@@ -21,6 +21,7 @@ class Column(StrEnum):
     ID = "id"
     VAPI_CALL_ID = "vapi_call_id"
     CALL_ID = "call_id"
+    PATIENT_PHONE = "patient_phone"
     TASK_ID = "task_id"
     CHANGED_AT = "changed_at"
     FOLLOW_UP_STATUS = "follow_up_status"

@@ -214,17 +214,13 @@ function getCallDisplayName(
   return call.patient_name?.trim() || "Not provided";
 }
 
-// The caller-provided number takes precedence.
-// If not provided, use the incoming Vapi number.
+// patient_phone is the one stored final callback number. The task response
+// derives the same field from its linked call.
 function getCallDisplayPhone(
   call: Call,
-  _task?: FollowUpTask | null
+  task?: FollowUpTask | null
 ) {
-  return (
-    call.patient_phone?.trim() ||
-    call.caller_phone?.trim() ||
-    "Not available"
-  );
+  return call.patient_phone?.trim() || task?.patient_phone?.trim() || "Not available";
 }
 
 function getPriorityRank(priority: string | null | undefined) {
@@ -685,9 +681,9 @@ export default function DashboardPage() {
           task
         );
 
-        const callerPhone = call
+        const patientPhone = call
           ? getCallDisplayPhone(call, task)
-          : task?.caller_phone || "";
+          : task?.patient_phone || "";
 
         const callerMatches =
           callerName
@@ -695,7 +691,7 @@ export default function DashboardPage() {
             .includes(nameFilter.toLowerCase().trim());
 
         const phoneMatches =
-          callerPhone
+          patientPhone
             .toLowerCase()
             .includes(phoneFilter.toLowerCase().trim());
 
@@ -854,7 +850,7 @@ export default function DashboardPage() {
       // Phone numbers may be stored with spaces, dashes or a country
       // code, so match on digits once the query has at least 3 of them.
       if (queryDigits.length >= 3) {
-        const phones = [call.patient_phone, call.caller_phone]
+        const phones = [call.patient_phone]
           .filter(Boolean)
           .join(" ")
           .replace(/\D/g, "");
@@ -1269,7 +1265,7 @@ export default function DashboardPage() {
                           <td className="whitespace-nowrap px-5 py-4 text-sm text-[#1B2625]">
                             {call
                               ? getCallDisplayPhone(call, task)
-                              : task?.caller_phone || "Not available"}
+                              : task?.patient_phone || "Not available"}
                           </td>
 
                           {/* Task type */}
@@ -2041,7 +2037,7 @@ function FollowUpCard({
         value={
           call
             ? getCallDisplayPhone(call, task)
-            : task?.caller_phone || "Not available"
+            : task?.patient_phone || "Not available"
         }
       />
 

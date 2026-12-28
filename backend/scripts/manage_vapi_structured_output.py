@@ -61,11 +61,11 @@ def _string_field(description: str, options: type[StrEnum] | None = None) -> dic
 # Field names are Vapi-facing JSON keys and must match schemas.vapi.CallAnalysis aliases.
 SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
     "consentStatus": _string_field(
-        "The caller's consent status for AI transcription and processing. Use granted only after clear affirmative consent. Use declined if the caller refuses, withdrawn if consent is revoked, unclear if the response remains ambiguous, and not_obtained if consent was never established.",
+        "The caller's consent status for AI transcription and processing after the opening disclosure and question. Use granted if the caller says yes, okay, ok, right, hmm, or another acknowledgement; asks a question; or explains the reason for calling. If there is silence, the assistant asks once how it can help: use granted if the caller then asks a question or makes a request, and declined if silence continues. Use declined only if the caller explicitly says no, asks for a human, or remains silent after that one prompt. Use withdrawn if consent is later revoked and not_obtained if the opening disclosure/question never occurred.",
         ConsentStatus,
     ),
     "callbackConsent": _string_field(
-        "Separate consent for a front-desk callback when AI transcription/processing consent was declined or withdrawn. Use granted only if the caller explicitly agreed to share their name and phone number so the front-desk team can call them back. Use declined if they refused that callback offer, and not_asked if AI consent was granted or the callback offer was not made.",
+        "Separate consent for a front-desk callback when AI transcription/processing consent was declined or withdrawn. Use granted only if the caller agrees to a front-desk callback at the confirmed calling number or at an alternate number they provide. Use declined if they refuse that callback offer, and not_asked if AI consent was granted or the callback offer was not made.",
         CallbackConsentStatus,
     ),
     "callPurpose": _string_field(
@@ -75,7 +75,7 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
         "The caller's or patient's full name, if provided. Use an empty string if not provided."
     ),
     "patientPhone": _string_field(
-        "The phone number explicitly provided or confirmed by the caller for follow-up. Do not assume the caller ID is correct. Use an empty string if not provided."
+        "The final callback number. The assistant reads back the number the caller is calling from and asks whether it is the correct callback number. If the caller confirms it, output that calling number exactly. If the caller says it is not correct and dictates a different callback number, output that alternate number after the assistant reads it back for confirmation. If caller ID is unavailable, output the dictated and confirmed number. This applies in every flow, including appointment, reschedule, cancellation, staff message, general enquiry, urgent, and consent-declined callback flows. Use an empty string only if no callback number was confirmed or provided."
     ),
     "patientType": _string_field(
         "Whether the caller identifies as a new or existing patient. Use unknown if not established.",
@@ -109,6 +109,12 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
     "appointmentChangeType": _string_field(
         "For an existing appointment change, identify whether the caller wants cancellation or rescheduling. Use not_applicable for calls unrelated to appointment changes, and unknown if the intent is unclear.",
         AppointmentChangeType,
+    ),
+    "staffMessageDetail": _string_field(
+        "For a staff message, the specific message detail the caller wants the clinic team to receive, in English. Include running-late or other same-day appointment context when stated. Use an empty string if this was not a staff message or no specific message detail was provided."
+    ),
+    "expectedArrivalTime": _string_field(
+        "For a caller running late for an appointment, the expected arrival time or delay exactly as stated by the caller. Use an empty string if not applicable or not provided."
     ),
 }
 

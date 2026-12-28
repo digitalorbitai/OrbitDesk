@@ -73,6 +73,14 @@ def _with_live_priority(
     return task
 
 
+def _with_patient_phone(tasks: list[dict], calls: list[dict]) -> list[dict]:
+    """Expose the linked call's one stored phone field on task responses."""
+    phone_by_call_id = {call["id"]: call.get("patient_phone") for call in calls}
+    for task in tasks:
+        task["patient_phone"] = phone_by_call_id.get(task.get("call_id"))
+    return tasks
+
+
 def list_follow_up_tasks(
     repository: DashboardRepository,
     period: DashboardPeriod,
@@ -112,7 +120,7 @@ def list_follow_up_tasks(
         for call in calls
     }
     now = now or datetime.now(timezone.utc)
-    return [
+    tasks = [
         _with_live_priority(
             task,
             now,
@@ -128,6 +136,7 @@ def list_follow_up_tasks(
         )
         for task in repository.list_tasks_for_calls(granted_ids)
     ]
+    return _with_patient_phone(tasks, calls)
 
 
 def get_task_history(repository: DashboardRepository, task_id: int) -> list[dict]:
@@ -160,7 +169,9 @@ def list_overdue_tasks(repository: DashboardRepository) -> list[dict]:
     Never scoped to a reporting period: the admin view shows the same
     overdue count whatever period is selected.
     """
-    return repository.list_overdue_tasks(datetime.now(timezone.utc))
+    tasks = repository.list_overdue_tasks(datetime.now(timezone.utc))
+    calls = repository.list_calls_by_ids([task.get("call_id") for task in tasks])
+    return _with_patient_phone(tasks, calls)
 
 
 def update_task_status(
@@ -194,5 +205,6 @@ def update_task_status(
             ),
         )
     result = updated or {**task, "status": new_status.value}
-    return _with_live_priority(result, stamp)
+    calls = repository.list_calls_by_ids([result.get("call_id")])
+    return _with_live_priority(_with_patient_phone([result], calls)[0], stamp)
 
