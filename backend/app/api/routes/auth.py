@@ -5,7 +5,7 @@ from __future__ import annotations
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 
 from app.api.dependencies import (
     StaffContext,
@@ -20,6 +20,7 @@ from app.domain.enums import ApiTag
 from app.schemas.auth import LoginRequest, RefreshRequest, SessionResponse, StaffProfile
 from app.schemas.users import ChangePasswordRequest
 from app.services import auth_service
+from app.services.login_geo import request_context
 
 router = APIRouter(prefix=f"{API_V1_PREFIX}{AUTH_PATH}", tags=[ApiTag.AUTH])
 
@@ -39,8 +40,13 @@ ClientFactory = Annotated[UserClientFactory, Depends(get_user_client_factory)]
         HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, HTTPStatus.INTERNAL_SERVER_ERROR
     ),
 )
-def login(body: LoginRequest, client_factory: ClientFactory) -> SessionResponse:
-    return auth_service.login(client_factory(None), body.email, body.password)
+def login(
+    body: LoginRequest, request: Request, client_factory: ClientFactory
+) -> SessionResponse:
+    context = request_context(
+        request.client.host if request.client else None, request.headers
+    )
+    return auth_service.login(client_factory(None), body.email, body.password, context)
 
 
 @router.post(
@@ -55,8 +61,13 @@ def login(body: LoginRequest, client_factory: ClientFactory) -> SessionResponse:
         HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, HTTPStatus.INTERNAL_SERVER_ERROR
     ),
 )
-def refresh_session(body: RefreshRequest, client_factory: ClientFactory) -> SessionResponse:
-    return auth_service.refresh(client_factory(None), body.refresh_token)
+def refresh_session(
+    body: RefreshRequest, request: Request, client_factory: ClientFactory
+) -> SessionResponse:
+    context = request_context(
+        request.client.host if request.client else None, request.headers
+    )
+    return auth_service.refresh(client_factory(None), body.refresh_token, context)
 
 
 @router.post(

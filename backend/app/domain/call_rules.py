@@ -487,11 +487,20 @@ def build_call_summary(
     # Appointment summaries carry both preferences so front desk sees the
     # alternative without opening the transcript. Due date/priority logic
     # still uses the primary preference only.
-    if call_purpose in (CallPurpose.APPOINTMENT_REQUEST, CallPurpose.RESCHEDULING):
+    if call_purpose in (
+        CallPurpose.APPOINTMENT_REQUEST,
+        CallPurpose.RESCHEDULING,
+        CallPurpose.CANCELLATION,
+    ):
         primary = (preferred_appointment or "").strip()
         secondary = (secondary_preferred_appointment or "").strip()
         if primary:
-            summary += messages.SUMMARY_PREFERENCE.format(time=format_time_for_display(primary))
+            template = (
+                messages.CANCEL_REBOOK_PREFERENCE
+                if call_purpose == CallPurpose.CANCELLATION
+                else messages.SUMMARY_PREFERENCE
+            )
+            summary += template.format(time=format_time_for_display(primary))
         if secondary and secondary != primary:
             summary += messages.ALTERNATIVE_PREFERENCE.format(
                 time=format_time_for_display(secondary)
@@ -544,7 +553,13 @@ def build_follow_up_action(
         text = messages.CANCEL_BASE
         if existing:
             text += messages.SCHEDULED_FOR.format(time=format_time_for_display(existing))
-        return text + "."
+        text += "."
+        if appointment:
+            text += messages.CANCEL_REBOOK_ACTION.format(
+                time=format_time_for_display(appointment)
+            )
+            text += alternative
+        return text
 
     if call_purpose == CallPurpose.CALLBACK_REQUEST:
         at = messages.CALLBACK_AT.format(time=format_time_for_display(callback)) if callback else ""
@@ -640,15 +655,19 @@ def get_business_decision(
             urgent = preferred_soon
         elif call_purpose == CallPurpose.RESCHEDULING:
             urgent = preferred_soon or existing_soon
-        else:  # cancellation
-            urgent = existing_soon
+        else:  # cancellation; rebooking preference can also be time-sensitive
+            urgent = existing_soon or preferred_soon
 
         if urgent:
             action = messages.URGENT_APPOINTMENT_SUGGESTED.format(
                 hours=URGENT_APPOINTMENT_WINDOW_HOURS
             )
         elif call_purpose == CallPurpose.CANCELLATION:
-            action = messages.PROCESS_CANCELLATION_SUGGESTED
+            action = (
+                messages.PROCESS_CANCELLATION_REBOOK_SUGGESTED
+                if (preferred_appointment or "").strip()
+                else messages.PROCESS_CANCELLATION_SUGGESTED
+            )
         else:
             action = messages.COORDINATE_APPOINTMENT_SUGGESTED
 
@@ -679,7 +698,8 @@ def compute_due_at(
     Appointment requests use the first timestamp the patient asked for;
     rescheduling uses the earlier of the existing appointment and the
     requested new appointment, so staff act before whichever deadline comes
-    first; cancellation uses the existing appointment they shared; callback
+    first; cancellation uses the earlier of the existing appointment and any
+    rebooking preference; callback
     requests use the callback time; emergencies are due at the time of the
     call; a staff message about today's appointment is due at that
     appointment. Anything else has no due date.
@@ -698,7 +718,15 @@ def compute_due_at(
         ]
         return min(dates) if dates else None
     if call_purpose == CallPurpose.CANCELLATION:
-        return parse_clinic_datetime(existing_appointment, reference=call_start)
+        dates = [
+            parsed
+            for parsed in (
+                parse_clinic_datetime(existing_appointment, reference=call_start),
+                parse_clinic_datetime(preferred_appointment, reference=call_start),
+            )
+            if parsed is not None
+        ]
+        return min(dates) if dates else None
     if call_purpose == CallPurpose.CALLBACK_REQUEST:
         return parse_clinic_datetime(preferred_callback_time, reference=call_start)
     if call_purpose == CallPurpose.EMERGENCY:

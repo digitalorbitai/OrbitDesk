@@ -69,7 +69,8 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
         CallbackConsentStatus,
     ),
     "callPurpose": _string_field(
-        "The main reason for the call, based on what the caller actually said.", CallPurpose
+        "The main reason for the call, based on what the caller actually said. If the caller first asks to cancel an existing appointment and then wants front-desk help rebooking another date/time, use cancellation (not rescheduling); capture the rebooking preference in preferredAppointmentDateTime and any alternative in secondaryPreferredAppointmentDateTime.",
+        CallPurpose,
     ),
     "patientName": _string_field(
         "The caller's or patient's full name, if provided. Use an empty string if not provided."
@@ -92,10 +93,10 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
         "The symptoms, dental concern, or reason the patient wants to visit the clinic, based on what the caller actually said. Do not infer a diagnosis. Use an empty string if not provided."
     ),
     "preferredAppointmentDateTime": _string_field(
-        "The caller's PRIMARY preferred date and time for a new or rescheduled appointment (the first preference given). Capture the date/time as stated, resolving relative dates when possible. Do not put a secondary/alternative preference or callback times here. Use an empty string if not provided."
+        "The caller's PRIMARY preferred date and time for a new appointment, a rescheduled appointment, or rebooking after a cancellation request (the first preference given). Capture the date/time as stated, resolving relative dates when possible. Do not put a secondary/alternative preference or callback times here. Use an empty string if not provided."
     ),
     "secondaryPreferredAppointmentDateTime": _string_field(
-        "The caller's SECONDARY or alternative preferred date, time, or time window for a new or rescheduled appointment, only if the caller offered one in addition to the primary preference. Capture it as stated, resolving relative dates when possible; for a window such as 'after 3pm', keep that wording with the date. Do not repeat the primary preference here, and do not put callback times here. Use an empty string if no secondary preference was offered."
+        "The caller's SECONDARY or alternative preferred date, time, or time window for a new appointment, a rescheduled appointment, or rebooking after a cancellation request, only if the caller offered or confirmed one in addition to the primary preference. Capture it as stated, resolving relative dates when possible; for a window such as 'after 3pm', keep that wording with the date. Do not repeat the primary preference here, and do not put callback times here. Use an empty string if no secondary preference was offered."
     ),
     "preferredCallbackTime": _string_field(
         "A specific time or time window the caller explicitly requests for a return call. Do not confuse this with an appointment preference. Use an empty string if not provided."
@@ -107,7 +108,7 @@ SCHEMA_PROPERTIES: dict[str, dict[str, Any]] = {
         "For a general inquiry only: the specific part of the caller's question that the AI could not answer from clinic information, in English. Use an empty string if the AI answered all questions, or if this was not a general inquiry. Do not invent a question."
     ),
     "appointmentChangeType": _string_field(
-        "For an existing appointment change, identify whether the caller wants cancellation or rescheduling. Use not_applicable for calls unrelated to appointment changes, and unknown if the intent is unclear.",
+        "For an existing appointment change, identify whether the caller wants cancellation or rescheduling. If the caller asks to cancel and then wants help rebooking, use cancellation. Use not_applicable for calls unrelated to appointment changes, and unknown if the intent is unclear.",
         AppointmentChangeType,
     ),
     "staffMessageDetail": _string_field(

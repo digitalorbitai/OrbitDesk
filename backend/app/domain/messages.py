@@ -43,6 +43,8 @@ CANCEL_BASE: Final = "Contact the patient to process cancellation of their exist
 CURRENTLY_SCHEDULED_FOR: Final = " currently scheduled for {time}"
 SCHEDULED_FOR: Final = " scheduled for {time}"
 RESCHEDULE_TO: Final = " to {time}"
+CANCEL_REBOOK_PREFERENCE: Final = " Rebooking preferred: {time}."
+CANCEL_REBOOK_ACTION: Final = " Help the patient rebook for {time}."
 
 CALLBACK: Final = "Return the patient's call{at} and address their request."
 CALLBACK_AT: Final = " at {time}"
@@ -82,6 +84,7 @@ URGENT_APPOINTMENT_SUGGESTED: Final = (
     "Contact the patient promptly regarding the appointment within {hours} hours"
 )
 PROCESS_CANCELLATION_SUGGESTED: Final = "Review and process the cancellation request"
+PROCESS_CANCELLATION_REBOOK_SUGGESTED: Final = "Review and process the cancellation request and help the patient rebook"
 COORDINATE_APPOINTMENT_SUGGESTED: Final = "Contact the patient to coordinate an appointment"
 
 CALLBACK_REASON: Final = "Caller requested a callback"

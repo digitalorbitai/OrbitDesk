@@ -15,6 +15,7 @@ from app.domain.enums import AuditEventType
 from app.repositories.dashboard_repository import DashboardRepository
 from app.repositories.user_repository import UserRepository
 from app.services.audit_service import record_audit_event
+from app.services.login_geo import RequestContext, evaluate_login_geo
 from app.schemas.auth import SessionResponse, StaffProfile
 
 logger = logging.getLogger(__name__)
@@ -46,15 +47,37 @@ def _require_profile(client: Any, user_id: str) -> dict:
     return profile
 
 
-def login(client: Any, email: str, password: str) -> SessionResponse:
+def login(
+    client: Any,
+    email: str,
+    password: str,
+    context: RequestContext | None = None,
+) -> SessionResponse:
+    geo = evaluate_login_geo(context, email)
+    geo_metadata = {**geo.metadata, "auth_action": "login"}
+    if not geo.allowed:
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_email=email,
+            metadata={**geo_metadata, "failure_reason": "geo_blocked"},
+        )
+        raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.LOGIN_FAILED)
     try:
         result = client.auth.sign_in_with_password({"email": email, "password": password})
     except Exception as exc:  # noqa: BLE001 - never reveal which part failed
         logger.info("Login rejected: %s", type(exc).__name__)
-        record_audit_event(AuditEventType.LOGIN_FAILED, actor_email=email)
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_email=email,
+            metadata={**geo_metadata, "failure_reason": "invalid_credentials"},
+        )
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.LOGIN_FAILED) from exc
     if result.session is None or result.user is None:
-        record_audit_event(AuditEventType.LOGIN_FAILED, actor_email=email)
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_email=email,
+            metadata={**geo_metadata, "failure_reason": "invalid_credentials"},
+        )
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.LOGIN_FAILED)
 
     # Reads below run as the signed-in user so row-level security applies.
@@ -62,7 +85,12 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
     try:
         profile = _require_profile(client, result.user.id)
     except ApiError:
-        record_audit_event(AuditEventType.LOGIN_FAILED, actor_id=result.user.id, actor_email=email)
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_id=result.user.id,
+            actor_email=email,
+            metadata={**geo_metadata, "failure_reason": "no_active_staff_profile"},
+        )
         client.auth.sign_out()
         raise
 
@@ -78,7 +106,10 @@ def login(client: Any, email: str, password: str) -> SessionResponse:
         AuditEventType.LOGIN_SUCCEEDED,
         actor_id=result.user.id,
         actor_email=profile.get("email") or email,
-        metadata={"must_change_password": bool(profile.get("must_change_password"))},
+        metadata={
+            **geo_metadata,
+            "must_change_password": bool(profile.get("must_change_password")),
+        },
     )
 
     return _to_session(
@@ -140,16 +171,87 @@ def _stamp_last_login_at(user_id: str) -> None:
         )
 
 
-def refresh(client: Any, refresh_token: str) -> SessionResponse:
+def refresh(
+    client: Any,
+    refresh_token: str,
+    context: RequestContext | None = None,
+) -> SessionResponse:
+    # The account email is not known until Supabase identifies the refresh
+    # token. Ontario requests proceed normally. Outside Ontario, only call
+    # Supabase when an active travel override could apply; then re-evaluate
+    # with the identified email and never return tokens if it does not match.
+    initial_geo = evaluate_login_geo(context, None)
+    if not initial_geo.allowed and not initial_geo.potentially_override_eligible:
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            metadata={
+                **initial_geo.metadata,
+                "auth_action": "refresh",
+                "failure_reason": "geo_blocked",
+            },
+        )
+        raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.SESSION_INVALID)
+
     try:
         result = client.auth.refresh_session(refresh_token)
     except Exception as exc:  # noqa: BLE001
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            metadata={
+                **initial_geo.metadata,
+                "auth_action": "refresh",
+                "failure_reason": "invalid_refresh_token",
+            },
+        )
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.SESSION_INVALID) from exc
     if result.session is None or result.user is None:
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            metadata={
+                **initial_geo.metadata,
+                "auth_action": "refresh",
+                "failure_reason": "invalid_refresh_token",
+            },
+        )
         raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.SESSION_INVALID)
 
     client.postgrest.auth(result.session.access_token)
-    return _to_session(result.session, _require_profile(client, result.user.id))
+    try:
+        profile = _require_profile(client, result.user.id)
+    except ApiError:
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_id=result.user.id,
+            actor_email=getattr(result.user, "email", None),
+            metadata={
+                **initial_geo.metadata,
+                "auth_action": "refresh",
+                "failure_reason": "no_active_staff_profile",
+            },
+        )
+        client.auth.sign_out()
+        raise
+
+    email = profile.get("email") or getattr(result.user, "email", None)
+    geo = evaluate_login_geo(context, email)
+    geo_metadata = {**geo.metadata, "auth_action": "refresh"}
+    if not geo.allowed:
+        record_audit_event(
+            AuditEventType.LOGIN_FAILED,
+            actor_id=result.user.id,
+            actor_email=email,
+            metadata={**geo_metadata, "failure_reason": "geo_blocked"},
+        )
+        client.auth.sign_out()
+        raise ApiError(HTTPStatus.UNAUTHORIZED, ErrorMessage.SESSION_INVALID)
+
+    record_audit_event(
+        AuditEventType.LOGIN_SUCCEEDED,
+        actor_id=result.user.id,
+        actor_email=email,
+        metadata=geo_metadata,
+    )
+    return _to_session(result.session, profile)
 
 
 def authenticate(client: Any, access_token: str) -> tuple[str, dict]:

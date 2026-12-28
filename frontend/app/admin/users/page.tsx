@@ -128,13 +128,33 @@ export default function AdminUsersPage() {
             <h2 className="text-2xl font-bold">Security audit log</h2>
             <p className="mt-1 text-sm text-slate-600">Visible only to the internal Digital Orbit super-admin.</p>
             <div className="mt-4 space-y-2 text-sm">
-              {auditLogs.map((entry) => (
-                <div key={entry.id} className="rounded-lg bg-slate-50 px-3 py-2">
-                  <strong>{entry.event_type}</strong> · {new Date(entry.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto" })} · {entry.actor_email || "Unknown actor"}
-                </div>
-              ))}
+              {auditLogs.map((entry) => {
+                const metadata = entry.metadata || {};
+                const location = [metadata.city, metadata.province || metadata.state, metadata.country]
+                  .filter((value) => typeof value === "string" && value)
+                  .join(", ");
+                return (
+                  <div key={entry.id} className="rounded-lg bg-slate-50 px-3 py-2">
+                    <strong>{entry.event_type}</strong> · {new Date(entry.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto" })} · {entry.actor_email || "Unknown actor"}
+                    {(metadata.ip_address || location || metadata.blocked_reason || metadata.user_agent) ? (
+                      <div className="mt-1 break-words text-slate-600">
+                        {metadata.auth_action ? `${String(metadata.auth_action)} · ` : ""}
+                        {metadata.ip_address ? `IP ${String(metadata.ip_address)}` : "IP unknown"}
+                        {location ? ` · ${location}` : ""}
+                        {metadata.geo_allowed === false ? " · geo blocked" : metadata.geo_allowed === true ? " · geo allowed" : ""}
+                        {metadata.override_used ? " · travel override" : ""}
+                        {metadata.blocked_reason ? ` · ${String(metadata.blocked_reason)}` : ""}
+                        {metadata.user_agent ? <><br />{String(metadata.user_agent)}</> : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
               {auditLogs.length === 0 && <p>No audit events yet.</p>}
             </div>
+            <p className="mt-3 text-xs text-slate-500">
+              IP geolocation by <a className="underline" href="https://db-ip.com" target="_blank" rel="noreferrer">DB-IP</a>, licensed under <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+            </p>
           </section>
         )}
       </div>

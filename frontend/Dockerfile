@@ -21,6 +21,8 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/next.config.ts ./next.config.ts
 
+# Source archives may carry restrictive modes; node must read the app.
+RUN chmod -R a+rX /app
 USER node
 EXPOSE 3000
 CMD ["npm", "run", "start", "--", "--port", "3000"]
