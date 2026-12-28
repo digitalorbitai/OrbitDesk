@@ -62,9 +62,6 @@ alter table orbitdesk.profiles
 
 create unique index if not exists profiles_email_lower_unique
   on orbitdesk.profiles (lower(email)) where email is not null;
-create unique index if not exists profiles_one_internal_super_admin
-  on orbitdesk.profiles (is_internal_super_admin)
-  where is_internal_super_admin;
 
 -- ----------------------------------------------------------- office settings --
 -- Configuration table only. No practice row is inserted here; the cutover
