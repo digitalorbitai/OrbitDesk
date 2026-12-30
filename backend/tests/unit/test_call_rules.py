@@ -124,6 +124,58 @@ def test_parse_part_of_day_with_explicit_date():
     assert parse_clinic_datetime("Saturday, November 28, 2026, in the morning") == datetime(2026, 11, 28, 14, 0, tzinfo=timezone.utc)
 
 
+def test_parse_anytime_defaults_to_9am_but_specific_window_wins():
+    ref = datetime(2026, 12, 30, 12, 58, tzinfo=timezone.utc)  # 7:58 AM Toronto
+    # Anytime alone is 9:00 AM Toronto (14:00 UTC in winter).
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, anytime") == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, any time") == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("anytime today", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    # A named window wins over anytime.
+    assert parse_clinic_datetime("today anytime morning", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime in afternoon", reference=ref) == datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, anytime in afternoon") == datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("anytime afternoon today", reference=ref) == datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime evening", reference=ref) == datetime(2026, 12, 30, 22, 0, tzinfo=timezone.utc)
+    # An explicit clock wins over anytime and any named window.
+    # "After 2 PM" anchors at the 2 PM window start (19:00 UTC).
+    assert parse_clinic_datetime("today anytime after 2 PM", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("anytime after 2 PM today", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, anytime after 2 PM") == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime after 2:30 PM", reference=ref) == datetime(2026, 12, 30, 19, 30, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime in the afternoon after 2 PM", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    # "Before/by 2 PM" is a deadline, not a start: anchor at 9 AM Toronto
+    # (14:00 UTC) so the task is actioned early, not due at 2 PM.
+    assert parse_clinic_datetime("today anytime before 2 PM", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("anytime before 2 PM today", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, anytime before 2 PM") == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime by 2 PM", reference=ref) == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    # A deadline earlier than 9 AM anchors at that earlier deadline.
+    assert parse_clinic_datetime("today anytime before 8 AM", reference=ref) == datetime(2026, 12, 30, 13, 0, tzinfo=timezone.utc)
+    # No day given: nothing to anchor to.
+    assert parse_clinic_datetime("anytime in afternoon", reference=ref) is None
+    assert parse_clinic_datetime("anytime after 2 PM", reference=ref) is None
+    assert parse_clinic_datetime("anytime before 2 PM", reference=ref) is None
+    # A named window supplies the meridiem for a qualified clock, even
+    # without "anytime": "today afternoon after 3" is 3 PM Toronto
+    # (20:00 UTC), not the 1 PM afternoon-window start.
+    assert parse_clinic_datetime("today afternoon after 3", reference=ref) == datetime(2026, 12, 30, 20, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today afternoon after 3 PM", reference=ref) == datetime(2026, 12, 30, 20, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Wednesday, December 30, 2026, afternoon after 3") == datetime(2026, 12, 30, 20, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today morning after 10", reference=ref) == datetime(2026, 12, 30, 15, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today evening after 6", reference=ref) == datetime(2026, 12, 30, 23, 0, tzinfo=timezone.utc)
+    # "Afternoon before 3" anchors at the 1 PM window start, not 3 PM.
+    assert parse_clinic_datetime("today afternoon before 3", reference=ref) == datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    # Today-anytime appointment is due today 9 AM and therefore High.
+    due = compute_due_at(
+        CallPurpose.APPOINTMENT_REQUEST,
+        "today anytime",
+        None, None, "2026-12-30T12:58:00Z",
+    )
+    assert due == datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    assert compute_task_priority(due, ref) == TaskPriority.HIGH
+
+
 def test_parse_bare_weekday_against_call_time():
     ref = parse_datetime(THU_CALL)
     # Thursday 13:00 Toronto; Saturday morning is the coming Saturday at 9:00.

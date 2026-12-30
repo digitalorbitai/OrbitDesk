@@ -49,6 +49,7 @@ PART_OF_DAY_STARTS: dict[str, time] = {
     "evening": time(17, 0),
     "noon": time(12, 0),
     "midday": time(12, 0),
+    "anytime": time(9, 0),
 }
 
 _WEEKDAYS = {
@@ -62,7 +63,19 @@ _WEEKDAYS = {
 }
 
 _PART_OF_DAY_RE = re.compile(
-    r"^(.*?)(?:,?\s*(?:in\s+the\s+)?(morning|afternoon|evening|noon|midday))\s*$",
+    r"^(.*?)(?:,?\s*(?:in\s+the\s+)?(morning|afternoon|evening|noon|midday|any\s*time))\s*$",
+    re.IGNORECASE,
+)
+_ANYTIME_RE = re.compile(r"\bany\s*time\b", re.IGNORECASE)
+_SPECIFIC_PART_OF_DAY_RE = re.compile(
+    r"\b(morning|afternoon|evening|noon|midday)\b", re.IGNORECASE
+)
+_EXPLICIT_CLOCK_RE = re.compile(
+    r"\b(after|before|by|around|at)?\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b",
+    re.IGNORECASE,
+)
+_QUALIFIED_CLOCK_RE = re.compile(
+    r"\b(after|before|by|around|at)\s+(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\b",
     re.IGNORECASE,
 )
 _EXPLICIT_DATE_RE = re.compile(
@@ -190,11 +203,65 @@ def _parse_part_of_day(text: str, default_tz: tzinfo, reference: datetime | None
     2026, morning" -> that Friday at 9:00). Otherwise the weekday is resolved
     against the call time.
     """
-    match = _PART_OF_DAY_RE.match(text)
-    if not match:
-        return None
-    date_text, part = match.group(1).strip(), match.group(2).lower()
-    start = PART_OF_DAY_STARTS[part]
+    text = text.strip()
+    explicit_start: time | None = None
+    specific = _SPECIFIC_PART_OF_DAY_RE.search(text)
+    clock = _QUALIFIED_CLOCK_RE.search(text) or _EXPLICIT_CLOCK_RE.search(text)
+    if _ANYTIME_RE.search(text) or (specific and clock):
+        # Precedence: explicit clock > named window > anytime alone.
+        # "anytime after 2 PM" anchors at 2:00 PM (window start).
+        # "afternoon after 3" anchors at 3:00 PM (meridiem from the window).
+        # "anytime before/by 2 PM" is a deadline, not a start: anchor at
+        # the window start (9:00 AM for anytime alone) so the task is
+        # actioned early, never at the deadline itself (or at the deadline
+        # when it is earlier than the window start).
+        # "anytime in afternoon" -> 1:00 PM; "anytime" alone -> 9:00 AM.
+        # The original phrase is preserved elsewhere for display.
+        cleaned = text
+        if clock:
+            qualifier = (clock.group(1) or "").lower()
+            hour = int(clock.group(2)) % 12
+            meridiem = (clock.group(4) or "").lower()
+            if not meridiem and specific:
+                meridiem = (
+                    "am"
+                    if specific.group(1).lower() == "morning"
+                    else "pm"
+                )
+            if meridiem.startswith("p"):
+                hour += 12
+            clock_time = time(hour, int(clock.group(3) or 0))
+            window_start = (
+                PART_OF_DAY_STARTS[specific.group(1).lower()]
+                if specific
+                else time(9, 0)
+            )
+            explicit_start = (
+                min(window_start, clock_time)
+                if qualifier in ("before", "by")
+                else clock_time
+            )
+            cleaned = cleaned[: clock.start()] + " " + cleaned[clock.end() :]
+            cleaned = _ANYTIME_RE.sub(" ", cleaned)
+            if specific:
+                cleaned = _SPECIFIC_PART_OF_DAY_RE.sub(" ", cleaned, count=1)
+            part = "anytime"
+        elif specific:
+            part = specific.group(1).lower()
+            cleaned = _ANYTIME_RE.sub(" ", cleaned)
+            cleaned = _SPECIFIC_PART_OF_DAY_RE.sub(" ", cleaned, count=1)
+        else:
+            part = "anytime"
+            cleaned = _ANYTIME_RE.sub(" ", cleaned)
+        cleaned = re.sub(r"\b(?:in\s+the|in|on)\b", " ", cleaned, flags=re.IGNORECASE)
+        date_text = re.sub(r"\s+", " ", cleaned).strip(" ,")
+    else:
+        match = _PART_OF_DAY_RE.match(text)
+        if not match:
+            return None
+        date_text = match.group(1).strip()
+        part = re.sub(r"\s+", "", match.group(2).lower())
+    start = explicit_start or PART_OF_DAY_STARTS[part]
     if date_text and _EXPLICIT_DATE_RE.search(date_text):
         try:
             day = date_parser.parse(date_text)
@@ -221,10 +288,13 @@ def parse_datetime(
     first = value.split(" to ", 1)[0].strip()
     if not first:
         return None
-    try:
-        parsed = date_parser.parse(first)
-    except (ValueError, OverflowError, TypeError):
+    if _ANYTIME_RE.search(first):
         parsed = _parse_part_of_day(first, default_tz, reference)
+    else:
+        try:
+            parsed = date_parser.parse(first)
+        except (ValueError, OverflowError, TypeError):
+            parsed = _parse_part_of_day(first, default_tz, reference)
     if parsed is None:
         return None
     if parsed.tzinfo is None:
