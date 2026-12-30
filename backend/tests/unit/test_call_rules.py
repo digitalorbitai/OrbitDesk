@@ -176,6 +176,45 @@ def test_parse_anytime_defaults_to_9am_but_specific_window_wins():
     assert compute_task_priority(due, ref) == TaskPriority.HIGH
 
 
+def test_parse_date_without_deterministic_time_falls_back_to_9am():
+    ref = datetime(2026, 12, 30, 12, 58, tzinfo=timezone.utc)  # Wed 7:58 AM Toronto
+    nine_today = datetime(2026, 12, 30, 14, 0, tzinfo=timezone.utc)
+    # Date only: 9 AM Toronto that date, never midnight.
+    assert parse_clinic_datetime("Wednesday, December 30, 2026", reference=ref) == nine_today
+    assert parse_clinic_datetime("2026-12-31", reference=ref) == datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("12/31/2026", reference=ref) == datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    # Date with an unparseable/vague time still anchors at 9 AM that date.
+    assert parse_clinic_datetime("December 30, 2026 sometime", reference=ref) == nine_today
+    assert parse_clinic_datetime("December 30, 2026, time TBD", reference=ref) == nine_today
+    assert parse_clinic_datetime("Thursday, December 31, 2026, late in the day", reference=ref) == datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("December 30, 2026 at 2", reference=ref) == nine_today  # bare hour is ambiguous
+    # Relative day with no usable time resolves against the call, at 9 AM.
+    assert parse_clinic_datetime("today", reference=ref) == nine_today
+    assert parse_clinic_datetime("today sometime", reference=ref) == nine_today
+    assert parse_clinic_datetime("tomorrow whenever", reference=ref) == datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Friday", reference=ref) == datetime(2027, 1, 1, 14, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("next Monday", reference=ref) == datetime(2027, 1, 11, 14, 0, tzinfo=timezone.utc)
+    # Deterministic times keep precedence over the fallback.
+    assert parse_clinic_datetime("December 30, 2026, 2:00 PM", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("December 30, 2026, 12:00 AM", reference=ref) == datetime(2026, 12, 30, 5, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("December 30, 2026 afternoon", reference=ref) == datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("today anytime after 2 PM", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    # A qualified clock alone is deterministic: after anchors at the clock,
+    # before/by is a deadline and anchors at 9 AM.
+    assert parse_clinic_datetime("December 30, 2026 after 2 PM", reference=ref) == datetime(2026, 12, 30, 19, 0, tzinfo=timezone.utc)
+    assert parse_clinic_datetime("Thursday, December 31, 2026, late in the day before 4 PM", reference=ref) == datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
+    # No date at all: still nothing to anchor to.
+    assert parse_clinic_datetime("sometime soon", reference=ref) is None
+    # Date-only today appointment is due today 9 AM and therefore High.
+    due = compute_due_at(
+        CallPurpose.APPOINTMENT_REQUEST,
+        "Wednesday, December 30, 2026",
+        None, None, "2026-12-30T12:58:00Z",
+    )
+    assert due == nine_today
+    assert compute_task_priority(due, ref) == TaskPriority.HIGH
+
+
 def test_parse_bare_weekday_against_call_time():
     ref = parse_datetime(THU_CALL)
     # Thursday 13:00 Toronto; Saturday morning is the coming Saturday at 9:00.

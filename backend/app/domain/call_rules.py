@@ -87,6 +87,34 @@ _RELATIVE_DAY_RE = re.compile(
     r"^(?:(next)\s+)?(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*$",
     re.IGNORECASE,
 )
+_RELATIVE_DAY_SEARCH_RE = re.compile(
+    r"\b(?:(next)\s+)?(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+    re.IGNORECASE,
+)
+# A clock the caller actually stated: "2 PM", "14:00", or an ISO time.
+# A bare hour ("at 2") is ambiguous and deliberately does not count.
+_DETERMINISTIC_CLOCK_RE = re.compile(
+    r"\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?\b"
+    r"|\b\d{1,2}\s*(?:a\.?m\.?|p\.?m\.?)\b"
+    r"|T\d{2}:\d{2}",
+    re.IGNORECASE,
+)
+_EXPLICIT_DATE_SEARCH_RES = (
+    re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b"),
+    re.compile(
+        r"\b(?:january|february|march|april|may|june|july|august|september|"
+        r"october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|"
+        r"oct|nov|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:january|february|march|april|may|"
+        r"june|july|august|september|october|november|december|jan|feb|mar|"
+        r"apr|jun|jul|aug|sep|sept|oct|nov|dec)\.?(?:,?\s+\d{4})?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b"),
+)
 
 
 # ---------------------------------------------------------------- helpers --
@@ -302,12 +330,88 @@ def parse_datetime(
     return parsed
 
 
-def parse_clinic_datetime(value: str | None, reference: datetime | None = None) -> datetime | None:
-    """Parse a time the patient gave in clinic-local time, returned in UTC."""
-    parsed = parse_datetime(value, default_tz=ZoneInfo(REPORTING_TIME_ZONE), reference=reference)
-    if parsed is None:
+def _has_deterministic_time(text: str) -> bool:
+    """Whether the phrase states a usable time/window, rather than only a date."""
+    return bool(
+        _DETERMINISTIC_CLOCK_RE.search(text)
+        or _ANYTIME_RE.search(text)
+        or _SPECIFIC_PART_OF_DAY_RE.search(text)
+    )
+
+
+def _fallback_date(text: str, tz: tzinfo, reference: datetime | None) -> date | None:
+    """Extract only the calendar date from a phrase whose time is unusable.
+
+    Explicit dates win over a weekday named alongside them. Relative days
+    and bare weekdays resolve against the call time. A month/day with no
+    year is read in the call year, rolling to next year once it has passed.
+    """
+    ref = _reference_in_tz(reference, tz)
+    for pattern in _EXPLICIT_DATE_SEARCH_RES:
+        match = pattern.search(text)
+        if not match:
+            continue
+        try:
+            parsed = date_parser.parse(
+                match.group(0),
+                default=datetime(ref.year if ref else 2000, 1, 1),
+            )
+        except (ValueError, OverflowError, TypeError):
+            continue
+        day = parsed.date()
+        if ref is not None and not re.search(r"\b\d{4}\b", match.group(0)):
+            if day < ref.date():
+                try:
+                    day = day.replace(year=day.year + 1)
+                except ValueError:  # Feb 29 into a non-leap year
+                    day = day.replace(year=day.year + 1, day=28)
+        return day
+    match = _RELATIVE_DAY_SEARCH_RE.search(text)
+    if not match or ref is None:
         return None
-    return parsed.astimezone(timezone.utc)
+    resolved = _resolve_relative_day(match.group(0), ref, time(9, 0), tz)
+    return resolved.date() if resolved else None
+
+
+def _qualified_clock_start(text: str) -> time | None:
+    """Start anchor for a qualified clock with no window/anytime wording.
+
+    "after 2 PM" anchors at 2 PM; "before/by 4 PM" is a deadline, so it
+    anchors at 9 AM (or the deadline itself when earlier), matching the
+    anytime rules. Only a stated meridiem counts as deterministic here.
+    """
+    clock = _EXPLICIT_CLOCK_RE.search(text)
+    if not clock or not clock.group(1):
+        return None
+    hour = int(clock.group(2)) % 12
+    if clock.group(4).lower().startswith("p"):
+        hour += 12
+    clock_time = time(hour, int(clock.group(3) or 0))
+    if clock.group(1).lower() in ("before", "by"):
+        return min(time(9, 0), clock_time)
+    return clock_time
+
+
+def parse_clinic_datetime(value: str | None, reference: datetime | None = None) -> datetime | None:
+    """Parse a time the patient gave in clinic-local time, returned in UTC.
+
+    Fallback (Saket, 2026-12-30): when a date is parseable but no
+    deterministic time can be, the due anchor is that date at 9:00 AM
+    Toronto instead of midnight or no due date at all. Explicit clocks,
+    named windows and anytime keep their existing precedence.
+    """
+    tz = ZoneInfo(REPORTING_TIME_ZONE)
+    parsed = parse_datetime(value, default_tz=tz, reference=reference)
+    first = (value or "").split(" to ", 1)[0].strip()
+    if parsed is not None and _has_deterministic_time(first):
+        return parsed.astimezone(timezone.utc)
+    day = _fallback_date(first, tz, reference)
+    if day is None and parsed is not None:
+        day = parsed.astimezone(tz).date()
+    if day is None:
+        return None
+    start = _qualified_clock_start(first) or time(9, 0)
+    return datetime.combine(day, start, tzinfo=tz).astimezone(timezone.utc)
 
 
 def format_time_for_display(value: str | None) -> str:
